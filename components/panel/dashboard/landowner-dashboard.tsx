@@ -58,6 +58,7 @@ import {
   PanelMultiSelect,
   PanelRadioGroup,
   PanelSelect,
+  PanelTabHeader,
 } from '@/components/panel/panel-ui';
 import { cn } from '@/lib/utils';
 
@@ -244,37 +245,36 @@ export function LandownerDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* 1) REGISTERED PROPERTIES & COMPLETE PROPERTY REGISTRATION FORM */}
       {showAll || activeSection === 'properties' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div className="space-y-1 text-start">
-              <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-                {ld.propertiesTitle}
-              </h2>
-              <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
-                {ld.propertiesSubtitle}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setShowAddForm((v) => !v);
-                setAddPropErrors({});
-              }}
-              className={PANEL_SECONDARY_BTN_CLASS}
-            >
-              {showAddForm ? (
-                <>
-                  <X className="h-4 w-4" aria-hidden="true" />
-                  <span>{dict.common.cancel}</span>
-                </>
-              ) : (
-                <>
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>{ld.addPropertyCta}</span>
-                </>
-              )}
-            </button>
-          </div>
+        <div>
+          <PanelTabHeader
+            title={ld.propertiesTitle}
+            action={
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddForm((v) => !v);
+                  setAddPropErrors({});
+                }}
+                className={PANEL_SECONDARY_BTN_CLASS}
+              >
+                {showAddForm ? (
+                  <>
+                    <X className="h-4 w-4" aria-hidden="true" />
+                    <span>{dict.common.cancel}</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>{ld.addPropertyCta}</span>
+                  </>
+                )}
+              </button>
+            }
+          />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <p className="mb-6 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+              {ld.propertiesSubtitle}
+            </p>
 
           {showAddForm ? (
             <form
@@ -642,20 +642,18 @@ export function LandownerDashboard({
               </article>
             ))}
           </div>
-        </section>
+          </section>
+        </div>
       ) : null}
 
       {/* 2) STAGE-2 LEGAL, LOCATION & DOCUMENTS DOSSIER */}
       {showAll || activeSection === 'legalDossier' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-6 space-y-1 text-start">
-            <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-              {ld.legalDossierTitle}
-            </h2>
-            <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+        <div>
+          <PanelTabHeader title={ld.legalDossierTitle} />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <p className="mb-6 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
               {ld.legalDossierSubtitle}
             </p>
-          </div>
 
           <form
             onSubmit={handleSaveLegalDossier}
@@ -971,20 +969,18 @@ export function LandownerDashboard({
               </button>
             </div>
           </form>
-        </section>
+          </section>
+        </div>
       ) : null}
 
       {/* 3) INCOMING INVESTMENT & JOINT-VENTURE PROPOSALS */}
       {showAll || activeSection === 'proposals' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-5 space-y-1 text-start">
-            <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-              {ld.proposalsTitle}
-            </h2>
-            <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+        <div>
+          <PanelTabHeader title={ld.proposalsTitle} />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <p className="mb-5 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
               {ld.proposalsSubtitle}
             </p>
-          </div>
 
           <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
             {MOCK_LANDOWNER_PROPOSALS.map((proposal) => {
@@ -1052,7 +1048,8 @@ export function LandownerDashboard({
               );
             })}
           </div>
-        </section>
+          </section>
+        </div>
       ) : null}
     </div>
   );

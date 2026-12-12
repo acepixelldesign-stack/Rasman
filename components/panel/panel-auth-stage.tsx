@@ -29,7 +29,6 @@ import {
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
   PanelField,
-  PanelGuidanceBox,
 } from '@/components/panel/panel-ui';
 import { cn } from '@/lib/utils';
 
@@ -169,10 +168,10 @@ export function PanelAuthStage() {
         <div className="space-y-6">
           {phase === 'contact' ? (
             <>
-              {/* Full-radius Segmented Toggle above Phone/Email input */}
+              {/* Inline Start-Aligned Underline Tabs (Zero Horizontal Padding, Brand-Green Active Indicator & Text) */}
               <div
                 role="tablist"
-                className="grid grid-cols-2 rounded-full border border-[var(--grid-line)] p-1"
+                className="flex items-center justify-start gap-6"
               >
                 <button
                   type="button"
@@ -183,10 +182,10 @@ export function PanelAuthStage() {
                     setErrors({});
                   }}
                   className={cn(
-                    'flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full text-[13px] font-medium transition-colors',
+                    'flex cursor-pointer items-center justify-start gap-2 border-b-2 px-0 pb-2.5 text-start text-[14px] transition-colors',
                     method === 'phone'
-                      ? 'bg-[var(--btn-start-bg)] text-[var(--btn-start-ink)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      ? 'border-[var(--brand-primary)] font-medium text-[var(--brand-primary)]'
+                      : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                   )}
                 >
                   <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -201,20 +200,16 @@ export function PanelAuthStage() {
                     setErrors({});
                   }}
                   className={cn(
-                    'flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full text-[13px] font-medium transition-colors',
+                    'flex cursor-pointer items-center justify-start gap-2 border-b-2 px-0 pb-2.5 text-start text-[14px] transition-colors',
                     method === 'email'
-                      ? 'bg-[var(--btn-start-bg)] text-[var(--btn-start-ink)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      ? 'border-[var(--brand-primary)] font-medium text-[var(--brand-primary)]'
+                      : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                   )}
                 >
                   <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="whitespace-nowrap">{dict.auth.emailTab}</span>
                 </button>
               </div>
-
-              {method === 'email' ? (
-                <PanelGuidanceBox message={dict.auth.emailNotice} />
-              ) : null}
 
               <form onSubmit={handleSendCode} className="space-y-6" noValidate>
                 {method === 'phone' ? (

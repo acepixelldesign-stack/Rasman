@@ -211,6 +211,38 @@ export function completePanelAuth(params: {
     (params.method === 'email' &&
       trimmed.toLowerCase() === PANEL_DEMO_ACCOUNTS.existingEmail);
 
+  if (isDemoExisting) {
+    persistState({
+      ...DEFAULT_PANEL_STATE,
+      isAuthenticated: true,
+      authMethod: params.method,
+      phone: PANEL_DEMO_ACCOUNTS.existingPhone,
+      phoneVerified: true,
+      email: 'sohrab.mohammadi@example.com',
+      fullName: 'سهراب محمدی',
+      activeRole: 'client',
+      completedRoles: [
+        'client',
+        'landowner',
+        'investor',
+        'designer',
+        'student',
+        'visitor',
+      ],
+      roleData: {
+        client: DEMO_EXISTING_ROLE_DATA.client,
+        landowner: DEMO_EXISTING_ROLE_DATA.landowner,
+        investor: DEMO_EXISTING_ROLE_DATA.investor,
+        designer: DEMO_EXISTING_ROLE_DATA.designer,
+        student: DEMO_EXISTING_ROLE_DATA.student,
+        visitor: DEMO_EXISTING_ROLE_DATA.visitor,
+      },
+      drafts: {},
+      draftLastSavedAt: {},
+    });
+    return { isExistingUser: true };
+  }
+
   const alreadyHasSameAccount =
     currentState.completedRoles.length > 0 &&
     ((params.method === 'phone' &&
@@ -224,36 +256,6 @@ export function completePanelAuth(params: {
       isAuthenticated: true,
       authMethod: params.method,
       phoneVerified: params.method === 'phone' ? true : currentState.phoneVerified,
-    });
-    return { isExistingUser: true };
-  }
-
-  if (isDemoExisting) {
-    persistState({
-      ...DEFAULT_PANEL_STATE,
-      isAuthenticated: true,
-      authMethod: params.method,
-      phone: PANEL_DEMO_ACCOUNTS.existingPhone,
-      phoneVerified: true,
-      email: 'sohrab.mohammadi@example.com',
-      fullName: 'سهراب محمدی',
-      activeRole: 'client',
-      completedRoles: ['client', 'landowner', 'investor'],
-      roleData: {
-        client: DEMO_EXISTING_ROLE_DATA.client,
-        landowner: DEMO_EXISTING_ROLE_DATA.landowner,
-        investor: DEMO_EXISTING_ROLE_DATA.investor,
-      },
-      drafts: {
-        designer: {
-          entityType: 'individual',
-          fullName: 'سهراب محمدی',
-          professionalTitle: 'architect',
-        },
-      },
-      draftLastSavedAt: {
-        designer: new Date().toISOString(),
-      },
     });
     return { isExistingUser: true };
   }
@@ -435,7 +437,7 @@ export function bookPanelMeeting(meeting: Omit<PanelMeetingItem, 'id' | 'status'
   const newItem: PanelMeetingItem = {
     ...meeting,
     id: `mtg-${Date.now()}`,
-    status: 'confirmed',
+    status: 'pending',
   };
   persistState({
     ...currentState,
@@ -446,7 +448,9 @@ export function bookPanelMeeting(meeting: Omit<PanelMeetingItem, 'id' | 'status'
 export function cancelPanelMeeting(id: string): void {
   persistState({
     ...currentState,
-    meetings: currentState.meetings.filter((m) => m.id !== id),
+    meetings: currentState.meetings.map((m) =>
+      m.id === id ? { ...m, status: 'cancelled' } : m
+    ),
   });
 }
 

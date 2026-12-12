@@ -28,6 +28,7 @@ import {
   PANEL_SECONDARY_BTN_CLASS,
   PANEL_TEXTAREA_CLASS,
   PanelField,
+  PanelTabHeader,
 } from '@/components/panel/panel-ui';
 import { cn } from '@/lib/utils';
 
@@ -288,19 +289,11 @@ export function AccountInfoView({
 
   return (
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
-      {/* Page Header & Edit Toggle */}
-      <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="space-y-1 text-start">
-            <h1 className="text-[20px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-              {ai.title}
-            </h1>
-            <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
-              {ai.subtitle}
-            </p>
-          </div>
-
-          {!isEditing ? (
+      {/* Aligned 84px Header Matching Sidebar Profile Divider */}
+      <PanelTabHeader
+        title={ai.title}
+        action={
+          !isEditing ? (
             <button
               type="button"
               onClick={startEditing}
@@ -309,9 +302,12 @@ export function AccountInfoView({
               <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{ai.editCta}</span>
             </button>
-          ) : null}
-        </div>
+          ) : undefined
+        }
+      />
 
+      {/* Profile Avatar Card & Saved Notice */}
+      <section className="px-4 py-6 desktop:px-8 desktop:py-8">
         {savedNotice ? (
           <div className="mb-6 flex items-center gap-2 rounded-[4px] border border-[var(--grid-line)] bg-[var(--surface-hover)] px-4 py-3 text-start text-[13px] text-[var(--ink-primary)]">
             <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -322,7 +318,7 @@ export function AccountInfoView({
         {/* Profile Avatar Card */}
         <div className="flex flex-col items-start justify-between gap-5 rounded-[4px] border border-[var(--grid-line)] p-5 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
-            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[4px] border border-[var(--grid-line)] bg-[var(--surface-hover)]">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-[var(--grid-line)] bg-[var(--surface-hover)]">
               {state.avatarUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img

@@ -386,9 +386,16 @@ export interface PanelDictionary {
       readonly topicLabel: string;
       readonly topicPlaceholder: string;
       readonly bookMeetingCta: string;
+      readonly requestMeetingCta: string;
       readonly meetingBookedToast: string;
       readonly upcomingMeetingsTitle: string;
       readonly cancelMeetingCta: string;
+      readonly meetingStatuses: {
+        readonly pending: string;
+        readonly confirmed: string;
+        readonly completed: string;
+        readonly cancelled: string;
+      };
     };
     readonly landowner: {
       readonly propertiesTitle: string;
@@ -1206,7 +1213,7 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
     switchRoleLabel: 'تغییر نقش',
     addNewRoleCta: '+ افزودن نقش جدید',
     notificationsTitle: 'اعلان‌ها',
-    markAllRead: 'علامت‌گذاری همه به‌عنوان خوانده‌شده',
+    markAllRead: 'خواندن همه',
     noNotifications: 'اعلان خوانده‌نشده‌ای وجود ندارد.',
     signOutCta: 'خروج از حساب',
     editQuestionnaireCta: 'ویرایش پرسشنامه',
@@ -1290,10 +1297,17 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
       timeSlotLabel: 'بازه زمانی',
       topicLabel: 'موضوع جلسه',
       topicPlaceholder: 'مثلاً بررسی فاز اول معماری یا برآورد هزینه اجرا',
-      bookMeetingCta: 'ثبت رزرو جلسه',
-      meetingBookedToast: 'جلسه با موفقیت در تقویم شما ثبت شد.',
-      upcomingMeetingsTitle: 'جلسات رزروشده',
+      bookMeetingCta: 'ثبت درخواست جلسه',
+      requestMeetingCta: 'درخواست جلسه',
+      meetingBookedToast: 'درخواست جلسه با موفقیت ثبت شد و در حال بررسی است.',
+      upcomingMeetingsTitle: 'جلسات',
       cancelMeetingCta: 'لغو جلسه',
+      meetingStatuses: {
+        pending: 'در حال بررسی',
+        confirmed: 'تایید شده',
+        completed: 'انجام شده',
+        cancelled: 'لغو شده',
+      },
     },
     landowner: {
       propertiesTitle: 'املاک و زمین‌های ثبت‌شده',
@@ -2123,7 +2137,7 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
     switchRoleLabel: 'Switch Role',
     addNewRoleCta: '+ Add New Role',
     notificationsTitle: 'Notifications',
-    markAllRead: 'Mark all as read',
+    markAllRead: 'Read All',
     noNotifications: 'No unread notifications.',
     signOutCta: 'Sign Out',
     editQuestionnaireCta: 'Edit Questionnaire',
@@ -2207,10 +2221,17 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
       timeSlotLabel: 'Time Slot',
       topicLabel: 'Session Agenda',
       topicPlaceholder: 'e.g., Phase 1 massing review or execution budget',
-      bookMeetingCta: 'Confirm Booking',
-      meetingBookedToast: 'Session confirmed in your schedule.',
-      upcomingMeetingsTitle: 'Scheduled Sessions',
+      bookMeetingCta: 'Submit Request',
+      requestMeetingCta: 'Request Meeting',
+      meetingBookedToast: 'Meeting request submitted and is under review.',
+      upcomingMeetingsTitle: 'Meetings',
       cancelMeetingCta: 'Cancel',
+      meetingStatuses: {
+        pending: 'Under Review',
+        confirmed: 'Confirmed',
+        completed: 'Completed',
+        cancelled: 'Cancelled',
+      },
     },
     landowner: {
       propertiesTitle: 'Registered Land & Properties',

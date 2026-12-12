@@ -68,13 +68,19 @@ export interface ClientVirtualTourScene {
   }[];
 }
 
+export type PanelMeetingStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'completed'
+  | 'cancelled';
+
 export interface PanelMeetingItem {
   readonly id: string;
   readonly mode: 'in_person' | 'online';
   readonly date: string;
   readonly timeSlot: string;
   readonly topic: LocalizedText | string;
-  readonly status: 'confirmed' | 'completed';
+  readonly status: PanelMeetingStatus;
 }
 
 export const MOCK_CLIENT_MILESTONES: readonly ClientMilestoneItem[] = [
@@ -253,6 +259,17 @@ export const MOCK_VIRTUAL_TOUR_SCENES: readonly ClientVirtualTourScene[] = [
 export const MOCK_INITIAL_MEETINGS: readonly PanelMeetingItem[] = [
   {
     id: 'mtg-1',
+    mode: 'online',
+    date: '1404/09/24',
+    timeSlot: '14:00 – 15:00',
+    topic: {
+      fa: 'بازبینی متریال نما و جزئیات نورپردازی حیاط مرکزی',
+      en: 'Facade Material Review & Central Courtyard Lighting Details',
+    },
+    status: 'pending',
+  },
+  {
+    id: 'mtg-2',
     mode: 'in_person',
     date: '1404/09/18',
     timeSlot: '10:30 – 11:30',
@@ -261,6 +278,28 @@ export const MOCK_INITIAL_MEETINGS: readonly PanelMeetingItem[] = [
       en: 'Feasibility Review & Concept Massing Presentation',
     },
     status: 'confirmed',
+  },
+  {
+    id: 'mtg-3',
+    mode: 'in_person',
+    date: '1404/09/08',
+    timeSlot: '11:00 – 12:00',
+    topic: {
+      fa: 'نشست معارفه و تدوین برنامه فیزیکی پروژه',
+      en: 'Kickoff Briefing & Architectural Program Alignment',
+    },
+    status: 'completed',
+  },
+  {
+    id: 'mtg-4',
+    mode: 'online',
+    date: '1404/09/12',
+    timeSlot: '16:00 – 17:00',
+    topic: {
+      fa: 'هماهنگی اولیه با مشاور تأسیسات مکانیکی',
+      en: 'Initial Coordination with MEP Engineering Consultant',
+    },
+    status: 'cancelled',
   },
 ];
 

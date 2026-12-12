@@ -504,3 +504,35 @@ export function PanelErrorBlock({
     </div>
   );
 }
+
+/**
+ * Standardized Panel Tab Page Header:
+ * Fixed 84px height on desktop so its bottom hairline divider aligns pixel-for-pixel
+ * with the sidebar user profile bottom divider across every sidebar tab.
+ */
+export function PanelTabHeader({
+  title,
+  action,
+  className,
+}: {
+  readonly title: string;
+  readonly action?: ReactNode;
+  readonly className?: string;
+}) {
+  return (
+    <header
+      className={cn(
+        'flex min-h-[64px] items-center justify-between gap-3 border-b border-[var(--grid-line)] bg-[var(--bg-canvas)] px-4 py-3 desktop:h-[84px] desktop:px-8 desktop:py-0',
+        className
+      )}
+    >
+      <h1 className="min-w-0 truncate text-start text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)] desktop:text-[20px]">
+        {title}
+      </h1>
+      {action ? (
+        <div className="flex shrink-0 items-center gap-2">{action}</div>
+      ) : null}
+    </header>
+  );
+}
+

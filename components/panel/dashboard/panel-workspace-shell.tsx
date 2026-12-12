@@ -52,6 +52,7 @@ import {
   PANEL_SECONDARY_BTN_CLASS,
   PanelEmptyBlock,
   PanelSkeletonBlock,
+  PanelTabHeader,
 } from '@/components/panel/panel-ui';
 import { AccountInfoView } from '@/components/panel/dashboard/account-info-view';
 import {
@@ -389,10 +390,10 @@ export function PanelWorkspaceShell() {
             'border-e border-[var(--grid-line)] bg-[var(--bg-canvas)]'
           )}
         >
-          <div className="flex min-h-0 flex-1 flex-col divide-y divide-[var(--grid-line)]">
-            {/* Profile Identity Cell + Inline Collapsible Role Accordion */}
-            <div className="p-5 text-start">
-              <div className="flex items-center gap-3">
+          <div className="flex min-h-0 flex-1 flex-col">
+            {/* Fixed 84px Profile Identity Cell (Bottom Divider Pixel-Aligned with Every Tab Header) */}
+            <div className="flex h-[84px] shrink-0 items-center border-b border-[var(--grid-line)] px-5 text-start">
+              <div className="flex w-full items-center gap-3">
                 {/* Circular Profile Avatar */}
                 <button
                   type="button"
@@ -440,9 +441,82 @@ export function PanelWorkspaceShell() {
                   />
                 </button>
               </div>
-
-              {renderInlineRoleAccordion()}
             </div>
+
+            {/* Inline Collapsible Role Accordion Directly Beneath the 84px Profile Divider */}
+            <AnimatePresence initial={false}>
+              {roleDrawerOpen ? (
+                <motion.div
+                  key="desktop-role-accordion-shell"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="shrink-0 overflow-hidden border-b border-[var(--grid-line)] px-4 py-3"
+                >
+                  <div role="menu" className="space-y-1">
+                    {availableRoles.map((roleId) => {
+                      const isActive = roleId === activeRole;
+                      const isDraftOnly =
+                        Boolean(state.drafts[roleId]) &&
+                        !state.completedRoles.includes(roleId);
+                      return (
+                        <button
+                          key={roleId}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => handleSwitchRole(roleId)}
+                          className={cn(
+                            'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] px-2.5 text-start text-[12px] transition-colors',
+                            isActive
+                              ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-medium text-[var(--brand-primary)]'
+                              : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
+                          )}
+                        >
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <RoleSwitchIcon
+                              role={roleId}
+                              className={
+                                isActive
+                                  ? 'text-[var(--brand-primary)]'
+                                  : 'text-[var(--ink-muted)]'
+                              }
+                            />
+                            <span className="truncate">
+                              {dict.roleSelect.roles[roleId].title}
+                            </span>
+                          </span>
+                          {isActive ? (
+                            <Check
+                              className="h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]"
+                              aria-hidden="true"
+                            />
+                          ) : isDraftOnly ? (
+                            <span className="shrink-0 text-[10px] font-medium text-[var(--brand-primary)]">
+                              {dict.roleSelect.draftBadge}
+                            </span>
+                          ) : null}
+                        </button>
+                      );
+                    })}
+
+                    <div className="border-t border-[var(--grid-line)] pt-1.5">
+                      <Link
+                        href={PANEL_ROUTES.roleSelect}
+                        role="menuitem"
+                        onClick={() => setRoleDrawerOpen(false)}
+                        className="flex h-9 w-full items-center gap-2.5 rounded-[4px] px-2.5 text-start text-[12px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-hover)]"
+                      >
+                        <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span className="truncate">
+                          {dict.workspace.addNewRoleCta}
+                        </span>
+                      </Link>
+                    </div>
+                  </div>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
 
             {/* Sidebar Navigation List (Brand Green Active State + Gray Hover + Sign Out Last) */}
             <nav
@@ -629,77 +703,80 @@ export function PanelWorkspaceShell() {
             />
           ) : activeSection === 'notifications' ? (
             <section className="flex flex-col">
-              {/* Sticky Uniform-Padded Notifications Header (No Subtitle Below Title) */}
-              <div className="sticky top-[var(--grid-header)] z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--grid-line)] bg-[var(--bg-canvas)] p-4 desktop:p-6">
-                <h1 className="text-start text-[20px] font-medium text-[var(--ink-primary)]">
-                  {dict.workspace.notificationsTitle}
-                </h1>
-                {unreadCount > 0 ? (
-                  <button
-                    type="button"
-                    onClick={markAllNotificationsRead}
-                    className={PANEL_SECONDARY_BTN_CLASS}
-                  >
-                    <CheckCheck className="h-4 w-4" aria-hidden="true" />
-                    <span>{dict.workspace.markAllRead}</span>
-                  </button>
-                ) : null}
-              </div>
+              {/* Aligned 84px Header Matching Sidebar Profile Divider */}
+              <PanelTabHeader
+                title={dict.workspace.notificationsTitle}
+                action={
+                  unreadCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={markAllNotificationsRead}
+                      className={PANEL_SECONDARY_BTN_CLASS}
+                    >
+                      <CheckCheck className="h-4 w-4" aria-hidden="true" />
+                      <span>{dict.workspace.markAllRead}</span>
+                    </button>
+                  ) : undefined
+                }
+              />
 
-              {visibleNotifications.length === 0 ? (
-                <div className="p-4 desktop:p-6">
-                  <PanelEmptyBlock
-                    title={dict.workspace.noNotifications}
-                    subtitle={dict.common.states.emptySubtitle}
-                  />
-                </div>
-              ) : (
-                <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
-                  {visibleNotifications.map((item) => {
-                    const isUnread = !item.read;
-                    return (
-                      <article
-                        key={item.id}
-                        className="flex flex-col justify-between gap-2 p-4 text-start sm:flex-row sm:items-start desktop:p-6"
-                      >
-                        <div className="space-y-1">
-                          <h2
-                            className={cn(
-                              'text-[14px] font-medium',
-                              isUnread
-                                ? 'text-[var(--brand-primary)]'
-                                : 'text-[var(--ink-primary)]'
-                            )}
-                          >
-                            {pickText(item.title, locale)}
-                          </h2>
-                          <p
-                            className={cn(
-                              'text-[13px] leading-[1.6]',
-                              isUnread
-                                ? 'text-[var(--brand-primary)]'
-                                : 'text-[var(--ink-secondary)]'
-                            )}
-                          >
-                            {pickText(item.body, locale)}
-                          </p>
-                        </div>
-                        <span
-                          dir="ltr"
-                          className={cn(
-                            'bidi-isolate shrink-0 text-[13px] tabular-nums',
-                            isUnread
-                              ? 'font-medium text-[var(--brand-primary)]'
-                              : 'text-[var(--ink-muted)]'
-                          )}
+              {/* Non-Flush Padded Notifications List (Left & Right Horizontal Breathing Padding) */}
+              <div className="px-4 py-2 desktop:px-8 desktop:py-4">
+                {visibleNotifications.length === 0 ? (
+                  <div className="py-4">
+                    <PanelEmptyBlock
+                      title={dict.workspace.noNotifications}
+                      subtitle={dict.common.states.emptySubtitle}
+                    />
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
+                    {visibleNotifications.map((item) => {
+                      const isUnread = !item.read;
+                      return (
+                        <article
+                          key={item.id}
+                          className="flex flex-col justify-between gap-2 py-4 text-start sm:flex-row sm:items-start desktop:py-5"
                         >
-                          {item.timestamp}
-                        </span>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
+                          <div className="space-y-1">
+                            <h2
+                              className={cn(
+                                'text-[14px] font-medium',
+                                isUnread
+                                  ? 'text-[var(--brand-primary)]'
+                                  : 'text-[var(--ink-primary)]'
+                              )}
+                            >
+                              {pickText(item.title, locale)}
+                            </h2>
+                            <p
+                              className={cn(
+                                'text-[13px] leading-[1.6]',
+                                isUnread
+                                  ? 'text-[var(--brand-primary)]'
+                                  : 'text-[var(--ink-secondary)]'
+                              )}
+                            >
+                              {pickText(item.body, locale)}
+                            </p>
+                          </div>
+                          <span
+                            dir="ltr"
+                            className={cn(
+                              'bidi-isolate shrink-0 text-[13px] tabular-nums',
+                              isUnread
+                                ? 'font-medium text-[var(--brand-primary)]'
+                                : 'text-[var(--ink-muted)]'
+                            )}
+                          >
+                            {item.timestamp}
+                          </span>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </section>
           ) : activeRole === 'client' ? (
             <ClientDashboard

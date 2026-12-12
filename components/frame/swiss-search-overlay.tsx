@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpLeft, ArrowUpRight, Search, X } from 'lucide-react';
+import { ArrowUpLeft, ArrowUpRight, Search } from 'lucide-react';
 import { useAppContext } from '@/components/providers/app-provider';
 import type { Locale } from '@/lib/config/site';
 import { ARCHITECTURAL_PROJECTS } from '@/lib/data/projects';
@@ -247,11 +247,11 @@ export function SwissSearchOverlay({
             'bg-[var(--bg-canvas)] text-[var(--ink-primary)]'
           )}
         >
-          {/* Oversized Swiss Typographic Search Bar (16px mobile padding, frame-matched divider) */}
-          <div className="shrink-0 border-b border-[var(--grid-line)] px-4 pt-6 pb-5 desktop:px-12 desktop:pt-10 desktop:pb-7">
+          {/* Swiss Typographic Search Bar (Symmetric Padding, 32px Placeholder, Always-Visible Full-Radius Category Chips) */}
+          <div className="shrink-0 border-b border-[var(--grid-line)] p-4 desktop:p-12">
             <div className="relative flex items-center gap-3 border-b border-[var(--grid-line)] pb-3 desktop:gap-5 desktop:pb-4">
               <Search
-                className="h-6 w-6 shrink-0 text-[var(--ink-muted)] desktop:h-8 desktop:w-8"
+                className="h-6 w-6 shrink-0 text-[var(--ink-muted)] desktop:h-7 desktop:w-7"
                 aria-hidden="true"
               />
               <input
@@ -262,67 +262,60 @@ export function SwissSearchOverlay({
                 placeholder={s.placeholder}
                 className={cn(
                   'w-full min-w-0 bg-transparent text-start font-light outline-none',
-                  'text-[clamp(1.35rem,3.4vw,2.75rem)] leading-[1.2] tracking-[-0.02em] rtl:tracking-normal',
-                  'text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]'
+                  'text-[32px] leading-[1.25] tracking-[-0.02em] placeholder:text-[32px] rtl:leading-[1.4] rtl:tracking-normal',
+                  'text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]',
+                  '[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden'
                 )}
               />
-              {query ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    inputRef.current?.focus();
-                  }}
-                  aria-label={s.clearLabel}
-                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--grid-line)] px-2.5 text-[12px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">{s.clearLabel}</span>
-                </button>
-              ) : null}
             </div>
 
-            {/* Category Filter Tabs (only shown when user has entered a search query) */}
-            {normalizedQuery ? (
-              <div className="mt-5 flex flex-wrap items-center gap-1.5" role="tablist">
-                {(['all', 'projects', 'magazine', 'podcast'] as const).map((tab) => {
-                  const active = activeTab === tab;
-                  return (
-                    <button
-                      key={tab}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setActiveTab(tab)}
-                      className={cn(
-                        'inline-flex h-9 cursor-pointer items-center gap-2 rounded-[4px] border px-3.5 text-[12px] whitespace-nowrap transition-colors',
-                        active
-                          ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                          : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
-                      )}
-                    >
-                      <span>{s.tabs[tab]}</span>
+            {/* Full-Radius Category Filter Chips (Always Visible Even in Default State) */}
+            <div
+              className="mt-4 flex flex-wrap items-center gap-2 desktop:mt-6"
+              role="tablist"
+            >
+              {(['all', 'projects', 'magazine', 'podcast'] as const).map((tab) => {
+                const active = activeTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab)}
+                    className={cn(
+                      'inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border px-4 text-[12px] whitespace-nowrap transition-colors',
+                      active
+                        ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
+                        : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
+                    )}
+                  >
+                    <span>{s.tabs[tab]}</span>
+                    {normalizedQuery ? (
                       <span
                         dir="ltr"
                         className="bidi-isolate text-[11px] tabular-nums opacity-75"
                       >
                         {tabCounts[tab]}
                       </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : null}
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Scrollable Search Results (16px mobile grid padding, divider-separated rows with no outer box) */}
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 desktop:px-12 desktop:py-8">
+          {/* Scrollable Search Results (16px mobile padding, square thumbnails matched to content container height) */}
+          <div
+            data-scroll-lock-allow=""
+            className="min-h-0 flex-1 overflow-y-auto px-4 py-6 desktop:px-12 desktop:py-8"
+          >
             {!normalizedQuery ? null : visibleGroups.length === 0 ? (
               <div className="flex flex-col items-start py-10 text-start">
-                <p className="text-[16px] font-medium text-[var(--ink-primary)]">
+                <p className="text-[18px] font-medium text-[var(--ink-primary)]">
                   {s.emptyTitle}
                 </p>
-                <p className="mt-2 max-w-md text-[13px] text-[var(--ink-muted)]">
+                <p className="mt-2 max-w-md text-[14px] text-[var(--ink-muted)]">
                   {s.emptySubtitle}
                 </p>
               </div>
@@ -330,13 +323,13 @@ export function SwissSearchOverlay({
               <div className="space-y-10">
                 {visibleGroups.map((group) => (
                   <section key={group.id}>
-                    <div className="flex items-center justify-between border-b border-[var(--grid-line)] pb-2.5">
-                      <h2 className="text-[12px] font-medium tracking-[0.1em] text-[var(--ink-muted)] rtl:tracking-normal">
+                    <div className="flex items-center justify-between border-b border-[var(--grid-line)] pb-3">
+                      <h2 className="text-[15px] font-medium text-[var(--ink-primary)] desktop:text-[16px]">
                         {group.heading}
                       </h2>
                       <span
                         dir="ltr"
-                        className="bidi-isolate text-[12px] tabular-nums text-[var(--ink-muted)]"
+                        className="bidi-isolate text-[13px] tabular-nums text-[var(--ink-muted)]"
                       >
                         {group.items.length} {s.resultsSuffix}
                       </span>
@@ -348,33 +341,41 @@ export function SwissSearchOverlay({
                           key={item.id}
                           href={item.href}
                           onClick={onClose}
-                          className="group flex items-center gap-4 py-4 text-start transition-colors hover:bg-[var(--surface-hover)]"
+                          className="group flex items-stretch gap-4 py-4 text-start transition-colors hover:bg-[var(--surface-hover)] desktop:gap-5 desktop:py-5"
                         >
-                          <div className="h-16 w-20 shrink-0 overflow-hidden rounded-[4px] bg-[var(--surface-hover)]">
+                          {/* Square Thumbnail Matched Exactly to Content Container Height */}
+                          <div className="relative shrink-0 self-stretch overflow-hidden rounded-[4px] bg-[var(--surface-hover)]">
+                            <svg
+                              viewBox="0 0 1 1"
+                              aria-hidden="true"
+                              className="pointer-events-none block h-full w-auto opacity-0"
+                            />
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={item.image}
                               alt={item.imageAlt}
-                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                             />
                           </div>
 
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <p className="truncate text-[14px] font-medium text-[var(--ink-primary)]">
+                          <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 py-0.5">
+                            <p className="truncate text-[16px] font-medium leading-[1.35] text-[var(--ink-primary)] desktop:text-[18px]">
                               {item.title}
                             </p>
-                            <p className="line-clamp-1 text-[12px] text-[var(--ink-secondary)]">
+                            <p className="line-clamp-2 text-[13px] leading-[1.6] text-[var(--ink-secondary)] desktop:text-[14px]">
                               {item.subtitle}
                             </p>
-                            <p className="truncate text-[11px] tabular-nums text-[var(--ink-muted)]">
+                            <p className="truncate text-[12px] tabular-nums text-[var(--ink-muted)]">
                               {item.meta}
                             </p>
                           </div>
 
-                          <CornerArrow
-                            aria-hidden="true"
-                            className="h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]"
-                          />
+                          <div className="flex shrink-0 items-center">
+                            <CornerArrow
+                              aria-hidden="true"
+                              className="h-5 w-5 text-[var(--ink-muted)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]"
+                            />
+                          </div>
                         </Link>
                       ))}
                     </div>

@@ -670,7 +670,7 @@ export function ProjectsStage({
             type="button"
             onClick={() => handleModeChange(nextToggleMode)}
             aria-label={`${dictionary.projects.modeToggleAriaLabel}: ${dictionary.projects.modes[nextToggleMode]}`}
-            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-white/10 text-white transition-colors duration-200 hover:border-white hover:bg-white/20 desktop:inline-flex"
+            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/15 desktop:inline-flex"
           >
             {isRtl ? (
               <MdChevronRight size={17} aria-hidden="true" />
@@ -722,7 +722,7 @@ export function ProjectsStage({
             type="button"
             onClick={() => handleModeChange(nextToggleMode)}
             aria-label={`${dictionary.projects.modeToggleAriaLabel}: ${dictionary.projects.modes[nextToggleMode]}`}
-            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-white/10 text-white transition-colors duration-200 hover:border-white hover:bg-white/20 desktop:inline-flex"
+            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/15 desktop:inline-flex"
           >
             {isRtl ? (
               <MdChevronLeft size={17} aria-hidden="true" />

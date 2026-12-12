@@ -224,10 +224,11 @@ export function ProjectMediaLightbox({
             </span>
 
             {/* Bordered Category Chips (Horizontally Scrollable on Mobile, Centered on Desktop) */}
-            <div className="relative flex min-w-0 flex-1 items-center">
+            <div className="relative flex min-w-0 flex-1 items-center overflow-hidden">
               <div
                 data-lightbox-scroll-list=""
-                className="no-scrollbar flex w-full min-w-0 justify-start overflow-x-auto pe-14 desktop:justify-center desktop:pe-0"
+                data-scroll-lock-allow=""
+                className="no-scrollbar flex w-full min-w-0 touch-pan-x justify-start overflow-x-auto pe-14 desktop:justify-center desktop:pe-0"
               >
                 <div
                   role="tablist"
@@ -403,7 +404,8 @@ export function ProjectMediaLightbox({
               {/* Categorized Thumbnail Strip */}
               <div
                 data-lightbox-scroll-list=""
-                className="no-scrollbar flex max-w-full items-center gap-2 overflow-x-auto px-1 py-1"
+                data-scroll-lock-allow=""
+                className="no-scrollbar flex max-w-full touch-pan-x items-center gap-2 overflow-x-auto px-1 py-1"
               >
                 {filteredItems.map((item, index) => {
                   const isActiveThumb = index === safeIndex;

@@ -46,6 +46,7 @@ import {
   PANEL_SECONDARY_BTN_CLASS,
   PanelEmptyBlock,
   PanelField,
+  PanelTabHeader,
 } from '@/components/panel/panel-ui';
 import { cn } from '@/lib/utils';
 
@@ -104,7 +105,9 @@ export function DesignerDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* Verification & Portfolio Summary */}
       {showAll || activeSection === 'skillsMatrix' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+        <div>
+          <PanelTabHeader title={dict.workspace.nav.skillsMatrix} />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[var(--grid-line)] pb-6 desktop:flex-row desktop:items-center">
             <div className="space-y-1 text-start">
               <p className="text-[11px] font-medium text-[var(--ink-muted)]">
@@ -270,20 +273,18 @@ export function DesignerDashboard({
               </div>
             </form>
           </div>
-        </section>
+          </section>
+        </div>
       ) : null}
 
       {/* Open Project Collaboration Calls */}
       {showAll || activeSection === 'calls' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-5 space-y-1 text-start">
-            <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-              {dd.callsTitle}
-            </h2>
-            <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+        <div>
+          <PanelTabHeader title={dd.callsTitle} />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <p className="mb-5 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
               {dd.callsSubtitle}
             </p>
-          </div>
 
           <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
             {MOCK_DESIGNER_CALLS.map((call) => {
@@ -346,7 +347,8 @@ export function DesignerDashboard({
               );
             })}
           </div>
-        </section>
+          </section>
+        </div>
       ) : null}
     </div>
   );
@@ -392,23 +394,20 @@ export function StudentDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* Learning Path & Skill Upgrade */}
       {showAll || activeSection === 'learningPath' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-6 flex flex-col justify-between gap-3 desktop:flex-row desktop:items-end">
-            <div className="space-y-1 text-start">
-              <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-                {sd.pathTitle}
-              </h2>
-              <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+        <div>
+          <PanelTabHeader title={sd.pathTitle} />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <div className="mb-6 flex flex-col justify-between gap-3 desktop:flex-row desktop:items-end">
+              <p className="text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
                 {sd.pathSubtitle}
               </p>
+              <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-muted)]">
+                <GraduationCap className="h-4 w-4" aria-hidden="true" />
+                <span>{student.university}</span>
+                <span aria-hidden="true">·</span>
+                <span>{dict.options.studentDegrees[student.degree]}</span>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-muted)]">
-              <GraduationCap className="h-4 w-4" aria-hidden="true" />
-              <span>{student.university}</span>
-              <span aria-hidden="true">·</span>
-              <span>{dict.options.studentDegrees[student.degree]}</span>
-            </div>
-          </div>
 
           <div className="mb-5 flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-secondary)]">
             <span className="text-[var(--ink-muted)]">{sd.interestsHeading}:</span>
@@ -442,21 +441,19 @@ export function StudentDashboard({
               </article>
             ))}
           </div>
-        </section>
+          </section>
+        </div>
       ) : null}
 
       {/* Scientific Visits & Architecture Camps */}
       {showAll || activeSection === 'scientificVisits' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div className="space-y-1 text-start">
-              <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-                {sd.visitsTitle}
-              </h2>
-              <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+        <div>
+          <PanelTabHeader title={sd.visitsTitle} />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <p className="text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
                 {sd.visitsSubtitle}
               </p>
-            </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
               <button
@@ -573,7 +570,8 @@ export function StudentDashboard({
               })}
             </div>
           )}
-        </section>
+          </section>
+        </div>
       ) : null}
     </div>
   );
@@ -613,15 +611,12 @@ export function VisitorDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* Personal Saved Library */}
       {showAll || activeSection === 'savedLibrary' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-5 space-y-1 text-start">
-            <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-              {vd.libraryTitle}
-            </h2>
-            <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+        <div>
+          <PanelTabHeader title={vd.libraryTitle} />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <p className="mb-5 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
               {vd.librarySubtitle}
             </p>
-          </div>
 
           {savedItems.length === 0 ? (
             <PanelEmptyBlock
@@ -682,19 +677,19 @@ export function VisitorDashboard({
               </button>
             </div>
           ) : null}
-        </section>
+          </section>
+        </div>
       ) : null}
 
       {/* Architecture Events & Exhibitions Calendar */}
       {showAll || activeSection === 'eventsCalendar' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-5 space-y-2 text-start">
-            <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-              {vd.eventsTitle}
-            </h2>
-            <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
-              {vd.eventsSubtitle}
-            </p>
+        <div>
+          <PanelTabHeader title={vd.eventsTitle} />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <div className="mb-5 space-y-2 text-start">
+              <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+                {vd.eventsSubtitle}
+              </p>
             <div className="flex flex-wrap items-center gap-2 pt-1 text-[12px] text-[var(--ink-secondary)]">
               <span className="text-[var(--ink-muted)]">
                 {vd.matchedInterestsLabel}:
@@ -758,7 +753,8 @@ export function VisitorDashboard({
               );
             })}
           </div>
-        </section>
+          </section>
+        </div>
       ) : null}
     </div>
   );

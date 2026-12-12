@@ -38,6 +38,7 @@ import {
   PANEL_SECONDARY_BTN_CLASS,
   PanelEmptyBlock,
   PanelField,
+  PanelTabHeader,
 } from '@/components/panel/panel-ui';
 import { cn } from '@/lib/utils';
 
@@ -151,24 +152,23 @@ export function InvestorDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* 1) EDITABLE INVESTMENT PROFILE SUMMARY */}
       {showAll || activeSection === 'profile' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div className="space-y-1 text-start">
-              <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-                {idict.profileTitle}
-              </h2>
-              <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
-                {idict.profileSubtitle}
-              </p>
-            </div>
-            <Link
-              href={getOnboardingStepPath('investor', 2)}
-              className={PANEL_SECONDARY_BTN_CLASS}
-            >
-              <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{idict.editProfileCta}</span>
-            </Link>
-          </div>
+        <div>
+          <PanelTabHeader
+            title={idict.profileTitle}
+            action={
+              <Link
+                href={getOnboardingStepPath('investor', 2)}
+                className={PANEL_SECONDARY_BTN_CLASS}
+              >
+                <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{idict.editProfileCta}</span>
+              </Link>
+            }
+          />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <p className="mb-6 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+              {idict.profileSubtitle}
+            </p>
 
           <dl className="grid grid-cols-1 gap-px border border-[var(--grid-line)] bg-[var(--grid-line)] sm:grid-cols-2 desktop:grid-cols-4">
             <div className="bg-[var(--bg-canvas)] p-4 text-start">
@@ -218,21 +218,19 @@ export function InvestorDashboard({
               </span>
             ))}
           </div>
-        </section>
+          </section>
+        </div>
       ) : null}
 
       {/* 2) CURATED INVESTMENT OPPORTUNITIES */}
       {showAll || activeSection === 'opportunities' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-5 flex flex-col justify-between gap-4 desktop:flex-row desktop:items-end">
-            <div className="space-y-1 text-start">
-              <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-                {idict.opportunitiesTitle}
-              </h2>
-              <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+        <div>
+          <PanelTabHeader title={idict.opportunitiesTitle} />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <div className="mb-5 flex flex-col justify-between gap-4 desktop:flex-row desktop:items-end">
+              <p className="text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
                 {idict.opportunitiesSubtitle}
               </p>
-            </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <div className="relative">
@@ -369,20 +367,18 @@ export function InvestorDashboard({
               })}
             </div>
           )}
-        </section>
+          </section>
+        </div>
       ) : null}
 
       {/* 3) FEASIBILITY REPORTS & REVIEW SESSION BOOKING */}
       {showAll || activeSection === 'feasibility' ? (
-        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <div className="mb-6 space-y-1 text-start">
-            <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
-              {idict.feasibilityTitle}
-            </h2>
-            <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+        <div>
+          <PanelTabHeader title={idict.feasibilityTitle} />
+          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
+            <p className="mb-6 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
               {idict.feasibilitySubtitle}
             </p>
-          </div>
 
           <div className="grid grid-cols-1 gap-8 desktop:grid-cols-12">
             <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)] desktop:col-span-7">
@@ -509,7 +505,8 @@ export function InvestorDashboard({
               </button>
             </form>
           </div>
-        </section>
+          </section>
+        </div>
       ) : null}
     </div>
   );
