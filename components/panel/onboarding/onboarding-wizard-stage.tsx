@@ -23,8 +23,7 @@ import {
   usePanelStore,
 } from '@/lib/panel/store/panel-store';
 import {
-  PANEL_PRIMARY_BTN_CLASS,
-  PANEL_SECONDARY_BTN_CLASS,
+  PanelAccordionGroup,
   PanelErrorBlock,
   PanelSkeletonBlock,
 } from '@/components/panel/panel-ui';
@@ -321,7 +320,7 @@ export function OnboardingWizardStage({
         noValidate
         className="flex flex-1 flex-col justify-between"
       >
-        <div className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-4 py-6 desktop:px-12 desktop:py-10">
+        <div className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-6 desktop:px-8 desktop:py-10">
           {errorCount > 0 ? (
             <PanelErrorBlock
               title={dict.common.states.errorTitle}
@@ -331,27 +330,58 @@ export function OnboardingWizardStage({
             />
           ) : null}
 
-          {renderStepFields()}
+          <PanelAccordionGroup>{renderStepFields()}</PanelAccordionGroup>
         </div>
 
-        {/* Sticky Bottom Navigation Bar Aligned with Frame Grid */}
-        <div className="sticky bottom-[var(--grid-bottom)] z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--grid-line)] bg-[var(--bg-header-glass)] px-4 py-3.5 backdrop-blur-md desktop:px-12">
+        {/* Sticky 50/50 Split Bottom Navigation Bar With '+' Crosshairs */}
+        <div
+          className={cn(
+            'relative sticky bottom-[var(--grid-bottom)] z-20 grid grid-cols-2 border-t border-[var(--grid-line)]',
+            'bg-[var(--bg-header-glass)] backdrop-blur-md backdrop-saturate-150 [transform:translateZ(0)]'
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-[7px] -start-[7px] z-[35] block h-[13px] w-[13px]"
+          >
+            <span className="absolute inset-y-0 start-[6px] block w-px bg-[var(--grid-crosshair)]" />
+            <span className="absolute inset-x-0 top-[6px] block h-px bg-[var(--grid-crosshair)]" />
+          </span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-[7px] -end-[7px] z-[35] block h-[13px] w-[13px]"
+          >
+            <span className="absolute inset-y-0 start-[6px] block w-px bg-[var(--grid-crosshair)]" />
+            <span className="absolute inset-x-0 top-[6px] block h-px bg-[var(--grid-crosshair)]" />
+          </span>
+
           <button
             type="button"
             onClick={handleBack}
-            className={PANEL_SECONDARY_BTN_CLASS}
+            className="group flex min-w-0 cursor-pointer items-center justify-start gap-3 border-e border-[var(--grid-line)] p-4 text-start transition-colors duration-200 hover:bg-[var(--surface-hover)] desktop:px-8"
           >
-            <BackIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{dict.common.back}</span>
+            <BackIcon
+              className="h-5 w-5 shrink-0 text-[var(--ink-secondary)] transition-colors group-hover:text-[var(--ink-primary)]"
+              aria-hidden="true"
+            />
+            <span className="truncate text-[14px] font-medium text-[var(--ink-primary)]">
+              {dict.common.back}
+            </span>
           </button>
 
-          <button type="submit" className={PANEL_PRIMARY_BTN_CLASS}>
-            <span>
+          <button
+            type="submit"
+            className="group flex min-w-0 cursor-pointer items-center justify-end gap-3 p-4 text-end transition-colors duration-200 hover:bg-[var(--surface-hover)] desktop:px-8"
+          >
+            <span className="truncate text-[14px] font-semibold text-[var(--brand-primary)]">
               {isFinalStep
                 ? dict.common.completeAndEnter
                 : dict.common.saveAndContinue}
             </span>
-            <ForwardIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <ForwardIcon
+              className="h-5 w-5 shrink-0 text-[var(--brand-primary)]"
+              aria-hidden="true"
+            />
           </button>
         </div>
       </form>

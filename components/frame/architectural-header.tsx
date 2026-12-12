@@ -38,7 +38,9 @@ export function ArchitecturalHeader({
   const isSignedIn = Boolean(userProfile) || panelState.isAuthenticated;
   const isPanelRoute =
     pathname === PANEL_ROUTES.root || pathname.startsWith(`${PANEL_ROUTES.root}/`);
-  const isPanelWorkspaceHeader = isSignedIn && isPanelRoute;
+  const isPanelAuthRoute =
+    pathname === PANEL_ROUTES.auth || pathname === PANEL_ROUTES.root;
+  const isPanelWorkspaceHeader = isSignedIn && isPanelRoute && !isPanelAuthRoute;
 
   const ctaLabel = isSignedIn
     ? dictionary.header.viewPanelLabel
@@ -154,27 +156,24 @@ export function ArchitecturalHeader({
               </Link>
             </div>
 
-            {/* Logical End Zone: Square Search Cell + Square Language Cell + Square Theme Cell + Flush Auth / View Panel CTA */}
+            {/* Logical End Zone: Square Search Cell (hidden inside panel) + Square Language Cell + Square Theme Cell + Flush Auth / View Panel CTA */}
             <div className="flex h-full items-stretch">
-              <div
-                className={cn(
-                  'h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]',
-                  isPanelWorkspaceHeader ? 'hidden desktop:flex' : 'flex'
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={onToggleSearch}
-                  aria-expanded={isSearchOpen}
-                  aria-label={dictionary.header.searchLabel}
-                  className={cn(
-                    'inline-flex h-full w-full cursor-pointer items-center justify-center',
-                    'text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]'
-                  )}
-                >
-                  <Search className="h-[17px] w-[17px]" aria-hidden="true" />
-                </button>
-              </div>
+              {!isPanelWorkspaceHeader ? (
+                <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
+                  <button
+                    type="button"
+                    onClick={onToggleSearch}
+                    aria-expanded={isSearchOpen}
+                    aria-label={dictionary.header.searchLabel}
+                    className={cn(
+                      'inline-flex h-full w-full cursor-pointer items-center justify-center',
+                      'text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]'
+                    )}
+                  >
+                    <Search className="h-[17px] w-[17px]" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : null}
               <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
                 <LanguageSwitcher />
               </div>

@@ -1,7 +1,20 @@
 'use client';
 
-import type { ReactNode } from 'react';
-import { AlertCircle, Check, ChevronDown, Info, RefreshCw } from 'lucide-react';
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  type ReactNode,
+} from 'react';
+import {
+  AlertCircle,
+  Check,
+  ChevronDown,
+  Info,
+  RefreshCw,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useStickySubBar } from '@/components/frame/sticky-sub-bar-context';
 import type { PanelDictionary } from '@/lib/panel/dictionaries/panel-dictionary';
 import type { ValidationErrorKey } from '@/lib/panel/schemas/panel-schemas';
@@ -9,8 +22,37 @@ import { cn } from '@/lib/utils';
 
 /* ============================================================================
    RASMAN ARCHITECTURAL FORM PRIMITIVES & 5 UI STATE BLOCKS
-   Strictly aligned to Rasman CSS tokens, logical properties, and 4px radius
+   Strictly aligned to Rasman CSS tokens, logical properties, and Apple hairlines
    ============================================================================ */
+
+interface AccordionGroupContextValue {
+  readonly openId: string | null;
+  readonly toggleId: (id: string) => void;
+}
+
+const AccordionGroupContext = createContext<AccordionGroupContextValue | null>(
+  null
+);
+
+export function PanelAccordionGroup({
+  children,
+  defaultOpenId = null,
+}: {
+  readonly children: ReactNode;
+  readonly defaultOpenId?: string | null;
+}) {
+  const [openId, setOpenId] = useState<string | null>(defaultOpenId);
+
+  const toggleId = (id: string) => {
+    setOpenId((prev) => (prev === id ? null : id));
+  };
+
+  return (
+    <AccordionGroupContext.Provider value={{ openId, toggleId }}>
+      {children}
+    </AccordionGroupContext.Provider>
+  );
+}
 
 export interface PanelFieldProps {
   readonly id?: string;
@@ -85,39 +127,39 @@ export function PanelField({
 }
 
 export const PANEL_INPUT_CLASS = cn(
-  'h-11 w-full rounded-[4px] border border-[var(--grid-line)] bg-[var(--bg-canvas)] px-3.5',
+  'h-11 w-full rounded-none border-0 border-b border-[var(--grid-line)] bg-transparent px-0',
   'text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]',
-  'transition-colors duration-200 focus:border-[var(--ink-primary)] focus:outline-none',
+  'transition-colors duration-200 focus:border-b-[var(--ink-primary)] focus:outline-none',
   'disabled:cursor-not-allowed disabled:opacity-60'
 );
 
 export const PANEL_TEXTAREA_CLASS = cn(
-  'min-h-[104px] w-full rounded-[4px] border border-[var(--grid-line)] bg-[var(--bg-canvas)] p-3.5',
+  'min-h-[96px] w-full rounded-none border-0 border-b border-[var(--grid-line)] bg-transparent px-0 py-2.5',
   'text-[14px] leading-[1.65] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]',
-  'transition-colors duration-200 focus:border-[var(--ink-primary)] focus:outline-none'
+  'transition-colors duration-200 focus:border-b-[var(--ink-primary)] focus:outline-none'
 );
 
 export const PANEL_PRIMARY_BTN_CLASS = cn(
-  'inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[4px] px-5',
+  'inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full px-5',
   'bg-[var(--btn-start-bg)] text-[13px] font-medium leading-none whitespace-nowrap text-[var(--btn-start-ink)]',
   'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]',
   'disabled:cursor-not-allowed disabled:opacity-50'
 );
 
 export const PANEL_SECONDARY_BTN_CLASS = cn(
-  'inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-[var(--grid-line)] px-4',
+  'inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--grid-line)] px-4',
   'bg-transparent text-[13px] font-medium leading-none whitespace-nowrap text-[var(--ink-primary)]',
-  'transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)]',
+  'transition-colors duration-200 hover:bg-[var(--surface-hover)]',
   'disabled:cursor-not-allowed disabled:opacity-50'
 );
 
 export const PANEL_CARD_HOVER_CLASS =
-  'transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)]';
+  'transition-colors duration-200 hover:bg-[var(--surface-hover)]';
 
 export const PANEL_MOBILE_STICKY_ACTION_CLASS = cn(
   'inline-flex h-[var(--grid-subbar)] w-[var(--grid-cell)] shrink-0 cursor-pointer items-center justify-center',
   'border-s border-[var(--grid-line)] text-[var(--ink-primary)] transition-colors duration-200',
-  'hover:bg-[color-mix(in_srgb,var(--brand-primary)_10%,transparent)]',
+  'hover:bg-[var(--surface-hover)]',
   'disabled:cursor-not-allowed disabled:opacity-50'
 );
 
@@ -127,7 +169,7 @@ export interface ChoiceOption<T extends string> {
   readonly label: string;
 }
 
-/* Single-choice architectural dropdown select */
+/* Single-choice Apple-style underline dropdown select */
 export function PanelSelect<T extends string>({
   id,
   options,
@@ -154,12 +196,16 @@ export function PanelSelect<T extends string>({
         onChange={(e) => onChange(e.target.value as T)}
         className={cn(
           PANEL_INPUT_CLASS,
-          'cursor-pointer appearance-none pe-10',
+          'cursor-pointer appearance-none pe-7',
           !value && 'text-[var(--ink-muted)]'
         )}
       >
         {placeholder ? (
-          <option value="" disabled className="bg-[var(--bg-canvas)] text-[var(--ink-muted)]">
+          <option
+            value=""
+            disabled
+            className="bg-[var(--bg-canvas)] text-[var(--ink-muted)]"
+          >
             {placeholder}
           </option>
         ) : null}
@@ -175,7 +221,7 @@ export function PanelSelect<T extends string>({
       </select>
       <ChevronDown
         aria-hidden="true"
-        className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-secondary)]"
+        className="pointer-events-none absolute end-0 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-secondary)]"
       />
     </div>
   );
@@ -214,7 +260,7 @@ export function PanelRadioGroup<T extends string>({
               'flex min-h-[42px] cursor-pointer items-center justify-between gap-2 rounded-[4px] border px-3.5 py-2.5 text-start text-[13px] leading-[1.4] transition-colors duration-200',
               selected
                 ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]'
+                : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
             )}
           >
             <span className="min-w-0 flex-1">{opt.label}</span>
@@ -222,9 +268,7 @@ export function PanelRadioGroup<T extends string>({
               aria-hidden="true"
               className={cn(
                 'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
-                selected
-                  ? 'border-current'
-                  : 'border-[var(--grid-line)]'
+                selected ? 'border-current' : 'border-[var(--grid-line)]'
               )}
             >
               {selected ? (
@@ -238,26 +282,61 @@ export function PanelRadioGroup<T extends string>({
   );
 }
 
-/* Multi-select architectural grid selector with optional max limit & counter */
+/* Accordion Multi-Select Checkbox List (coordinated via PanelAccordionGroup; only checkbox activates on select) */
 export function PanelMultiSelect<T extends string>({
+  accordionId,
+  title,
+  required,
+  optionalLabel,
+  errorKey,
+  validationDict,
   options,
   selectedValues,
   onChange,
   maxSelections,
   selectedCountLabel,
   maxLimitPrefix,
+  extraContent,
 }: {
+  readonly accordionId?: string;
+  readonly title?: string;
+  readonly required?: boolean;
+  readonly optionalLabel?: string;
+  readonly errorKey?: ValidationErrorKey;
+  readonly validationDict?: PanelDictionary['validation'];
   readonly options: readonly ChoiceOption<T>[];
   readonly selectedValues: readonly string[];
   readonly onChange: (next: T[]) => void;
   readonly maxSelections?: number;
   readonly selectedCountLabel?: string;
   readonly maxLimitPrefix?: string;
+  readonly extraContent?: ReactNode;
 }) {
+  const generatedId = useId();
+  const groupCtx = useContext(AccordionGroupContext);
+  const [localOpen, setLocalOpen] = useState(false);
+
+  const effectiveId = accordionId ?? generatedId;
+  const isCollapsible = Boolean(title);
+  const isOpen = isCollapsible
+    ? groupCtx
+      ? groupCtx.openId === effectiveId
+      : localOpen
+    : true;
+
+  const handleToggleOpen = () => {
+    if (!isCollapsible) return;
+    if (groupCtx) {
+      groupCtx.toggleId(effectiveId);
+    } else {
+      setLocalOpen((prev) => !prev);
+    }
+  };
+
   const isAtMax =
     typeof maxSelections === 'number' && selectedValues.length >= maxSelections;
 
-  const toggle = (val: T) => {
+  const toggleOption = (val: T) => {
     if (selectedValues.includes(val)) {
       onChange(selectedValues.filter((item) => item !== val) as T[]);
     } else if (!isAtMax) {
@@ -265,21 +344,24 @@ export function PanelMultiSelect<T extends string>({
     }
   };
 
-  return (
-    <div className="flex flex-col gap-2.5">
+  const listMarkup = (
+    <div className="flex flex-col">
       {typeof maxSelections === 'number' ? (
-        <div className="flex items-center justify-between border-b border-[var(--grid-line)] pb-2 text-[12px] text-[var(--ink-secondary)]">
+        <div className="flex items-center justify-between border-b border-[var(--grid-line)] py-2.5 text-[12px] text-[var(--ink-secondary)]">
           <span>
             {maxLimitPrefix ?? 'Max'} {maxSelections}
           </span>
-          <span dir="ltr" className="bidi-isolate font-medium tabular-nums text-[var(--ink-primary)]">
+          <span
+            dir="ltr"
+            className="bidi-isolate font-medium tabular-nums text-[var(--ink-primary)]"
+          >
             {selectedValues.length} / {maxSelections}{' '}
             {selectedCountLabel ? `· ${selectedCountLabel}` : ''}
           </span>
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 desktop:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
         {options.map((opt) => {
           const isSelected = selectedValues.includes(opt.value);
           const isDisabled = !isSelected && isAtMax;
@@ -288,33 +370,109 @@ export function PanelMultiSelect<T extends string>({
             <button
               key={opt.value}
               type="button"
-              aria-pressed={isSelected}
+              role="checkbox"
+              aria-checked={isSelected}
               disabled={isDisabled}
-              onClick={() => toggle(opt.value)}
+              onClick={() => toggleOption(opt.value)}
               className={cn(
-                'flex min-h-[42px] cursor-pointer items-center justify-between gap-2 rounded-[4px] border px-3.5 py-2 text-start text-[13px] leading-[1.4] transition-colors duration-200',
+                'flex min-h-[44px] cursor-pointer items-center justify-between gap-3 border-b border-[var(--grid-line)] bg-transparent px-0 py-2.5 text-start text-[13px] leading-[1.45] transition-colors duration-150',
                 isSelected
-                  ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                  : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]',
-                isDisabled && 'cursor-not-allowed opacity-40 hover:bg-transparent'
+                  ? 'font-medium text-[var(--ink-primary)]'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
+                isDisabled && 'cursor-not-allowed opacity-40'
               )}
             >
               <span className="min-w-0 flex-1">{opt.label}</span>
               <span
                 aria-hidden="true"
                 className={cn(
-                  'flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border',
+                  'flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border transition-colors duration-150',
                   isSelected
-                    ? 'border-current bg-transparent'
-                    : 'border-[var(--grid-line)]'
+                    ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-ink-on-primary)]'
+                    : 'border-[var(--grid-line)] bg-transparent'
                 )}
               >
-                {isSelected ? <Check className="h-3 w-3" /> : null}
+                {isSelected ? (
+                  <Check className="h-3 w-3 stroke-[2.5]" />
+                ) : null}
               </span>
             </button>
           );
         })}
       </div>
+
+      {extraContent ? <div className="pt-3">{extraContent}</div> : null}
+    </div>
+  );
+
+  if (!isCollapsible) {
+    return listMarkup;
+  }
+
+  return (
+    <div className="flex flex-col text-start">
+      <button
+        type="button"
+        onClick={handleToggleOpen}
+        aria-expanded={isOpen}
+        className="flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-3 border-b border-[var(--grid-line)] px-0 py-3 text-start transition-colors hover:text-[var(--ink-primary)]"
+      >
+        <span className="min-w-0 flex-1 text-[15px] font-medium leading-[1.45] text-[var(--ink-primary)]">
+          {title}
+          {required ? (
+            <span className="ms-1 text-[var(--brand-primary)]" aria-hidden="true">
+              *
+            </span>
+          ) : optionalLabel ? (
+            <span className="ms-1.5 text-[11px] font-normal text-[var(--ink-muted)]">
+              ({optionalLabel})
+            </span>
+          ) : null}
+        </span>
+
+        <span className="flex shrink-0 items-center gap-3">
+          {selectedValues.length > 0 ? (
+            <span
+              dir="ltr"
+              className="bidi-isolate text-[12px] font-medium tabular-nums text-[var(--brand-primary)]"
+            >
+              {selectedValues.length}
+              {typeof maxSelections === 'number' ? ` / ${maxSelections}` : ''}
+            </span>
+          ) : null}
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200',
+              isOpen && 'rotate-180'
+            )}
+          />
+        </span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {isOpen ? (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="pb-2 pt-1">{listMarkup}</div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      {errorKey && validationDict ? (
+        <p
+          role="alert"
+          className="mt-2 flex items-center gap-1.5 text-[12px] leading-[1.5] text-red-600 dark:text-red-400"
+        >
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{validationDict[errorKey]}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -344,14 +502,14 @@ export function PanelSoftwareProficiencyList<L extends string>({
   }
 
   return (
-    <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+    <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
       {selectedSoftwares.map((sw) => {
         const currentLevel = values[sw] ?? '';
         const errKey = errors[`softwareProficiency.${sw}`];
         return (
           <div
             key={sw}
-            className="flex flex-col gap-2.5 p-3.5 desktop:flex-row desktop:items-center desktop:justify-between"
+            className="flex flex-col gap-2.5 px-0 py-3.5 desktop:flex-row desktop:items-center desktop:justify-between"
           >
             <div className="flex flex-col gap-0.5 text-start">
               <span
@@ -377,10 +535,10 @@ export function PanelSoftwareProficiencyList<L extends string>({
                     aria-pressed={active}
                     onClick={() => onChange(sw, lvl)}
                     className={cn(
-                      'h-8 cursor-pointer rounded-[4px] border px-3 text-[12px] leading-none whitespace-nowrap transition-colors duration-150',
+                      'h-8 cursor-pointer rounded-full border px-3.5 text-[12px] leading-none whitespace-nowrap transition-colors duration-150',
                       active
                         ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                        : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]'
+                        : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                     )}
                   >
                     {levelLabels[lvl]}
@@ -395,7 +553,7 @@ export function PanelSoftwareProficiencyList<L extends string>({
   );
 }
 
-/* Architectural Guidance Callout (Hairline all-around border, zero thick left bar) */
+/* Architectural Guidance Callout (Hairline all-around border aligned to --grid-line) */
 export function PanelGuidanceBox({
   message,
   className,
@@ -490,7 +648,7 @@ export function PanelErrorBlock({
   return (
     <div
       role="alert"
-      className="flex flex-col items-start justify-between gap-4 rounded-[4px] border border-red-500/40 bg-red-500/5 p-5 text-start desktop:flex-row desktop:items-center"
+      className="flex flex-col items-start justify-between gap-4 rounded-[4px] border border-[var(--grid-line)] bg-red-500/5 p-5 text-start desktop:flex-row desktop:items-center"
     >
       <div className="flex items-start gap-3">
         <AlertCircle

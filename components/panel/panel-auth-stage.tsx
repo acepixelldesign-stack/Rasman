@@ -19,6 +19,7 @@ import {
   authOtpSchema,
   authPhoneSchema,
   extractZodFieldErrors,
+  normalizeDigits,
   type ValidationErrorKey,
 } from '@/lib/panel/schemas/panel-schemas';
 import {
@@ -62,7 +63,8 @@ export function PanelAuthStage() {
     return () => window.clearInterval(id);
   }, [phase, countdown]);
 
-  const activeContact = method === 'phone' ? phone.trim() : email.trim();
+  const activeContact =
+    method === 'phone' ? normalizeDigits(phone).trim() : email.trim();
 
   const handleSendCode = (e: FormEvent) => {
     e.preventDefault();
@@ -70,7 +72,7 @@ export function PanelAuthStage() {
 
     const parsed =
       method === 'phone'
-        ? authPhoneSchema.safeParse({ phone })
+        ? authPhoneSchema.safeParse({ phone: normalizeDigits(phone) })
         : authEmailSchema.safeParse({ email });
 
     if (!parsed.success) {
@@ -106,7 +108,7 @@ export function PanelAuthStage() {
   const handleVerifyOtp = (e: FormEvent) => {
     e.preventDefault();
     setErrors({});
-    const code = otpDigits.join('');
+    const code = normalizeDigits(otpDigits.join(''));
     const parsed = authOtpSchema.safeParse({ otp: code });
     if (!parsed.success || code !== PANEL_DEMO_ACCOUNTS.otpCode) {
       setErrors({ otp: 'invalidOtp' });
@@ -121,7 +123,7 @@ export function PanelAuthStage() {
   };
 
   const handleOtpInput = (idx: number, raw: string) => {
-    const digitsOnly = raw.replace(/\D/g, '');
+    const digitsOnly = normalizeDigits(raw).replace(/\D/g, '');
     if (!digitsOnly) {
       setOtpDigits((prev) => prev.map((d, i) => (i === idx ? '' : d)));
       return;
@@ -154,35 +156,32 @@ export function PanelAuthStage() {
       data-panel-surface=""
       className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full flex-col px-4 py-6 desktop:px-10 desktop:py-8"
     >
-      <div className="flex w-full flex-col desktop:my-auto desktop:flex-row desktop:items-center desktop:justify-between desktop:gap-12">
-        {/* Animated Architectural Sketch Logo — Exact Hamburger Menu Placement & Sizing (Left in Persian RTL, Right in English LTR) */}
-        <div className="order-1 flex shrink-0 items-center justify-center pb-6 desktop:order-2 desktop:flex-1 desktop:pb-0">
-          <div className="relative flex h-[144px] aspect-[949/1024] shrink-0 items-center justify-center sm:h-[164px] desktop:h-[416px] desktop:w-auto">
-            <RasmanAnimatedSketchLogo
-              showProgress={false}
-              durationMs={3400}
-              className="h-full w-auto"
-            />
+      {phase === 'contact' ? (
+        <div className="mx-auto my-auto flex w-full max-w-[920px] flex-col desktop:flex-row desktop:items-center desktop:justify-center desktop:gap-16 desktop-wide:gap-24">
+          {/* Animated Architectural Sketch Logo — Centered Split Placement (Left in Persian RTL, Right in English LTR) */}
+          <div className="order-1 flex shrink-0 items-center justify-center pb-6 desktop:order-2 desktop:pb-0">
+            <div className="relative flex h-[144px] aspect-[949/1024] shrink-0 items-center justify-center sm:h-[164px] desktop:h-[380px] desktop:w-auto">
+              <RasmanAnimatedSketchLogo
+                showProgress={false}
+                durationMs={3400}
+                className="h-full w-auto"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* Auth Form Column (Logical Start: Right in Persian RTL, Left in English LTR) */}
-        <div className="order-2 w-full space-y-7 desktop:order-1 desktop:max-w-[460px] desktop:flex-1 desktop:space-y-8">
-          {/* Title & Subtitle stacked cleanly above the login form */}
-          <header className="space-y-2.5 text-start">
-            <h1 className="text-[clamp(1.375rem,4.2vw,2.15rem)] font-light leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.4] rtl:tracking-normal">
-              {dict.auth.title}
-            </h1>
-            <p className="text-[13px] leading-[1.7] text-[var(--ink-secondary)] desktop:text-[14px]">
-              {dict.auth.subtitle}
-            </p>
-          </header>
+          {/* Narrowed Auth Form Column (Logical Start: Right in Persian RTL, Left in English LTR) */}
+          <div className="order-2 w-full space-y-7 desktop:order-1 desktop:w-[380px] desktop:max-w-[380px] desktop:flex-none desktop:space-y-8">
+            <header className="space-y-2.5 text-start">
+              <h1 className="text-[clamp(1.375rem,4.2vw,2rem)] font-light leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.4] rtl:tracking-normal">
+                {dict.auth.title}
+              </h1>
+              <p className="text-[13px] leading-[1.7] text-[var(--ink-secondary)] desktop:text-[14px]">
+                {dict.auth.subtitle}
+              </p>
+            </header>
 
-        {/* Clean Borderless Form Stage */}
-        <div className="space-y-6">
-          {phase === 'contact' ? (
-            <>
-              {/* Inline Start-Aligned Underline Tabs (Zero Horizontal Padding, Brand-Green Active Indicator & Text) */}
+            <div className="space-y-6">
+              {/* Inline Start-Aligned Underline Tabs */}
               <div
                 role="tablist"
                 className="flex items-center justify-start gap-6"
@@ -240,7 +239,7 @@ export function PanelAuthStage() {
                       inputMode="tel"
                       dir="ltr"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
+                      onChange={(e) => setPhone(normalizeDigits(e.target.value))}
                       placeholder={dict.auth.phonePlaceholder}
                       className={cn(
                         appleLineInputClass,
@@ -279,11 +278,8 @@ export function PanelAuthStage() {
               </form>
 
               {/* Quick Demo Buttons directly below Send Code button */}
-              <div className="space-y-2.5 border-t border-[var(--grid-line)] pt-5 text-start">
-                <p className="text-[12px] font-medium text-[var(--ink-muted)]">
-                  {dict.auth.demoHintTitle}
-                </p>
-                <div className="flex flex-col gap-2">
+              <div className="border-t border-[var(--grid-line)] pt-5">
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() =>
@@ -291,136 +287,128 @@ export function PanelAuthStage() {
                     }
                     className={cn(
                       PANEL_SECONDARY_BTN_CLASS,
-                      'h-auto min-h-[40px] w-full justify-between py-2.5 text-start whitespace-normal'
+                      'w-full justify-center px-3'
                     )}
                   >
                     <span>{dict.auth.demoExistingBtn}</span>
-                    <ForwardIcon
-                      className="h-3.5 w-3.5 shrink-0"
-                      aria-hidden="true"
-                    />
                   </button>
                   <button
                     type="button"
                     onClick={() => finalizeAuth('phone', '09128889900')}
                     className={cn(
                       PANEL_SECONDARY_BTN_CLASS,
-                      'h-auto min-h-[40px] w-full justify-between py-2.5 text-start whitespace-normal'
+                      'w-full justify-center px-3'
                     )}
                   >
                     <span>{dict.auth.demoNewBtn}</span>
-                    <ForwardIcon
-                      className="h-3.5 w-3.5 shrink-0"
-                      aria-hidden="true"
-                    />
                   </button>
                 </div>
               </div>
-            </>
-          ) : (
-            <form onSubmit={handleVerifyOtp} className="space-y-6" noValidate>
-              <div className="space-y-1.5 text-start">
-                <h2 className="text-[18px] font-medium text-[var(--ink-primary)]">
-                  {dict.auth.otpTitle}
-                </h2>
-                <p className="text-[13px] text-[var(--ink-secondary)]">
-                  {dict.auth.otpSubtitlePrefix}{' '}
-                  <span
-                    dir="ltr"
-                    className="bidi-isolate font-medium tabular-nums text-[var(--ink-primary)]"
-                  >
-                    {activeContact}
-                  </span>
-                </p>
-                <p className="text-[12px] tabular-nums text-[var(--ink-muted)]">
-                  {dict.auth.otpHint}
-                </p>
-              </div>
-
-              {/* 5-Digit OTP Input Boxes (Never turn green when filled, matched border color) */}
-              <div className="space-y-2">
-                <div
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* OTP Verification Phase: Centered on Page, Zero Sketch Logo, Bottom-Border-Only Inputs */
+        <div className="mx-auto my-auto w-full max-w-[380px] space-y-7">
+          <form onSubmit={handleVerifyOtp} className="space-y-7" noValidate>
+            <div className="space-y-2 text-start">
+              <h1 className="text-[clamp(1.25rem,3vw,1.625rem)] font-light leading-[1.3] text-[var(--ink-primary)]">
+                {dict.auth.otpTitle}
+              </h1>
+              <p className="text-[13px] leading-[1.7] text-[var(--ink-secondary)]">
+                {dict.auth.otpSubtitlePrefix}{' '}
+                <span
                   dir="ltr"
-                  className="grid grid-cols-5 gap-2.5"
-                  aria-label={dict.auth.otpTitle}
+                  className="bidi-isolate font-medium tabular-nums text-[var(--ink-primary)]"
                 >
-                  {otpDigits.map((digit, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => {
-                        otpInputRefs.current[idx] = el;
-                      }}
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={PANEL_DEMO_ACCOUNTS.otpLength}
-                      value={digit}
-                      onChange={(e) => handleOtpInput(idx, e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Backspace' && !digit && idx > 0) {
-                          otpInputRefs.current[idx - 1]?.focus();
-                        }
-                      }}
-                      className={cn(
-                        'h-12 w-full rounded-[4px] border border-[var(--grid-line)] bg-[var(--bg-canvas)] text-center text-[18px] font-medium tabular-nums text-[var(--ink-primary)]',
-                        'transition-colors duration-150 focus:border-[var(--ink-primary)] focus:outline-none',
-                        digit && 'border-[var(--ink-primary)]'
-                      )}
-                    />
-                  ))}
-                </div>
-                {errors.otp ? (
-                  <p
-                    role="alert"
-                    className="text-start text-[12px] text-red-600 dark:text-red-400"
-                  >
-                    {dict.validation[errors.otp]}
-                  </p>
-                ) : null}
-              </div>
+                  {activeContact}
+                </span>
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setPhase('contact');
+                  setErrors({});
+                }}
+                className="inline-block cursor-pointer pt-0.5 text-[12px] font-medium text-[var(--ink-secondary)] underline underline-offset-4 transition-colors hover:text-[var(--ink-primary)]"
+              >
+                {dict.auth.changeContact}
+              </button>
+            </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 text-[12px]">
+            {/* 5-Digit Bottom-Border-Only OTP Inputs */}
+            <div className="space-y-2.5">
+              <div
+                dir="ltr"
+                className="grid grid-cols-5 gap-3"
+                aria-label={dict.auth.otpTitle}
+              >
+                {otpDigits.map((digit, idx) => (
+                  <input
+                    key={idx}
+                    ref={(el) => {
+                      otpInputRefs.current[idx] = el;
+                    }}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={PANEL_DEMO_ACCOUNTS.otpLength}
+                    value={digit}
+                    onChange={(e) => handleOtpInput(idx, e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Backspace' && !digit && idx > 0) {
+                        otpInputRefs.current[idx - 1]?.focus();
+                      }
+                    }}
+                    className={cn(
+                      'h-12 w-full rounded-none border-0 border-b border-[var(--grid-line)] bg-transparent text-center text-[20px] font-medium tabular-nums text-[var(--ink-primary)]',
+                      'transition-colors duration-150 focus:border-b-[var(--ink-primary)] focus:outline-none',
+                      digit && 'border-b-[var(--ink-primary)]'
+                    )}
+                  />
+                ))}
+              </div>
+              {errors.otp ? (
+                <p
+                  role="alert"
+                  className="text-start text-[12px] text-red-600 dark:text-red-400"
+                >
+                  {dict.validation[errors.otp]}
+                </p>
+              ) : null}
+            </div>
+
+            {/* Centered Countdown / Resend Action Below Inputs */}
+            <div className="flex items-center justify-center text-[13px]">
+              {countdown > 0 ? (
+                <span className="tabular-nums text-[var(--ink-muted)]">
+                  {dict.auth.resendIn} {countdown} {dict.auth.secondsSuffix}
+                </span>
+              ) : (
                 <button
                   type="button"
                   onClick={() => {
-                    setPhase('contact');
+                    setCountdown(PANEL_DEMO_ACCOUNTS.resendSeconds);
+                    setOtpDigits(Array(PANEL_DEMO_ACCOUNTS.otpLength).fill(''));
                     setErrors({});
                   }}
-                  className="cursor-pointer text-[var(--ink-secondary)] underline-offset-4 hover:text-[var(--ink-primary)] hover:underline"
+                  className="cursor-pointer font-medium text-[var(--ink-primary)] underline underline-offset-4 transition-colors hover:text-[var(--brand-primary)]"
                 >
-                  {dict.auth.changeContact}
+                  {dict.auth.resendCta}
                 </button>
+              )}
+            </div>
 
-                {countdown > 0 ? (
-                  <span className="tabular-nums text-[var(--ink-muted)]">
-                    {dict.auth.resendIn} {countdown} {dict.auth.secondsSuffix}
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCountdown(PANEL_DEMO_ACCOUNTS.resendSeconds);
-                      setOtpDigits(Array(PANEL_DEMO_ACCOUNTS.otpLength).fill(''));
-                    }}
-                    className="cursor-pointer font-medium text-[var(--ink-primary)] underline-offset-4 hover:underline"
-                  >
-                    {dict.auth.resendCta}
-                  </button>
-                )}
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className={cn(PANEL_PRIMARY_BTN_CLASS, 'w-full')}
-              >
-                <span>{dict.auth.verifyCta}</span>
-                <ForwardIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </button>
-            </form>
-          )}
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className={cn(PANEL_PRIMARY_BTN_CLASS, 'w-full')}
+            >
+              <span>{dict.auth.verifyCta}</span>
+              <ForwardIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
+          </form>
         </div>
-      </div>
-      </div>
+      )}
     </div>
   );
 }

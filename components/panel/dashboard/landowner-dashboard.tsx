@@ -39,6 +39,7 @@ import {
 import {
   extractZodFieldErrors,
   landownerLegalDossierSchema,
+  normalizeDigits,
   type LandownerLegalDossierData,
   type ValidationErrorKey,
 } from '@/lib/panel/schemas/panel-schemas';
@@ -49,12 +50,12 @@ import {
   type PanelAccountState,
 } from '@/lib/panel/store/panel-store';
 import {
-  PANEL_CARD_HOVER_CLASS,
   PANEL_INPUT_CLASS,
   PANEL_MOBILE_STICKY_ACTION_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
   PANEL_TEXTAREA_CLASS,
+  PanelAccordionGroup,
   PanelField,
   PanelGuidanceBox,
   PanelMultiSelect,
@@ -145,7 +146,7 @@ export function LandownerDashboard({
 
     if (!newProp.propertyType) errs.propertyType = 'required';
     if (!newProp.currentLandUse) errs.currentLandUse = 'required';
-    const normalizedArea = newProp.totalLandAreaSqm.replace(/[,\s]/g, '');
+    const normalizedArea = normalizeDigits(newProp.totalLandAreaSqm).replace(/[,\s]/g, '');
     if (!normalizedArea) {
       errs.totalLandAreaSqm = 'required';
     } else if (!Number.isFinite(Number(normalizedArea)) || Number(normalizedArea) <= 0) {
@@ -396,7 +397,7 @@ export function LandownerDashboard({
                     onChange={(e) =>
                       setNewProp((prev) => ({
                         ...prev,
-                        totalLandAreaSqm: e.target.value,
+                        totalLandAreaSqm: normalizeDigits(e.target.value),
                       }))
                     }
                     className={cn(PANEL_INPUT_CLASS, 'bidi-isolate text-start tabular-nums')}
@@ -421,7 +422,7 @@ export function LandownerDashboard({
                         onChange={(e) =>
                           setNewProp((prev) => ({
                             ...prev,
-                            existingBuiltAreaSqm: e.target.value,
+                            existingBuiltAreaSqm: normalizeDigits(e.target.value),
                           }))
                         }
                         className={cn(
@@ -446,7 +447,7 @@ export function LandownerDashboard({
                         onChange={(e) =>
                           setNewProp((prev) => ({
                             ...prev,
-                            existingFloors: e.target.value,
+                            existingFloors: normalizeDigits(e.target.value),
                           }))
                         }
                         className={cn(
@@ -577,7 +578,7 @@ export function LandownerDashboard({
                     onChange={(e) =>
                       setNewProp((prev) => ({
                         ...prev,
-                        estimatedValue: e.target.value,
+                        estimatedValue: normalizeDigits(e.target.value),
                       }))
                     }
                     className={cn(PANEL_INPUT_CLASS, 'tabular-nums')}
@@ -618,14 +619,11 @@ export function LandownerDashboard({
             </form>
           ) : null}
 
-          <div className="grid grid-cols-1 gap-px border border-[var(--grid-line)] bg-[var(--grid-line)] desktop:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-8 desktop:grid-cols-2">
             {state.landownerProperties.map((prop) => (
               <article
                 key={prop.id}
-                className={cn(
-                  'flex flex-col justify-between gap-5 bg-[var(--bg-canvas)] p-5 text-start',
-                  PANEL_CARD_HOVER_CLASS
-                )}
+                className="flex flex-col justify-between gap-5 border-b border-[var(--grid-line)] px-0 py-5 text-start"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
@@ -684,6 +682,7 @@ export function LandownerDashboard({
               {ld.legalDossierSubtitle}
             </p>
 
+          <PanelAccordionGroup>
           <form
             onSubmit={handleSaveLegalDossier}
             noValidate
@@ -823,7 +822,9 @@ export function LandownerDashboard({
                   onChange={(e) =>
                     setDossier((prev) => ({
                       ...prev,
-                      postalCode: e.target.value.replace(/\D/g, '').slice(0, 10),
+                      postalCode: normalizeDigits(e.target.value)
+                        .replace(/\D/g, '')
+                        .slice(0, 10),
                     }))
                   }
                   placeholder="1988612345"
@@ -914,23 +915,21 @@ export function LandownerDashboard({
               </PanelField>
             </div>
 
-            <PanelField
-              label={ld.utilitiesLabel}
+            <PanelMultiSelect
+              accordionId="lnd-utilities"
+              title={ld.utilitiesLabel}
               required
               errorKey={dossierErrors.utilities}
               validationDict={dict.validation}
-            >
-              <PanelMultiSelect
-                selectedValues={dossier.utilities}
-                onChange={(next: UtilityId[]) =>
-                  setDossier((prev) => ({ ...prev, utilities: next }))
-                }
-                options={UTILITY_IDS.map((id) => ({
-                  value: id,
-                  label: dict.options.utilities[id],
-                }))}
-              />
-            </PanelField>
+              selectedValues={dossier.utilities}
+              onChange={(next: UtilityId[]) =>
+                setDossier((prev) => ({ ...prev, utilities: next }))
+              }
+              options={UTILITY_IDS.map((id) => ({
+                value: id,
+                label: dict.options.utilities[id],
+              }))}
+            />
 
             {/* File Attachments */}
             <div className="space-y-3 text-start">
@@ -955,10 +954,7 @@ export function LandownerDashboard({
                   return (
                     <label
                       key={doc.field}
-                      className={cn(
-                        'flex cursor-pointer flex-col justify-between gap-3 rounded-[4px] border border-[var(--grid-line)] p-4 hover:border-[var(--ink-primary)]',
-                        PANEL_CARD_HOVER_CLASS
-                      )}
+                      className="flex cursor-pointer flex-col justify-between gap-3 rounded-[4px] border border-[var(--grid-line)] p-4 transition-colors duration-200 hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)]"
                     >
                       <span className="text-[13px] font-medium text-[var(--ink-primary)]">
                         {doc.label}
@@ -1001,6 +997,7 @@ export function LandownerDashboard({
               </button>
             </div>
           </form>
+          </PanelAccordionGroup>
           </section>
         </div>
       ) : null}
@@ -1017,16 +1014,13 @@ export function LandownerDashboard({
               {ld.proposalsSubtitle}
             </p>
 
-          <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+          <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
             {MOCK_LANDOWNER_PROPOSALS.map((proposal) => {
               const status = state.proposalStatuses[proposal.id];
               return (
                 <div
                   key={proposal.id}
-                  className={cn(
-                    'flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center',
-                    PANEL_CARD_HOVER_CLASS
-                  )}
+                  className="flex flex-col justify-between gap-4 px-0 py-4 text-start desktop:flex-row desktop:items-center desktop:py-5"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1053,12 +1047,12 @@ export function LandownerDashboard({
 
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {status === 'accepted' ? (
-                      <span className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[var(--ink-primary)] bg-[var(--btn-start-bg)] px-3.5 text-[12px] font-medium text-[var(--btn-start-ink)]">
+                      <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--ink-primary)] bg-[var(--btn-start-bg)] px-3.5 text-[12px] font-medium text-[var(--btn-start-ink)]">
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>{ld.proposalAcceptedLabel}</span>
                       </span>
                     ) : status === 'negotiating' ? (
-                      <span className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[var(--grid-line)] bg-[var(--surface-hover)] px-3.5 text-[12px] font-medium text-[var(--ink-primary)]">
+                      <span className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--grid-line)] bg-[var(--surface-hover)] px-3.5 text-[12px] font-medium text-[var(--ink-primary)]">
                         <span>{ld.proposalNegotiatingLabel}</span>
                       </span>
                     ) : null}

@@ -74,7 +74,7 @@ export function PanelRoleSelectStage() {
         <Link
           href={backHref}
           aria-label={dict.common.back}
-          className="inline-flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-e border-[var(--grid-line)] text-[13px] font-medium whitespace-nowrap text-[var(--ink-primary)] transition-colors hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] desktop:w-auto desktop:gap-2 desktop:px-5"
+          className="inline-flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-e border-[var(--grid-line)] text-[13px] font-medium whitespace-nowrap text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-hover)] desktop:w-auto desktop:gap-2 desktop:px-5"
         >
           <BackIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span className="hidden desktop:inline">{dict.common.back}</span>
@@ -161,7 +161,7 @@ export function PanelRoleSelectStage() {
               onClick={() => handleSelectRole(roleConfig.id)}
               className={cn(
                 'group flex w-full cursor-pointer flex-col gap-2.5 p-4 text-start transition-colors duration-200 desktop:p-8',
-                'hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] focus-visible:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)]'
+                'hover:bg-[var(--surface-hover)] focus-visible:bg-[var(--surface-hover)]'
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">

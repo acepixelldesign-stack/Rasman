@@ -352,6 +352,7 @@ export interface PanelDictionary {
       readonly avatarHeading: string;
       readonly avatarHint: string;
       readonly uploadAvatarCta: string;
+      readonly addAvatarCta: string;
       readonly changeAvatarCta: string;
       readonly removeAvatarCta: string;
       readonly identityHeading: string;
@@ -550,7 +551,7 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
     emailLabel: 'نشانی ایمیل',
     emailPlaceholder: 'name@studio.com',
     sendCodeCta: 'ارسال کد تایید',
-    otpTitle: 'تایید کد پیامکی',
+    otpTitle: 'تایید کد ارسال‌شده',
     otpSubtitlePrefix: 'کد ۵ رقمی ارسال‌شده به',
     otpHint: 'کد نمونه برای ورود آزمایشی: 11111',
     verifyCta: 'تایید و ادامه',
@@ -559,8 +560,8 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
     secondsSuffix: 'ثانیه',
     resendCta: 'ارسال مجدد کد',
     demoHintTitle: 'ورود سریع آزمایشی',
-    demoExistingBtn: 'حساب دارای پرونده (ورود مستقیم به داشبورد)',
-    demoNewBtn: 'کاربر جدید (ورود به انتخاب نقش)',
+    demoExistingBtn: 'کاربر قدیم',
+    demoNewBtn: 'کاربر جدید',
     backToSite: 'بازگشت به سایت',
   },
   roleSelect: {
@@ -1211,7 +1212,7 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
     sidebarTitle: 'فضای کاری رسمان',
     activeRoleLabel: 'نقش فعال',
     switchRoleLabel: 'تغییر نقش',
-    addNewRoleCta: '+ افزودن نقش جدید',
+    addNewRoleCta: 'افزودن نقش جدید',
     notificationsTitle: 'اعلان‌ها',
     markAllRead: 'خواندن همه',
     noNotifications: 'اعلان خوانده‌نشده‌ای وجود ندارد.',
@@ -1245,6 +1246,7 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
       avatarHeading: 'تصویر پروفایل',
       avatarHint: 'فرمت‌های JPG، PNG یا WebP تا حداکثر ۵ مگابایت',
       uploadAvatarCta: 'افزودن عکس پروفایل',
+      addAvatarCta: 'افزودن',
       changeAvatarCta: 'تغییر عکس',
       removeAvatarCta: 'حذف عکس',
       identityHeading: 'اطلاعات هویتی و تماس',
@@ -1477,8 +1479,8 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
     secondsSuffix: 's',
     resendCta: 'Resend Code',
     demoHintTitle: 'Quick Demo Access',
-    demoExistingBtn: 'Existing Account (Direct to Dashboard)',
-    demoNewBtn: 'New User (Go to Role Selection)',
+    demoExistingBtn: 'Existing User',
+    demoNewBtn: 'New User',
     backToSite: 'Back to Studio',
   },
   roleSelect: {
@@ -2135,7 +2137,7 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
     sidebarTitle: 'Rasman Workspace',
     activeRoleLabel: 'Active Role',
     switchRoleLabel: 'Switch Role',
-    addNewRoleCta: '+ Add New Role',
+    addNewRoleCta: 'Add New Role',
     notificationsTitle: 'Notifications',
     markAllRead: 'Read All',
     noNotifications: 'No unread notifications.',
@@ -2169,6 +2171,7 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
       avatarHeading: 'Profile Photo',
       avatarHint: 'JPG, PNG or WebP up to 5 MB',
       uploadAvatarCta: 'Upload Profile Photo',
+      addAvatarCta: 'Add',
       changeAvatarCta: 'Change Photo',
       removeAvatarCta: 'Remove Photo',
       identityHeading: 'Identity & Contact Information',

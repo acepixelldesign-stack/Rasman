@@ -17,14 +17,15 @@ import {
   type PanelMeetingItem,
   type PanelNotificationItem,
 } from '@/lib/panel/mocks/panel-mocks';
-import type {
-  ClientFormData,
-  DesignerFormData,
-  InvestorFormData,
-  LandownerFormData,
-  LandownerLegalDossierData,
-  StudentFormData,
-  VisitorFormData,
+import {
+  normalizeDigits,
+  type ClientFormData,
+  type DesignerFormData,
+  type InvestorFormData,
+  type LandownerFormData,
+  type LandownerLegalDossierData,
+  type StudentFormData,
+  type VisitorFormData,
 } from '@/lib/panel/schemas/panel-schemas';
 
 export type AuthMethod = 'phone' | 'email';
@@ -225,8 +226,8 @@ export function usePanelStore(): {
    AUTH & MULTI-ROLE REPOSITORY MUTATIONS
    ============================================================================ */
 
-function normalizeDigits(raw: string): string {
-  return raw.replace(/\D/g, '');
+function normalizePhoneDigits(raw: string): string {
+  return normalizeDigits(raw).replace(/\D/g, '');
 }
 
 /**
@@ -243,7 +244,7 @@ export function completePanelAuth(params: {
 
   const trimmed = params.contact.trim();
   const normalizedPhone =
-    params.method === 'phone' ? normalizeDigits(trimmed) : '';
+    params.method === 'phone' ? normalizePhoneDigits(trimmed) : '';
   const isDemoExisting =
     (params.method === 'phone' &&
       normalizedPhone === PANEL_DEMO_ACCOUNTS.existingPhone) ||
@@ -285,7 +286,7 @@ export function completePanelAuth(params: {
   const alreadyHasSameAccount =
     currentState.completedRoles.length > 0 &&
     ((params.method === 'phone' &&
-      normalizeDigits(currentState.phone) === normalizedPhone) ||
+      normalizePhoneDigits(currentState.phone) === normalizedPhone) ||
       (params.method === 'email' &&
         currentState.email.toLowerCase() === trimmed.toLowerCase()));
 
@@ -682,6 +683,7 @@ export function getDefaultStepDraftValues(
   }
   if (role === 'student') {
     return {
+      fullName: state.fullName || '',
       softwares: [],
       softwareProficiency: {},
       skillNeeds: [],
@@ -693,6 +695,7 @@ export function getDefaultStepDraftValues(
     };
   }
   return {
+    fullName: state.fullName || '',
     architectureInterests: [],
     motivations: [],
     ...submitted,

@@ -921,6 +921,7 @@ export const DEMO_EXISTING_ROLE_DATA: {
     projectCount: '10to20',
   },
   student: {
+    fullName: 'سهراب محمدی',
     university: 'دانشگاه تهران — پردیس هنرهای زیبا',
     major: 'مهندسی معماری',
     degree: 'master',
@@ -941,6 +942,7 @@ export const DEMO_EXISTING_ROLE_DATA: {
     specialtyInterests: ['sustainableArch', 'parametricDesign', 'historicArch'],
   },
   visitor: {
+    fullName: 'سهراب محمدی',
     profession: 'architectureEnthusiast',
     studyField: 'معماری',
     lastDegree: 'کارشناسی',

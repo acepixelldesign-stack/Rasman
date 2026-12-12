@@ -62,7 +62,9 @@ export function NavigationDrawer({
   const isSignedIn = Boolean(userProfile) || panelState.isAuthenticated;
   const isPanelRoute =
     pathname === PANEL_ROUTES.root || pathname.startsWith(`${PANEL_ROUTES.root}/`);
-  const showPanelSidebar = isSignedIn && isPanelRoute;
+  const isPanelAuthRoute =
+    pathname === PANEL_ROUTES.auth || pathname === PANEL_ROUTES.root;
+  const showPanelSidebar = isSignedIn && isPanelRoute && !isPanelAuthRoute;
   const panelDict = useMemo(() => getPanelDictionary(locale), [locale]);
   const prefersReducedMotion = useReducedMotion();
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
@@ -309,50 +311,52 @@ export function NavigationDrawer({
                         role="menu"
                         className="mt-3 space-y-1 border-t border-[var(--grid-line)] pt-3"
                       >
-                        {availableRoles.map((roleId) => {
-                          const isActive = roleId === activeRole;
-                          const isDraftOnly =
-                            Boolean(panelState.drafts[roleId]) &&
-                            !panelState.completedRoles.includes(roleId);
-                          return (
-                            <button
-                              key={roleId}
-                              type="button"
-                              role="menuitem"
-                              onClick={() => handleSwitchRole(roleId)}
-                              className={cn(
-                                'flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] px-3 text-start text-[13px] transition-colors',
-                                isActive
-                                  ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-medium text-[var(--brand-primary)]'
-                                  : 'text-[var(--ink-secondary)] hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]'
-                              )}
-                            >
-                              <span className="flex min-w-0 items-center gap-2.5">
-                                <RoleSwitchIcon
-                                  role={roleId}
-                                  className={
-                                    isActive
-                                      ? 'text-[var(--brand-primary)]'
-                                      : 'text-[var(--ink-muted)]'
-                                  }
-                                />
-                                <span className="truncate">
-                                  {panelDict.roleSelect.roles[roleId].title}
+                        <div className="max-h-[min(38dvh,260px)] space-y-1 overflow-y-auto no-scrollbar">
+                          {availableRoles.map((roleId) => {
+                            const isActive = roleId === activeRole;
+                            const isDraftOnly =
+                              Boolean(panelState.drafts[roleId]) &&
+                              !panelState.completedRoles.includes(roleId);
+                            return (
+                              <button
+                                key={roleId}
+                                type="button"
+                                role="menuitem"
+                                onClick={() => handleSwitchRole(roleId)}
+                                className={cn(
+                                  'flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] px-3 text-start text-[13px] transition-colors',
+                                  isActive
+                                    ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-semibold text-[var(--brand-primary)]'
+                                    : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
+                                )}
+                              >
+                                <span className="flex min-w-0 items-center gap-2.5">
+                                  <RoleSwitchIcon
+                                    role={roleId}
+                                    className={
+                                      isActive
+                                        ? 'text-[var(--brand-primary)]'
+                                        : 'text-[var(--ink-muted)]'
+                                    }
+                                  />
+                                  <span className="truncate">
+                                    {panelDict.roleSelect.roles[roleId].title}
+                                  </span>
                                 </span>
-                              </span>
-                              {isActive ? (
-                                <Check
-                                  className="h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]"
-                                  aria-hidden="true"
-                                />
-                              ) : isDraftOnly ? (
-                                <span className="shrink-0 text-[10px] font-medium text-[var(--brand-primary)]">
-                                  {panelDict.roleSelect.draftBadge}
-                                </span>
-                              ) : null}
-                            </button>
-                          );
-                        })}
+                                {isActive ? (
+                                  <Check
+                                    className="h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]"
+                                    aria-hidden="true"
+                                  />
+                                ) : isDraftOnly ? (
+                                  <span className="shrink-0 text-[10px] font-medium text-[var(--ink-muted)]">
+                                    {panelDict.roleSelect.draftBadge}
+                                  </span>
+                                ) : null}
+                              </button>
+                            );
+                          })}
+                        </div>
 
                         <div className="border-t border-[var(--grid-line)] pt-1.5">
                           <Link
@@ -362,7 +366,7 @@ export function NavigationDrawer({
                               setRoleAccordionOpen(false);
                               onNavigate();
                             }}
-                            className="flex h-10 w-full items-center gap-2.5 rounded-[4px] px-3 text-start text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)]"
+                            className="flex h-10 w-full items-center gap-2.5 rounded-[4px] px-3 text-start text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-hover)]"
                           >
                             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                             <span className="truncate">
@@ -392,8 +396,8 @@ export function NavigationDrawer({
                         className={cn(
                           'flex h-11 w-full shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-[4px] px-3 text-start text-[14px] transition-colors',
                           active
-                            ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-medium text-[var(--brand-primary)]'
-                            : 'text-[var(--ink-secondary)] hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]'
+                            ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-semibold text-[var(--brand-primary)]'
+                            : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                         )}
                       >
                         <span className="flex min-w-0 items-center gap-3">
@@ -762,9 +766,9 @@ export function NavigationDrawer({
                 type="button"
                 onClick={handleSignOut}
                 className={cn(
-                  'flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-[var(--grid-line)]',
+                  'flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[var(--grid-line)]',
                   'bg-transparent text-[13px] font-medium leading-none text-[var(--ink-secondary)]',
-                  'transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]'
+                  'transition-colors duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                 )}
               >
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />

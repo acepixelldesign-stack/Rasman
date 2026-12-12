@@ -25,6 +25,7 @@ import {
 import {
   extractZodFieldErrors,
   meetingBookingSchema,
+  normalizeDigits,
   type ValidationErrorKey,
 } from '@/lib/panel/schemas/panel-schemas';
 import {
@@ -33,13 +34,13 @@ import {
   type PanelAccountState,
 } from '@/lib/panel/store/panel-store';
 import {
-  PANEL_CARD_HOVER_CLASS,
   PANEL_INPUT_CLASS,
   PANEL_MOBILE_STICKY_ACTION_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
   PanelEmptyBlock,
   PanelField,
+  PanelSelect,
   PanelTabHeader,
 } from '@/components/panel/panel-ui';
 import { cn } from '@/lib/utils';
@@ -182,8 +183,8 @@ export function InvestorDashboard({
               {idict.profileSubtitle}
             </p>
 
-          <dl className="grid grid-cols-1 gap-px border border-[var(--grid-line)] bg-[var(--grid-line)] sm:grid-cols-2 desktop:grid-cols-4">
-            <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
+          <dl className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 desktop:grid-cols-4">
+            <div className="border-b border-[var(--grid-line)] px-0 py-4 text-start">
               <dt className="text-[11px] text-[var(--ink-muted)]">
                 {dict.fields.capitalRange}
               </dt>
@@ -191,7 +192,7 @@ export function InvestorDashboard({
                 {dict.options.investorCapitalRanges[investorData.capitalRange]}
               </dd>
             </div>
-            <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
+            <div className="border-b border-[var(--grid-line)] px-0 py-4 text-start">
               <dt className="text-[11px] text-[var(--ink-muted)]">
                 {dict.fields.capitalType}
               </dt>
@@ -199,7 +200,7 @@ export function InvestorDashboard({
                 {dict.options.investorCapitalTypes[investorData.capitalType]}
               </dd>
             </div>
-            <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
+            <div className="border-b border-[var(--grid-line)] px-0 py-4 text-start">
               <dt className="text-[11px] text-[var(--ink-muted)]">
                 {dict.fields.timeHorizon}
               </dt>
@@ -207,7 +208,7 @@ export function InvestorDashboard({
                 {dict.options.investorHorizons[investorData.timeHorizon]}
               </dd>
             </div>
-            <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
+            <div className="border-b border-[var(--grid-line)] px-0 py-4 text-start">
               <dt className="text-[11px] text-[var(--ink-muted)]">
                 {dict.fields.investorDesiredRole}
               </dt>
@@ -266,10 +267,10 @@ export function InvestorDashboard({
                   type="button"
                   onClick={() => setSectorFilter('all')}
                   className={cn(
-                    'h-9 cursor-pointer rounded-[4px] border px-3 text-[12px] whitespace-nowrap transition-colors',
+                    'h-9 cursor-pointer rounded-full border px-3.5 text-[12px] whitespace-nowrap transition-colors',
                     sectorFilter === 'all'
                       ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                      : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                   )}
                 >
                   {dict.common.allFilter}
@@ -280,10 +281,10 @@ export function InvestorDashboard({
                     type="button"
                     onClick={() => setSectorFilter(key)}
                     className={cn(
-                      'h-9 cursor-pointer rounded-[4px] border px-3 text-[12px] whitespace-nowrap transition-colors',
+                      'h-9 cursor-pointer rounded-full border px-3.5 text-[12px] whitespace-nowrap transition-colors',
                       sectorFilter === key
                         ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                        : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                        : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                     )}
                   >
                     {label}
@@ -304,16 +305,13 @@ export function InvestorDashboard({
               }}
             />
           ) : (
-            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+            <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
               {filteredOpportunities.map((opp) => {
                 const isShortlisted = state.investorShortlistIds.includes(opp.id);
                 return (
                   <article
                     key={opp.id}
-                    className={cn(
-                      'flex flex-col justify-between gap-5 p-5 text-start desktop:flex-row desktop:items-center',
-                      PANEL_CARD_HOVER_CLASS
-                    )}
+                    className="flex flex-col justify-between gap-5 px-0 py-4 text-start desktop:flex-row desktop:items-center desktop:py-5"
                   >
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
@@ -402,14 +400,11 @@ export function InvestorDashboard({
             </p>
 
           <div className="grid grid-cols-1 gap-8 desktop:grid-cols-12">
-            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)] desktop:col-span-7">
+            <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)] desktop:col-span-7">
               {MOCK_FEASIBILITY_REPORTS.map((rep) => (
                 <div
                   key={rep.id}
-                  className={cn(
-                    'flex flex-col justify-between gap-4 p-4 text-start sm:flex-row sm:items-center',
-                    PANEL_CARD_HOVER_CLASS
-                  )}
+                  className="flex flex-col justify-between gap-4 px-0 py-4 text-start sm:flex-row sm:items-center desktop:py-5"
                 >
                   <div className="flex items-start gap-3">
                     <FileBarChart2
@@ -472,7 +467,7 @@ export function InvestorDashboard({
                     type="text"
                     dir="ltr"
                     value={sessionDate}
-                    onChange={(e) => setSessionDate(e.target.value)}
+                    onChange={(e) => setSessionDate(normalizeDigits(e.target.value))}
                     className={cn(PANEL_INPUT_CLASS, 'bidi-isolate tabular-nums')}
                   />
                 </PanelField>
@@ -483,19 +478,16 @@ export function InvestorDashboard({
                   errorKey={sessionErrors.timeSlot}
                   validationDict={dict.validation}
                 >
-                  <select
+                  <PanelSelect
                     id="inv-mtg-slot"
-                    dir="ltr"
                     value={sessionSlot}
-                    onChange={(e) => setSessionSlot(e.target.value)}
-                    className={cn(PANEL_INPUT_CLASS, 'bidi-isolate tabular-nums')}
-                  >
-                    {MEETING_TIME_SLOTS.map((slot) => (
-                      <option key={slot} value={slot}>
-                        {slot}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setSessionSlot(val)}
+                    className="bidi-isolate tabular-nums"
+                    options={MEETING_TIME_SLOTS.map((slot) => ({
+                      value: slot,
+                      label: slot,
+                    }))}
+                  />
                 </PanelField>
               </div>
 

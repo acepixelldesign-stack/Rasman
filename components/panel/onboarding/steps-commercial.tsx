@@ -35,6 +35,7 @@ import {
   YES_NO_IDS,
   type EntityType,
 } from '@/lib/panel/config/roles';
+import { normalizeDigits } from '@/lib/panel/schemas/panel-schemas';
 import type { StepRendererProps } from '@/components/panel/onboarding/steps-creative';
 import {
   PANEL_INPUT_CLASS,
@@ -97,7 +98,7 @@ export function CommercialStep1Fields({
         />
       </PanelField>
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-2">
+      <div className="flex flex-col gap-6">
         <PanelField
           id="com-fullName"
           label={dict.fields.fullName}
@@ -127,16 +128,14 @@ export function CommercialStep1Fields({
             type="tel"
             dir="ltr"
             value={getStr(values, 'phone')}
-            onChange={(e) => setField('phone', e.target.value)}
+            onChange={(e) => setField('phone', normalizeDigits(e.target.value))}
             className={cn(
               PANEL_INPUT_CLASS,
               'bidi-isolate text-start tabular-nums'
             )}
           />
         </PanelField>
-      </div>
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-3">
         <PanelField
           id="com-email"
           label={dict.fields.email}
@@ -154,41 +153,43 @@ export function CommercialStep1Fields({
           />
         </PanelField>
 
-        <PanelField
-          id="com-province"
-          label={dict.fields.province}
-          required
-          errorKey={errors.province}
-          validationDict={dict.validation}
-        >
-          <input
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <PanelField
             id="com-province"
-            type="text"
-            value={getStr(values, 'province')}
-            onChange={(e) => setField('province', e.target.value)}
-            className={PANEL_INPUT_CLASS}
-          />
-        </PanelField>
+            label={dict.fields.province}
+            required
+            errorKey={errors.province}
+            validationDict={dict.validation}
+          >
+            <input
+              id="com-province"
+              type="text"
+              value={getStr(values, 'province')}
+              onChange={(e) => setField('province', e.target.value)}
+              className={PANEL_INPUT_CLASS}
+            />
+          </PanelField>
 
-        <PanelField
-          id="com-city"
-          label={dict.fields.city}
-          required
-          errorKey={errors.city}
-          validationDict={dict.validation}
-        >
-          <input
+          <PanelField
             id="com-city"
-            type="text"
-            value={getStr(values, 'city')}
-            onChange={(e) => setField('city', e.target.value)}
-            className={PANEL_INPUT_CLASS}
-          />
-        </PanelField>
+            label={dict.fields.city}
+            required
+            errorKey={errors.city}
+            validationDict={dict.validation}
+          >
+            <input
+              id="com-city"
+              type="text"
+              value={getStr(values, 'city')}
+              onChange={(e) => setField('city', e.target.value)}
+              className={PANEL_INPUT_CLASS}
+            />
+          </PanelField>
+        </div>
       </div>
 
       {entityType === 'legal' ? (
-        <div className="grid grid-cols-1 gap-5 rounded-[4px] border border-[var(--grid-line)] p-5 desktop:grid-cols-3">
+        <div className="flex flex-col gap-6 border-t border-[var(--grid-line)] pt-6">
           <PanelField
             id="com-companyName"
             label={dict.fields.companyName}
@@ -218,7 +219,9 @@ export function CommercialStep1Fields({
               inputMode="numeric"
               dir="ltr"
               value={getStr(values, 'nationalId')}
-              onChange={(e) => setField('nationalId', e.target.value)}
+              onChange={(e) =>
+                setField('nationalId', normalizeDigits(e.target.value))
+              }
               className={cn(
                 PANEL_INPUT_CLASS,
                 'bidi-isolate text-start tabular-nums'
@@ -259,28 +262,26 @@ export function ClientStep2Fields({
 }: StepRendererProps) {
   return (
     <div className="space-y-8">
-      <PanelField
-        label={dict.fields.projectTypes}
+      <PanelMultiSelect
+        accordionId="cli-projectTypes"
+        title={dict.fields.projectTypes}
         required
         errorKey={errors.projectTypes}
         validationDict={dict.validation}
-      >
-        <PanelMultiSelect
-          options={toOptions(
-            CLIENT_PROJECT_TYPE_IDS,
-            dict.options.clientProjectTypes
-          )}
-          selectedValues={getArr(values, 'projectTypes')}
-          onChange={(next) => setField('projectTypes', next)}
-        />
-      </PanelField>
+        options={toOptions(
+          CLIENT_PROJECT_TYPE_IDS,
+          dict.options.clientProjectTypes
+        )}
+        selectedValues={getArr(values, 'projectTypes')}
+        onChange={(next) => setField('projectTypes', next)}
+      />
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         <h3 className="text-[13px] font-medium text-[var(--ink-primary)]">
           {dict.fields.projectLocationHeading}
           <span className="ms-1 text-[var(--brand-primary)]">*</span>
         </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 desktop:grid-cols-4">
+        <div className="flex flex-col gap-5">
           <PanelField
             id="cli-country"
             label={dict.fields.country}
@@ -297,37 +298,39 @@ export function ClientStep2Fields({
             />
           </PanelField>
 
-          <PanelField
-            id="cli-province"
-            label={dict.fields.province}
-            required
-            errorKey={errors.projectProvince}
-            validationDict={dict.validation}
-          >
-            <input
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <PanelField
               id="cli-province"
-              type="text"
-              value={getStr(values, 'projectProvince')}
-              onChange={(e) => setField('projectProvince', e.target.value)}
-              className={PANEL_INPUT_CLASS}
-            />
-          </PanelField>
+              label={dict.fields.province}
+              required
+              errorKey={errors.projectProvince}
+              validationDict={dict.validation}
+            >
+              <input
+                id="cli-province"
+                type="text"
+                value={getStr(values, 'projectProvince')}
+                onChange={(e) => setField('projectProvince', e.target.value)}
+                className={PANEL_INPUT_CLASS}
+              />
+            </PanelField>
 
-          <PanelField
-            id="cli-city"
-            label={dict.fields.city}
-            required
-            errorKey={errors.projectCity}
-            validationDict={dict.validation}
-          >
-            <input
+            <PanelField
               id="cli-city"
-              type="text"
-              value={getStr(values, 'projectCity')}
-              onChange={(e) => setField('projectCity', e.target.value)}
-              className={PANEL_INPUT_CLASS}
-            />
-          </PanelField>
+              label={dict.fields.city}
+              required
+              errorKey={errors.projectCity}
+              validationDict={dict.validation}
+            >
+              <input
+                id="cli-city"
+                type="text"
+                value={getStr(values, 'projectCity')}
+                onChange={(e) => setField('projectCity', e.target.value)}
+                className={PANEL_INPUT_CLASS}
+              />
+            </PanelField>
+          </div>
 
           <PanelField
             id="cli-district"
@@ -366,7 +369,7 @@ export function ClientStep2Fields({
         />
       </PanelField>
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-3">
+      <div className="flex flex-col gap-6">
         <PanelField
           id="cli-landArea"
           label={dict.fields.landAreaSqm}
@@ -380,7 +383,9 @@ export function ClientStep2Fields({
             inputMode="decimal"
             dir="ltr"
             value={getStr(values, 'landAreaSqm')}
-            onChange={(e) => setField('landAreaSqm', e.target.value)}
+            onChange={(e) =>
+              setField('landAreaSqm', normalizeDigits(e.target.value))
+            }
             className={cn(
               PANEL_INPUT_CLASS,
               'bidi-isolate text-start tabular-nums'
@@ -401,7 +406,9 @@ export function ClientStep2Fields({
             inputMode="decimal"
             dir="ltr"
             value={getStr(values, 'targetFloorAreaSqm')}
-            onChange={(e) => setField('targetFloorAreaSqm', e.target.value)}
+            onChange={(e) =>
+              setField('targetFloorAreaSqm', normalizeDigits(e.target.value))
+            }
             className={cn(
               PANEL_INPUT_CLASS,
               'bidi-isolate text-start tabular-nums'
@@ -422,16 +429,16 @@ export function ClientStep2Fields({
             inputMode="numeric"
             dir="ltr"
             value={getStr(values, 'targetFloors')}
-            onChange={(e) => setField('targetFloors', e.target.value)}
+            onChange={(e) =>
+              setField('targetFloors', normalizeDigits(e.target.value))
+            }
             className={cn(
               PANEL_INPUT_CLASS,
               'bidi-isolate text-start tabular-nums'
             )}
           />
         </PanelField>
-      </div>
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-2">
         <PanelField
           id="cli-propertyState"
           label={dict.fields.propertyState}
@@ -482,20 +489,18 @@ export function ClientStep3Fields({
 }: StepRendererProps) {
   return (
     <div className="space-y-8">
-      <PanelField
-        label={dict.fields.servicesNeeded}
+      <PanelMultiSelect
+        accordionId="cli-servicesNeeded"
+        title={dict.fields.servicesNeeded}
         required
         errorKey={errors.servicesNeeded}
         validationDict={dict.validation}
-      >
-        <PanelMultiSelect
-          options={toOptions(CLIENT_SERVICE_IDS, dict.options.clientServices)}
-          selectedValues={getArr(values, 'servicesNeeded')}
-          onChange={(next) => setField('servicesNeeded', next)}
-        />
-      </PanelField>
+        options={toOptions(CLIENT_SERVICE_IDS, dict.options.clientServices)}
+        selectedValues={getArr(values, 'servicesNeeded')}
+        onChange={(next) => setField('servicesNeeded', next)}
+      />
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-3">
+      <div className="flex flex-col gap-6">
         <PanelField
           id="cli-startTimeline"
           label={dict.fields.startTimeline}
@@ -549,9 +554,7 @@ export function ClientStep3Fields({
             onChange={(v) => setField('budgetRange', v)}
           />
         </PanelField>
-      </div>
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-3">
         <PanelField
           label={dict.fields.hasPriorArchOrder}
           validationDict={dict.validation}
@@ -622,18 +625,16 @@ export function InvestorStep2Fields({
 
   return (
     <div className="space-y-8">
-      <PanelField
-        label={dict.fields.investorSectors}
+      <PanelMultiSelect
+        accordionId="inv-sectors"
+        title={dict.fields.investorSectors}
         required
         errorKey={errors.sectors}
         validationDict={dict.validation}
-      >
-        <PanelMultiSelect
-          options={toOptions(INVESTOR_SECTOR_IDS, dict.options.investorSectors)}
-          selectedValues={getArr(values, 'sectors')}
-          onChange={(next) => setField('sectors', next)}
-        />
-      </PanelField>
+        options={toOptions(INVESTOR_SECTOR_IDS, dict.options.investorSectors)}
+        selectedValues={getArr(values, 'sectors')}
+        onChange={(next) => setField('sectors', next)}
+      />
 
       <PanelField
         label={dict.fields.locationSelected}
@@ -650,12 +651,12 @@ export function InvestorStep2Fields({
       </PanelField>
 
       {isLocated ? (
-        <div className="space-y-6 rounded-[4px] border border-[var(--grid-line)] p-5">
+        <div className="space-y-6 border-t border-[var(--grid-line)] pt-6">
           <h3 className="text-[13px] font-medium text-[var(--ink-primary)]">
             {dict.fields.investorLocationHeading}
             <span className="ms-1 text-[var(--brand-primary)]">*</span>
           </h3>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 desktop:grid-cols-4">
+          <div className="flex flex-col gap-5">
             <PanelField
               id="inv-country"
               label={dict.fields.country}
@@ -672,37 +673,39 @@ export function InvestorStep2Fields({
               />
             </PanelField>
 
-            <PanelField
-              id="inv-province"
-              label={dict.fields.province}
-              required
-              errorKey={errors.projectProvince}
-              validationDict={dict.validation}
-            >
-              <input
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              <PanelField
                 id="inv-province"
-                type="text"
-                value={getStr(values, 'projectProvince')}
-                onChange={(e) => setField('projectProvince', e.target.value)}
-                className={PANEL_INPUT_CLASS}
-              />
-            </PanelField>
+                label={dict.fields.province}
+                required
+                errorKey={errors.projectProvince}
+                validationDict={dict.validation}
+              >
+                <input
+                  id="inv-province"
+                  type="text"
+                  value={getStr(values, 'projectProvince')}
+                  onChange={(e) => setField('projectProvince', e.target.value)}
+                  className={PANEL_INPUT_CLASS}
+                />
+              </PanelField>
 
-            <PanelField
-              id="inv-city"
-              label={dict.fields.city}
-              required
-              errorKey={errors.projectCity}
-              validationDict={dict.validation}
-            >
-              <input
+              <PanelField
                 id="inv-city"
-                type="text"
-                value={getStr(values, 'projectCity')}
-                onChange={(e) => setField('projectCity', e.target.value)}
-                className={PANEL_INPUT_CLASS}
-              />
-            </PanelField>
+                label={dict.fields.city}
+                required
+                errorKey={errors.projectCity}
+                validationDict={dict.validation}
+              >
+                <input
+                  id="inv-city"
+                  type="text"
+                  value={getStr(values, 'projectCity')}
+                  onChange={(e) => setField('projectCity', e.target.value)}
+                  className={PANEL_INPUT_CLASS}
+                />
+              </PanelField>
+            </div>
 
             <PanelField
               id="inv-district"
@@ -736,23 +739,21 @@ export function InvestorStep2Fields({
         </div>
       ) : null}
 
-      <PanelField
-        label={dict.fields.preferredGeoScopes}
+      <PanelMultiSelect
+        accordionId="inv-preferredGeoScopes"
+        title={dict.fields.preferredGeoScopes}
         required
         errorKey={errors.preferredGeoScopes}
         validationDict={dict.validation}
-      >
-        <PanelMultiSelect
-          options={toOptions(
-            INVESTOR_GEO_SCOPE_IDS,
-            dict.options.investorGeoScopes
-          )}
-          selectedValues={getArr(values, 'preferredGeoScopes')}
-          onChange={(next) => setField('preferredGeoScopes', next)}
-        />
-      </PanelField>
+        options={toOptions(
+          INVESTOR_GEO_SCOPE_IDS,
+          dict.options.investorGeoScopes
+        )}
+        selectedValues={getArr(values, 'preferredGeoScopes')}
+        onChange={(next) => setField('preferredGeoScopes', next)}
+      />
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-2">
+      <div className="flex flex-col gap-6">
         <PanelField
           id="inv-activityType"
           label={dict.fields.investorActivityType}
@@ -804,7 +805,7 @@ export function InvestorStep3Fields({
   return (
     <div className="space-y-8">
       {isLocated ? (
-        <div className="grid grid-cols-1 gap-5 rounded-[4px] border border-[var(--grid-line)] p-5 desktop:grid-cols-3">
+        <div className="flex flex-col gap-6 border-t border-[var(--grid-line)] pt-6">
           <PanelField
             id="inv-landArea"
             label={dict.fields.landAreaSqm}
@@ -818,7 +819,9 @@ export function InvestorStep3Fields({
               inputMode="decimal"
               dir="ltr"
               value={getStr(values, 'landAreaSqm')}
-              onChange={(e) => setField('landAreaSqm', e.target.value)}
+              onChange={(e) =>
+                setField('landAreaSqm', normalizeDigits(e.target.value))
+              }
               className={cn(
                 PANEL_INPUT_CLASS,
                 'bidi-isolate text-start tabular-nums'
@@ -852,7 +855,7 @@ export function InvestorStep3Fields({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-3">
+      <div className="flex flex-col gap-6">
         <PanelField
           id="inv-capitalRange"
           label={dict.fields.capitalRange}
@@ -908,18 +911,16 @@ export function InvestorStep3Fields({
         </PanelField>
       </div>
 
-      <PanelField
-        label={dict.fields.primaryGoals}
+      <PanelMultiSelect
+        accordionId="inv-primaryGoals"
+        title={dict.fields.primaryGoals}
         required
         errorKey={errors.primaryGoals}
         validationDict={dict.validation}
-      >
-        <PanelMultiSelect
-          options={toOptions(INVESTOR_GOAL_IDS, dict.options.investorGoals)}
-          selectedValues={getArr(values, 'primaryGoals')}
-          onChange={(next) => setField('primaryGoals', next)}
-        />
-      </PanelField>
+        options={toOptions(INVESTOR_GOAL_IDS, dict.options.investorGoals)}
+        selectedValues={getArr(values, 'primaryGoals')}
+        onChange={(next) => setField('primaryGoals', next)}
+      />
 
       <PanelField
         label={dict.fields.hasInvestedBefore}
@@ -934,40 +935,36 @@ export function InvestorStep3Fields({
       </PanelField>
 
       {hasInvestedBefore === 'yes' ? (
-        <PanelField
-          label={dict.fields.experienceDomains}
+        <PanelMultiSelect
+          accordionId="inv-experienceDomains"
+          title={dict.fields.experienceDomains}
           required
           errorKey={errors.experienceDomains}
           validationDict={dict.validation}
-        >
-          <PanelMultiSelect
-            options={toOptions(
-              INVESTOR_EXP_DOMAIN_IDS,
-              dict.options.investorExpDomains
-            )}
-            selectedValues={getArr(values, 'experienceDomains')}
-            onChange={(next) => setField('experienceDomains', next)}
-          />
-        </PanelField>
+          options={toOptions(
+            INVESTOR_EXP_DOMAIN_IDS,
+            dict.options.investorExpDomains
+          )}
+          selectedValues={getArr(values, 'experienceDomains')}
+          onChange={(next) => setField('experienceDomains', next)}
+        />
       ) : null}
 
-      <PanelField
-        label={dict.fields.servicesFromRasman}
+      <PanelMultiSelect
+        accordionId="inv-servicesFromRasman"
+        title={dict.fields.servicesFromRasman}
         required
         errorKey={errors.servicesFromRasman}
         validationDict={dict.validation}
-      >
-        <PanelMultiSelect
-          options={toOptions(
-            INVESTOR_SERVICE_IDS,
-            dict.options.investorServices
-          )}
-          selectedValues={getArr(values, 'servicesFromRasman')}
-          onChange={(next) => setField('servicesFromRasman', next)}
-        />
-      </PanelField>
+        options={toOptions(
+          INVESTOR_SERVICE_IDS,
+          dict.options.investorServices
+        )}
+        selectedValues={getArr(values, 'servicesFromRasman')}
+        onChange={(next) => setField('servicesFromRasman', next)}
+      />
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-2">
+      <div className="flex flex-col gap-6">
         <PanelField
           label={dict.fields.hasSpecificProject}
           validationDict={dict.validation}
@@ -1031,7 +1028,7 @@ export function LandownerStep2Fields({
 
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-2">
+      <div className="flex flex-col gap-6">
         <PanelField
           id="lnd-propertyType"
           label={dict.fields.propertyType}
@@ -1069,9 +1066,7 @@ export function LandownerStep2Fields({
             onChange={(v) => setField('currentLandUse', v)}
           />
         </PanelField>
-      </div>
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-3">
         <PanelField
           id="lnd-totalArea"
           label={dict.fields.totalLandAreaSqm}
@@ -1085,7 +1080,9 @@ export function LandownerStep2Fields({
             inputMode="decimal"
             dir="ltr"
             value={getStr(values, 'totalLandAreaSqm')}
-            onChange={(e) => setField('totalLandAreaSqm', e.target.value)}
+            onChange={(e) =>
+              setField('totalLandAreaSqm', normalizeDigits(e.target.value))
+            }
             className={cn(
               PANEL_INPUT_CLASS,
               'bidi-isolate text-start tabular-nums'
@@ -1109,7 +1106,10 @@ export function LandownerStep2Fields({
                 dir="ltr"
                 value={getStr(values, 'existingBuiltAreaSqm')}
                 onChange={(e) =>
-                  setField('existingBuiltAreaSqm', e.target.value)
+                  setField(
+                    'existingBuiltAreaSqm',
+                    normalizeDigits(e.target.value)
+                  )
                 }
                 className={cn(
                   PANEL_INPUT_CLASS,
@@ -1131,7 +1131,9 @@ export function LandownerStep2Fields({
                 inputMode="numeric"
                 dir="ltr"
                 value={getStr(values, 'existingFloors')}
-                onChange={(e) => setField('existingFloors', e.target.value)}
+                onChange={(e) =>
+                  setField('existingFloors', normalizeDigits(e.target.value))
+                }
                 className={cn(
                   PANEL_INPUT_CLASS,
                   'bidi-isolate text-start tabular-nums'
@@ -1140,9 +1142,7 @@ export function LandownerStep2Fields({
             </PanelField>
           </>
         ) : null}
-      </div>
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-2">
         <PanelField
           id="lnd-currentState"
           label={dict.fields.currentState}
@@ -1180,40 +1180,40 @@ export function LandownerStep2Fields({
             onChange={(v) => setField('accessType', v)}
           />
         </PanelField>
-      </div>
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-3">
-        <PanelField
-          id="lnd-province"
-          label={dict.fields.province}
-          required
-          errorKey={errors.province}
-          validationDict={dict.validation}
-        >
-          <input
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <PanelField
             id="lnd-province"
-            type="text"
-            value={getStr(values, 'province')}
-            onChange={(e) => setField('province', e.target.value)}
-            className={PANEL_INPUT_CLASS}
-          />
-        </PanelField>
+            label={dict.fields.province}
+            required
+            errorKey={errors.province}
+            validationDict={dict.validation}
+          >
+            <input
+              id="lnd-province"
+              type="text"
+              value={getStr(values, 'province')}
+              onChange={(e) => setField('province', e.target.value)}
+              className={PANEL_INPUT_CLASS}
+            />
+          </PanelField>
 
-        <PanelField
-          id="lnd-city"
-          label={dict.fields.city}
-          required
-          errorKey={errors.city}
-          validationDict={dict.validation}
-        >
-          <input
+          <PanelField
             id="lnd-city"
-            type="text"
-            value={getStr(values, 'city')}
-            onChange={(e) => setField('city', e.target.value)}
-            className={PANEL_INPUT_CLASS}
-          />
-        </PanelField>
+            label={dict.fields.city}
+            required
+            errorKey={errors.city}
+            validationDict={dict.validation}
+          >
+            <input
+              id="lnd-city"
+              type="text"
+              value={getStr(values, 'city')}
+              onChange={(e) => setField('city', e.target.value)}
+              className={PANEL_INPUT_CLASS}
+            />
+          </PanelField>
+        </div>
 
         <PanelField
           id="lnd-district"
@@ -1245,36 +1245,32 @@ export function LandownerStep3Fields({
 }: StepRendererProps) {
   return (
     <div className="space-y-8">
-      <PanelField
-        label={dict.fields.registrationGoals}
+      <PanelMultiSelect
+        accordionId="lnd-registrationGoals"
+        title={dict.fields.registrationGoals}
         required
         errorKey={errors.registrationGoals}
         validationDict={dict.validation}
-      >
-        <PanelMultiSelect
-          options={toOptions(LANDOWNER_GOAL_IDS, dict.options.landownerGoals)}
-          selectedValues={getArr(values, 'registrationGoals')}
-          onChange={(next) => setField('registrationGoals', next)}
-        />
-      </PanelField>
+        options={toOptions(LANDOWNER_GOAL_IDS, dict.options.landownerGoals)}
+        selectedValues={getArr(values, 'registrationGoals')}
+        onChange={(next) => setField('registrationGoals', next)}
+      />
 
-      <PanelField
-        label={dict.fields.cooperationTypes}
+      <PanelMultiSelect
+        accordionId="lnd-cooperationTypes"
+        title={dict.fields.cooperationTypes}
         required
         errorKey={errors.cooperationTypes}
         validationDict={dict.validation}
-      >
-        <PanelMultiSelect
-          options={toOptions(
-            LANDOWNER_COOPERATION_IDS,
-            dict.options.landownerCooperations
-          )}
-          selectedValues={getArr(values, 'cooperationTypes')}
-          onChange={(next) => setField('cooperationTypes', next)}
-        />
-      </PanelField>
+        options={toOptions(
+          LANDOWNER_COOPERATION_IDS,
+          dict.options.landownerCooperations
+        )}
+        selectedValues={getArr(values, 'cooperationTypes')}
+        onChange={(next) => setField('cooperationTypes', next)}
+      />
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-3">
+      <div className="flex flex-col gap-6">
         <PanelField
           id="lnd-estVal"
           label={dict.fields.estimatedValue}
@@ -1319,9 +1315,7 @@ export function LandownerStep3Fields({
             className={cn(PANEL_INPUT_CLASS, 'tabular-nums')}
           />
         </PanelField>
-      </div>
 
-      <div className="grid grid-cols-1 gap-6 desktop:grid-cols-2">
         <PanelField
           label={dict.fields.financialNegotiation}
           required
@@ -1354,9 +1348,7 @@ export function LandownerStep3Fields({
             onChange={(v) => setField('ownershipStatus', v)}
           />
         </PanelField>
-      </div>
 
-      <div className="grid grid-cols-1 gap-5 desktop:grid-cols-3">
         <PanelField
           label={dict.fields.hasPriorOffers}
           validationDict={dict.validation}
@@ -1392,9 +1384,7 @@ export function LandownerStep3Fields({
             columns={2}
           />
         </PanelField>
-      </div>
 
-      <div className="grid grid-cols-1 gap-6 desktop:grid-cols-2">
         <PanelField
           label={dict.fields.siteVisitAvailable}
           required

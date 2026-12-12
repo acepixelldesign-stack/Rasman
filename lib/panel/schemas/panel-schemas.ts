@@ -75,6 +75,41 @@ export type ValidationErrorKey =
   | 'invalidNationalId'
   | 'invalidPostalCode';
 
+const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+/**
+ * Normalizes Persian (۰-۹) and Arabic-Indic (٠-٩) digits and decimal/thousands
+ * separators to ASCII equivalents so numeric and phone/OTP inputs work seamlessly
+ * under any keyboard layout.
+ */
+export function normalizeDigits(raw: string): string {
+  let out = '';
+  for (let i = 0; i < raw.length; i += 1) {
+    const ch = raw[i];
+    const pIdx = PERSIAN_DIGITS.indexOf(ch);
+    if (pIdx !== -1) {
+      out += String(pIdx);
+      continue;
+    }
+    const aIdx = ARABIC_DIGITS.indexOf(ch);
+    if (aIdx !== -1) {
+      out += String(aIdx);
+      continue;
+    }
+    if (ch === '٫') {
+      out += '.';
+      continue;
+    }
+    if (ch === '٬' || ch === '،') {
+      out += ',';
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
 const optionalEmail = z
   .string()
   .trim()
@@ -97,7 +132,8 @@ const optionalUrl = z
 const positiveNumberString = z
   .string()
   .trim()
-  .min(1, 'required')
+  .transform(normalizeDigits)
+  .refine((val) => val.length > 0, 'required')
   .refine((val) => {
     const normalized = val.replace(/[,\s]/g, '');
     const num = Number(normalized);
@@ -107,6 +143,7 @@ const positiveNumberString = z
 const optionalNumberString = z
   .string()
   .trim()
+  .transform(normalizeDigits)
   .refine((val) => {
     if (val === '') return true;
     const normalized = val.replace(/[,\s]/g, '');
@@ -122,6 +159,7 @@ export const authPhoneSchema = z.object({
   phone: z
     .string()
     .trim()
+    .transform(normalizeDigits)
     .refine(
       (val) => {
         const digits = val.replace(/\D/g, '');
@@ -139,7 +177,8 @@ export const authOtpSchema = z.object({
   otp: z
     .string()
     .trim()
-    .regex(/^\d{5}$/, 'invalidOtp'),
+    .transform(normalizeDigits)
+    .pipe(z.string().regex(/^\d{5}$/, 'invalidOtp')),
 });
 
 /* ============================================================================
@@ -150,12 +189,27 @@ export const commercialIdentitySchema = z
   .object({
     entityType: z.enum(['individual', 'legal'], { message: 'required' }),
     fullName: z.string().trim().min(2, 'required'),
-    phone: z.string().trim().min(10, 'invalidPhone'),
+    phone: z
+      .string()
+      .trim()
+      .transform(normalizeDigits)
+      .refine(
+        (val) => {
+          const digits = val.replace(/\D/g, '');
+          return digits.length >= 10 && digits.length <= 15;
+        },
+        { message: 'invalidPhone' }
+      ),
     email: optionalEmail,
     province: z.string().trim().min(1, 'required'),
     city: z.string().trim().min(1, 'required'),
     companyName: z.string().trim().optional().default(''),
-    nationalId: z.string().trim().optional().default(''),
+    nationalId: z
+      .string()
+      .trim()
+      .transform(normalizeDigits)
+      .optional()
+      .default(''),
     representativeName: z.string().trim().optional().default(''),
   })
   .superRefine((data, ctx) => {
@@ -195,6 +249,7 @@ export type CommercialIdentityData = z.infer<typeof commercialIdentitySchema>;
 
 export const studentStep1Schema = z
   .object({
+    fullName: z.string().trim().min(2, 'required'),
     university: z.string().trim().min(2, 'required'),
     major: z.string().trim().min(2, 'required'),
     degree: z.enum(STUDENT_DEGREE_IDS, { message: 'required' }),
@@ -283,7 +338,12 @@ export const designerStep1Schema = z
       .union([z.enum(LEGAL_ENTITY_TYPE_IDS), z.literal('')])
       .optional()
       .default(''),
-    nationalId: z.string().trim().optional().default(''),
+    nationalId: z
+      .string()
+      .trim()
+      .transform(normalizeDigits)
+      .optional()
+      .default(''),
     activityDomain: z.string().trim().optional().default(''),
     representativeName: z.string().trim().optional().default(''),
   })
@@ -405,6 +465,7 @@ export interface DesignerFormData extends DesignerStep1Data, DesignerStep2Data {
    ============================================================================ */
 
 export const visitorStep1Schema = z.object({
+  fullName: z.string().trim().min(2, 'required'),
   profession: z.enum(VISITOR_PROFESSION_IDS, { message: 'required' }),
   studyField: z.string().trim().optional().default(''),
   lastDegree: z.string().trim().optional().default(''),
@@ -621,7 +682,8 @@ export const landownerLegalDossierSchema = z.object({
   postalCode: z
     .string()
     .trim()
-    .regex(/^\d{10}$/, 'invalidPostalCode'),
+    .transform(normalizeDigits)
+    .pipe(z.string().regex(/^\d{10}$/, 'invalidPostalCode')),
   latitude: z.number(),
   longitude: z.number(),
   deedType: z.enum(DEED_TYPE_IDS, { message: 'required' }),

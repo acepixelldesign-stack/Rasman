@@ -41,7 +41,6 @@ import {
   type PanelAccountState,
 } from '@/lib/panel/store/panel-store';
 import {
-  PANEL_CARD_HOVER_CLASS,
   PANEL_INPUT_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
@@ -158,7 +157,7 @@ export function DesignerDashboard({
                 </p>
               </div>
 
-              <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+              <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
                 {designer.softwares.map((sw: SoftwareId) => {
                   const prof = designer.softwareProficiency[sw] as
                     | SoftwareProficiencyDesigner
@@ -174,10 +173,7 @@ export function DesignerDashboard({
                   return (
                     <div
                       key={sw}
-                      className={cn(
-                        'flex items-center justify-between gap-4 px-4 py-3',
-                        PANEL_CARD_HOVER_CLASS
-                      )}
+                      className="flex items-center justify-between gap-4 px-0 py-3.5"
                     >
                       <span
                         dir="ltr"
@@ -296,16 +292,13 @@ export function DesignerDashboard({
               {dd.callsSubtitle}
             </p>
 
-          <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+          <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
             {MOCK_DESIGNER_CALLS.map((call) => {
               const applied = state.designerAppliedCallIds.includes(call.id);
               return (
                 <article
                   key={call.id}
-                  className={cn(
-                    'flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center',
-                    PANEL_CARD_HOVER_CLASS
-                  )}
+                  className="flex flex-col justify-between gap-4 px-0 py-4 text-start desktop:flex-row desktop:items-center desktop:py-5"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
@@ -441,10 +434,7 @@ export function StudentDashboard({
             {MOCK_STUDENT_TRACKS.map((track) => (
               <article
                 key={track.id}
-                className={cn(
-                  'flex flex-col justify-between gap-4 bg-[var(--bg-canvas)] p-5 text-start',
-                  PANEL_CARD_HOVER_CLASS
-                )}
+                className="flex flex-col justify-between gap-4 bg-[var(--bg-canvas)] p-5 text-start"
               >
                 <div className="space-y-2">
                   <p className="text-[11px] font-medium text-[var(--ink-muted)]">
@@ -482,10 +472,10 @@ export function StudentDashboard({
                 type="button"
                 onClick={() => setCityFilter('all')}
                 className={cn(
-                  'h-9 cursor-pointer rounded-[4px] border px-3 text-[12px] whitespace-nowrap transition-colors',
+                  'h-9 cursor-pointer rounded-full border px-3.5 text-[12px] whitespace-nowrap transition-colors',
                   cityFilter === 'all'
                     ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                    : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                 )}
               >
                 {dict.common.allFilter}
@@ -496,10 +486,10 @@ export function StudentDashboard({
                   type="button"
                   onClick={() => setCityFilter(key)}
                   className={cn(
-                    'h-9 cursor-pointer rounded-[4px] border px-3 text-[12px] whitespace-nowrap transition-colors',
+                    'h-9 cursor-pointer rounded-full border px-3.5 text-[12px] whitespace-nowrap transition-colors',
                     cityFilter === key
                       ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                      : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                   )}
                 >
                   {label}
@@ -516,7 +506,7 @@ export function StudentDashboard({
               onAction={() => setCityFilter('all')}
             />
           ) : (
-            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+            <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
               {filteredVisits.map((visit) => {
                 const isRegistered = state.studentRegisteredVisitIds.includes(
                   visit.id
@@ -528,10 +518,7 @@ export function StudentDashboard({
                 return (
                   <article
                     key={visit.id}
-                    className={cn(
-                      'flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center',
-                      PANEL_CARD_HOVER_CLASS
-                    )}
+                    className="flex flex-col justify-between gap-4 px-0 py-4 text-start desktop:flex-row desktop:items-center desktop:py-5"
                   >
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
@@ -654,14 +641,11 @@ export function VisitorDashboard({
               onAction={restoreVisitorSavedItems}
             />
           ) : (
-            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+            <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
               {savedItems.map((item) => (
                 <div
                   key={item.id}
-                  className={cn(
-                    'flex flex-col justify-between gap-4 p-4 text-start sm:flex-row sm:items-center',
-                    PANEL_CARD_HOVER_CLASS
-                  )}
+                  className="flex flex-col justify-between gap-4 px-0 py-4 text-start sm:flex-row sm:items-center desktop:py-5"
                 >
                   <div className="flex items-start gap-3">
                     <Bookmark
@@ -739,16 +723,13 @@ export function VisitorDashboard({
             </div>
           </div>
 
-          <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+          <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
             {MOCK_VISITOR_EVENTS.map((ev) => {
               const saved = state.visitorRsvpEventIds.includes(ev.id);
               return (
                 <article
                   key={ev.id}
-                  className={cn(
-                    'flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center',
-                    PANEL_CARD_HOVER_CLASS
-                  )}
+                  className="flex flex-col justify-between gap-4 px-0 py-4 text-start desktop:flex-row desktop:items-center desktop:py-5"
                 >
                   <div className="space-y-1.5">
                     <p className="text-[11px] font-medium text-[var(--ink-muted)]">

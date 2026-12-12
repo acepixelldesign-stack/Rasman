@@ -40,6 +40,7 @@ import {
 import {
   extractZodFieldErrors,
   meetingBookingSchema,
+  normalizeDigits,
   type ValidationErrorKey,
 } from '@/lib/panel/schemas/panel-schemas';
 import {
@@ -49,7 +50,6 @@ import {
 } from '@/lib/panel/store/panel-store';
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import {
-  PANEL_CARD_HOVER_CLASS,
   PANEL_INPUT_CLASS,
   PANEL_MOBILE_STICKY_ACTION_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
@@ -57,6 +57,7 @@ import {
   PanelEmptyBlock,
   PanelField,
   PanelRadioGroup,
+  PanelSelect,
   PanelTabHeader,
 } from '@/components/panel/panel-ui';
 import { cn } from '@/lib/utils';
@@ -286,7 +287,6 @@ export function ClientDashboard({
                     key={milestoneId}
                     className={cn(
                       'flex flex-col justify-between gap-4 bg-[var(--bg-canvas)] p-4 text-start',
-                      PANEL_CARD_HOVER_CLASS,
                       isCurrent &&
                         'bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)]'
                     )}
@@ -344,7 +344,7 @@ export function ClientDashboard({
               </p>
             </div>
 
-            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+            <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
               {serviceTasks.map((task) => {
                 const statusTone =
                   task.status === 'approved'
@@ -355,10 +355,7 @@ export function ClientDashboard({
                 return (
                   <div
                     key={task.id}
-                    className={cn(
-                      'flex flex-col justify-between gap-3 p-4 text-start desktop:flex-row desktop:items-center',
-                      PANEL_CARD_HOVER_CLASS
-                    )}
+                    className="flex flex-col justify-between gap-3 px-0 py-4 text-start desktop:flex-row desktop:items-center desktop:py-5"
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -422,14 +419,11 @@ export function ClientDashboard({
               {cd.deliverablesSubtitle}
             </p>
 
-            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+            <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
               {MOCK_CLIENT_DELIVERABLES.map((item) => (
                 <div
                   key={item.id}
-                  className={cn(
-                    'flex flex-col justify-between gap-4 p-4 text-start sm:flex-row sm:items-center',
-                    PANEL_CARD_HOVER_CLASS
-                  )}
+                  className="flex flex-col justify-between gap-4 px-0 py-4 text-start sm:flex-row sm:items-center desktop:py-5"
                 >
                   <div className="flex min-w-0 items-start gap-3">
                     <FileText
@@ -498,10 +492,10 @@ export function ClientDashboard({
                         setSelectedHotspotId(null);
                       }}
                       className={cn(
-                        'h-9 cursor-pointer rounded-[4px] border px-3.5 text-[12px] leading-none whitespace-nowrap transition-colors',
+                        'h-9 cursor-pointer rounded-full border px-3.5 text-[12px] leading-none whitespace-nowrap transition-colors',
                         active
                           ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                          : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]'
+                          : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                       )}
                     >
                       {cd.tourPhases[phase]}
@@ -671,7 +665,7 @@ export function ClientDashboard({
                         top: `${hs.yPercent}%`,
                       }}
                       className={cn(
-                        'absolute -translate-y-1/2 cursor-pointer rounded-[4px] border px-2.5 py-1 text-[11px] font-medium transition-colors',
+                        'absolute -translate-y-1/2 cursor-pointer rounded-full border px-3 py-1 text-[11px] font-medium transition-colors',
                         isSelected
                           ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] text-[var(--btn-start-ink)]'
                           : 'border-[var(--grid-line)] bg-[var(--bg-header-glass)] text-[var(--ink-primary)] backdrop-blur-md hover:border-[var(--ink-primary)]'
@@ -764,7 +758,7 @@ export function ClientDashboard({
           {/* Non-Flush Padded Vertical List of Meetings (Zero Status Tabs/Chips, Colored Status Icons/Tags) */}
           <div className="px-4 py-2 desktop:px-8 desktop:py-4">
             {meetingBookedNotice ? (
-              <div className="my-3 flex items-center gap-2 rounded-[4px] border border-[color-mix(in_srgb,var(--brand-primary)_25%,transparent)] bg-[color-mix(in_srgb,var(--brand-primary)_10%,transparent)] px-4 py-3 text-start text-[13px] font-medium text-[var(--brand-primary)]">
+              <div className="my-3 flex items-center gap-2 rounded-[4px] border border-[var(--grid-line)] bg-[color-mix(in_srgb,var(--brand-primary)_10%,transparent)] px-4 py-3 text-start text-[13px] font-medium text-[var(--brand-primary)]">
                 <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{cd.meetingBookedToast}</span>
               </div>
@@ -785,10 +779,7 @@ export function ClientDashboard({
                   return (
                     <article
                       key={mtg.id}
-                      className={cn(
-                        'flex flex-col justify-between gap-3 px-3 py-4 text-start sm:flex-row sm:items-center desktop:px-4 desktop:py-5',
-                        PANEL_CARD_HOVER_CLASS
-                      )}
+                      className="flex flex-col justify-between gap-3 px-0 py-4 text-start sm:flex-row sm:items-center desktop:py-5"
                     >
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-3">
@@ -876,7 +867,7 @@ export function ClientDashboard({
                       type="button"
                       onClick={() => setIsBookingModalOpen(false)}
                       aria-label={dict.common.cancel}
-                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
+                      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -916,7 +907,9 @@ export function ClientDashboard({
                           type="text"
                           dir="ltr"
                           value={meetingDate}
-                          onChange={(e) => setMeetingDate(e.target.value)}
+                          onChange={(e) =>
+                            setMeetingDate(normalizeDigits(e.target.value))
+                          }
                           placeholder="1404/09/25"
                           className={cn(
                             PANEL_INPUT_CLASS,
@@ -932,22 +925,16 @@ export function ClientDashboard({
                         errorKey={meetingErrors.timeSlot}
                         validationDict={dict.validation}
                       >
-                        <select
+                        <PanelSelect
                           id="client-meeting-slot"
-                          dir="ltr"
                           value={meetingSlot}
-                          onChange={(e) => setMeetingSlot(e.target.value)}
-                          className={cn(
-                            PANEL_INPUT_CLASS,
-                            'bidi-isolate tabular-nums'
-                          )}
-                        >
-                          {MEETING_TIME_SLOTS.map((slot) => (
-                            <option key={slot} value={slot}>
-                              {slot}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={(val) => setMeetingSlot(val)}
+                          className="bidi-isolate tabular-nums"
+                          options={MEETING_TIME_SLOTS.map((slot) => ({
+                            value: slot,
+                            label: slot,
+                          }))}
+                        />
                       </PanelField>
                     </div>
 

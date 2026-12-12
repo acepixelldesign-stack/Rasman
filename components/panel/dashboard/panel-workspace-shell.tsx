@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  Camera,
   Check,
   CheckCheck,
   ChevronDown,
@@ -32,7 +31,6 @@ import {
   type WorkspaceSectionId,
 } from '@/lib/panel/store/panel-store';
 import {
-  PANEL_CARD_HOVER_CLASS,
   PANEL_MOBILE_STICKY_ACTION_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
   PanelEmptyBlock,
@@ -183,16 +181,16 @@ export function PanelWorkspaceShell() {
           )}
         >
           <div className="flex min-h-0 flex-1 flex-col">
-            {/* Fixed 84px Profile Identity Cell (Bottom Divider Pixel-Aligned with Every Tab Header) */}
-            <div className="flex h-[84px] shrink-0 items-center border-b border-[var(--grid-line)] px-5 text-start">
-              <div className="flex w-full items-center gap-3">
-                {/* Circular Profile Avatar */}
-                <button
-                  type="button"
-                  onClick={() => setActiveWorkspaceSection('accountInfo')}
-                  aria-label={dict.workspace.accountInfo.avatarHeading}
-                  className="group relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--grid-line)] bg-[var(--surface-hover)] text-[var(--ink-primary)] transition-colors hover:border-[var(--ink-primary)]"
-                >
+            {/* Fixed 84px Profile Identity Cell — whole row toggles role switcher */}
+            <button
+              type="button"
+              onClick={() => setRoleDrawerOpen((prev) => !prev)}
+              aria-expanded={roleDrawerOpen}
+              aria-label={dict.workspace.accountInfo.roleSwitcherAria}
+              className="flex h-[84px] w-full shrink-0 cursor-pointer items-center justify-between gap-3 border-b border-[var(--grid-line)] px-5 text-start transition-colors duration-200 hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus-ring)]"
+            >
+              <span className="flex min-w-0 flex-1 items-center gap-3">
+                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--grid-line)] bg-[var(--surface-hover)] text-[var(--ink-primary)]">
                   {state.avatarUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -203,39 +201,28 @@ export function PanelWorkspaceShell() {
                   ) : (
                     <User className="h-4 w-4" aria-hidden="true" />
                   )}
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
-                    <Camera className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+                </span>
+
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold text-[var(--ink-primary)]">
+                    {state.fullName || dict.workspace.sidebarTitle}
                   </span>
-                </button>
+                  <span className="block truncate text-[12px] font-medium text-[var(--ink-muted)]">
+                    {activeRoleTitle}
+                  </span>
+                </span>
+              </span>
 
-                {/* Name + Active Role Trigger */}
-                <button
-                  type="button"
-                  onClick={() => setRoleDrawerOpen((prev) => !prev)}
-                  aria-expanded={roleDrawerOpen}
-                  aria-label={dict.workspace.accountInfo.roleSwitcherAria}
-                  className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 py-1 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14px] font-medium text-[var(--ink-primary)]">
-                      {state.fullName || dict.workspace.sidebarTitle}
-                    </p>
-                    <p className="truncate text-[12px] text-[var(--ink-muted)]">
-                      {activeRoleTitle}
-                    </p>
-                  </div>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={cn(
-                      'h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200',
-                      roleDrawerOpen && 'rotate-180'
-                    )}
-                  />
-                </button>
-              </div>
-            </div>
+              <ChevronDown
+                aria-hidden="true"
+                className={cn(
+                  'h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200',
+                  roleDrawerOpen && 'rotate-180'
+                )}
+              />
+            </button>
 
-            {/* Inline Collapsible Role Accordion Directly Beneath the 84px Profile Divider */}
+            {/* Inline Collapsible Scrollable Role Accordion Directly Beneath the 84px Profile Divider */}
             <AnimatePresence initial={false}>
               {roleDrawerOpen ? (
                 <motion.div
@@ -246,64 +233,60 @@ export function PanelWorkspaceShell() {
                   transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   className="shrink-0 overflow-hidden border-b border-[var(--grid-line)] px-4 py-3"
                 >
-                  <div role="menu" className="space-y-1">
-                    {availableRoles.map((roleId) => {
-                      const isActive = roleId === activeRole;
-                      const isDraftOnly =
-                        Boolean(state.drafts[roleId]) &&
-                        !state.completedRoles.includes(roleId);
-                      return (
-                        <button
-                          key={roleId}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => handleSwitchRole(roleId)}
-                          className={cn(
-                            'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] px-2.5 text-start text-[12px] transition-colors',
-                            isActive
-                              ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-medium text-[var(--brand-primary)]'
-                              : cn(
-                                  'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
-                                  PANEL_CARD_HOVER_CLASS
-                                )
-                          )}
-                        >
-                          <span className="flex min-w-0 items-center gap-2.5">
-                            <RoleSwitchIcon
-                              role={roleId}
-                              className={
-                                isActive
-                                  ? 'text-[var(--brand-primary)]'
-                                  : 'text-[var(--ink-muted)]'
-                              }
-                            />
-                            <span className="truncate">
-                              {dict.roleSelect.roles[roleId].title}
+                  <div role="menu" className="space-y-1.5">
+                    <div className="max-h-[min(45dvh,320px)] space-y-1 overflow-y-auto no-scrollbar">
+                      {availableRoles.map((roleId) => {
+                        const isActive = roleId === activeRole;
+                        const isDraftOnly =
+                          Boolean(state.drafts[roleId]) &&
+                          !state.completedRoles.includes(roleId);
+                        return (
+                          <button
+                            key={roleId}
+                            type="button"
+                            role="menuitem"
+                            onClick={() => handleSwitchRole(roleId)}
+                            className={cn(
+                              'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] px-2.5 text-start text-[12px] transition-colors duration-200',
+                              isActive
+                                ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-semibold text-[var(--brand-primary)]'
+                                : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
+                            )}
+                          >
+                            <span className="flex min-w-0 items-center gap-2.5">
+                              <RoleSwitchIcon
+                                role={roleId}
+                                className={
+                                  isActive
+                                    ? 'text-[var(--brand-primary)]'
+                                    : 'text-[var(--ink-muted)]'
+                                }
+                              />
+                              <span className="truncate">
+                                {dict.roleSelect.roles[roleId].title}
+                              </span>
                             </span>
-                          </span>
-                          {isActive ? (
-                            <Check
-                              className="h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]"
-                              aria-hidden="true"
-                            />
-                          ) : isDraftOnly ? (
-                            <span className="shrink-0 text-[10px] font-medium text-[var(--brand-primary)]">
-                              {dict.roleSelect.draftBadge}
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
+                            {isActive ? (
+                              <Check
+                                className="h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]"
+                                aria-hidden="true"
+                              />
+                            ) : isDraftOnly ? (
+                              <span className="shrink-0 text-[10px] font-medium text-[var(--ink-muted)]">
+                                {dict.roleSelect.draftBadge}
+                              </span>
+                            ) : null}
+                          </button>
+                        );
+                      })}
+                    </div>
 
                     <div className="border-t border-[var(--grid-line)] pt-1.5">
                       <Link
                         href={PANEL_ROUTES.roleSelect}
                         role="menuitem"
                         onClick={() => setRoleDrawerOpen(false)}
-                        className={cn(
-                          'flex h-9 w-full items-center gap-2.5 rounded-[4px] px-2.5 text-start text-[12px] font-medium text-[var(--ink-primary)]',
-                          PANEL_CARD_HOVER_CLASS
-                        )}
+                        className="flex h-9 w-full items-center gap-2.5 rounded-[4px] px-2.5 text-start text-[12px] font-medium text-[var(--ink-secondary)] transition-colors duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
                       >
                         <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                         <span className="truncate">
@@ -316,7 +299,7 @@ export function PanelWorkspaceShell() {
               ) : null}
             </AnimatePresence>
 
-            {/* Sidebar Navigation List (Brand Green Active State + Light Green Hover + Sign Out Last) */}
+            {/* Sidebar Navigation List (Brand Green Active ONLY + Neutral Hover + Rounded-Full Sign Out Last) */}
             <nav
               aria-label={dict.workspace.sidebarTitle}
               className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-4 no-scrollbar"
@@ -330,13 +313,10 @@ export function PanelWorkspaceShell() {
                     type="button"
                     onClick={() => setActiveWorkspaceSection(item.id)}
                     className={cn(
-                      'flex h-10 w-full shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-[4px] px-3 text-start text-[13px] transition-colors',
+                      'flex h-10 w-full shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-[4px] px-3 text-start text-[13px] transition-colors duration-200',
                       active
-                        ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-medium text-[var(--brand-primary)]'
-                        : cn(
-                            'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
-                            PANEL_CARD_HOVER_CLASS
-                          )
+                        ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-semibold text-[var(--brand-primary)]'
+                        : 'font-medium text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
@@ -355,7 +335,7 @@ export function PanelWorkspaceShell() {
                       <span
                         dir="ltr"
                         className={cn(
-                          'bidi-isolate shrink-0 text-[11px] font-medium tabular-nums',
+                          'bidi-isolate shrink-0 text-[11px] font-semibold tabular-nums',
                           active
                             ? 'text-[var(--brand-primary)]'
                             : 'text-[var(--ink-primary)]'
@@ -373,10 +353,7 @@ export function PanelWorkspaceShell() {
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className={cn(
-                    'flex h-10 w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-[4px] px-3 text-start text-[13px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]',
-                    PANEL_CARD_HOVER_CLASS
-                  )}
+                  className="flex h-10 w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-full px-3 text-start text-[13px] font-medium text-[var(--ink-secondary)] transition-colors duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
                 >
                   <LogOut
                     className="h-4 w-4 shrink-0 text-[var(--ink-muted)]"
@@ -393,7 +370,7 @@ export function PanelWorkspaceShell() {
         <div className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] min-w-0 flex-col bg-[var(--bg-canvas)] pt-[var(--grid-subbar)] desktop:ps-[268px] desktop:pt-0">
           {/* Partial-Draft Resume Banner: Shown ONLY Inside the Corresponding Role's Panel */}
           {hasActiveRoleDraft ? (
-            <div className="flex flex-col justify-between gap-3 border-b border-[color-mix(in_srgb,var(--brand-primary)_22%,transparent)] bg-[color-mix(in_srgb,var(--brand-primary)_10%,transparent)] px-4 py-4 text-start sm:flex-row sm:items-center desktop:px-8">
+            <div className="flex flex-col justify-between gap-3 border-b border-[var(--grid-line)] bg-[color-mix(in_srgb,var(--brand-primary)_10%,transparent)] px-4 py-4 text-start sm:flex-row sm:items-center desktop:px-8">
               <div className="space-y-0.5">
                 <p className="text-[13px] font-medium text-[var(--ink-primary)]">
                   {dict.common.states.partialBannerTitle} — {activeRoleTitle}
@@ -450,7 +427,7 @@ export function PanelWorkspaceShell() {
                 }
               />
 
-              {/* Non-Flush Padded Notifications List */}
+              {/* Unboxed Hairline-Divided Notifications List */}
               <div className="px-4 py-2 desktop:px-8 desktop:py-4">
                 {visibleNotifications.length === 0 ? (
                   <div className="py-4">
@@ -466,10 +443,7 @@ export function PanelWorkspaceShell() {
                       return (
                         <article
                           key={item.id}
-                          className={cn(
-                            'flex flex-col justify-between gap-2 px-3 py-4 text-start sm:flex-row sm:items-start desktop:px-4 desktop:py-5',
-                            PANEL_CARD_HOVER_CLASS
-                          )}
+                          className="flex flex-col justify-between gap-2 px-0 py-4 text-start sm:flex-row sm:items-start desktop:py-5"
                         >
                           <div className="space-y-1">
                             <h2
@@ -562,4 +536,3 @@ export function PanelWorkspaceShell() {
     </FramedSection>
   );
 }
-

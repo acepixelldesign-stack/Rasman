@@ -65,51 +65,63 @@ export function getRoleNavItems(
   role: PanelRoleId,
   nav: ReturnType<typeof getPanelDictionary>['workspace']['nav']
 ): readonly WorkspaceNavEntry[] {
-  const sharedTail: readonly WorkspaceNavEntry[] = [
-    { id: 'notifications', label: nav.notifications, icon: Bell },
-    { id: 'accountInfo', label: nav.accountInfo, icon: UserCog },
-  ];
+  const accountEntry: WorkspaceNavEntry = {
+    id: 'accountInfo',
+    label: nav.accountInfo,
+    icon: UserCog,
+  };
+  const notificationsEntry: WorkspaceNavEntry = {
+    id: 'notifications',
+    label: nav.notifications,
+    icon: Bell,
+  };
 
   switch (role) {
     case 'client':
       return [
+        accountEntry,
         { id: 'timeline', label: nav.timeline, icon: Clock },
         { id: 'deliverables', label: nav.deliverables, icon: FileText },
         { id: 'virtualTour', label: nav.virtualTour, icon: Eye },
         { id: 'meetings', label: nav.meetings, icon: Calendar },
-        ...sharedTail,
+        notificationsEntry,
       ];
     case 'landowner':
       return [
+        accountEntry,
         { id: 'properties', label: nav.properties, icon: Building2 },
         { id: 'legalDossier', label: nav.legalDossier, icon: FileCheck2 },
         { id: 'proposals', label: nav.proposals, icon: Handshake },
-        ...sharedTail,
+        notificationsEntry,
       ];
     case 'investor':
       return [
+        accountEntry,
         { id: 'profile', label: nav.profile, icon: TrendingUp },
         { id: 'opportunities', label: nav.opportunities, icon: Compass },
         { id: 'feasibility', label: nav.feasibility, icon: FileBarChart2 },
-        ...sharedTail,
+        notificationsEntry,
       ];
     case 'designer':
       return [
+        accountEntry,
         { id: 'skillsMatrix', label: nav.skillsMatrix, icon: Layers },
         { id: 'calls', label: nav.calls, icon: Briefcase },
-        ...sharedTail,
+        notificationsEntry,
       ];
     case 'student':
       return [
+        accountEntry,
         { id: 'learningPath', label: nav.learningPath, icon: GraduationCap },
         { id: 'scientificVisits', label: nav.scientificVisits, icon: MapPin },
-        ...sharedTail,
+        notificationsEntry,
       ];
     case 'visitor':
       return [
+        accountEntry,
         { id: 'savedLibrary', label: nav.savedLibrary, icon: Bookmark },
         { id: 'eventsCalendar', label: nav.eventsCalendar, icon: CalendarDays },
-        ...sharedTail,
+        notificationsEntry,
       ];
   }
 }
