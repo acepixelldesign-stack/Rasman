@@ -1,0 +1,701 @@
+'use client';
+
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+} from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  Bell,
+  Bookmark,
+  Briefcase,
+  Building2,
+  Calendar,
+  CalendarDays,
+  Camera,
+  Check,
+  CheckCheck,
+  ChevronDown,
+  Clock,
+  Compass,
+  Eye,
+  FileBarChart2,
+  FileCheck2,
+  FileText,
+  GraduationCap,
+  Handshake,
+  Layers,
+  LogOut,
+  MapPin,
+  Plus,
+  TrendingUp,
+  User,
+  UserCog,
+} from 'lucide-react';
+import { FramedSection } from '@/components/frame/framed-section';
+import { useAppContext } from '@/components/providers/app-provider';
+import {
+  PANEL_ROUTES,
+  getOnboardingStepPath,
+  type PanelRoleId,
+} from '@/lib/panel/config/roles';
+import { getPanelDictionary } from '@/lib/panel/dictionaries/panel-dictionary';
+import { pickText } from '@/lib/panel/mocks/panel-mocks';
+import {
+  markAllNotificationsRead,
+  setActivePanelRole,
+  signOutPanel,
+  usePanelStore,
+} from '@/lib/panel/store/panel-store';
+import {
+  PANEL_SECONDARY_BTN_CLASS,
+  PanelEmptyBlock,
+  PanelSkeletonBlock,
+} from '@/components/panel/panel-ui';
+import { AccountInfoView } from '@/components/panel/dashboard/account-info-view';
+import {
+  ClientDashboard,
+  type ClientSectionId,
+} from '@/components/panel/dashboard/client-dashboard';
+import {
+  LandownerDashboard,
+  type LandownerSectionId,
+} from '@/components/panel/dashboard/landowner-dashboard';
+import {
+  InvestorDashboard,
+  type InvestorSectionId,
+} from '@/components/panel/dashboard/investor-dashboard';
+import {
+  DesignerDashboard,
+  StudentDashboard,
+  VisitorDashboard,
+  type DesignerSectionId,
+  type StudentSectionId,
+  type VisitorSectionId,
+} from '@/components/panel/dashboard/creative-dashboards';
+import { cn } from '@/lib/utils';
+
+type WorkspaceSectionId =
+  | Exclude<ClientSectionId, 'overview'>
+  | Exclude<LandownerSectionId, 'overview'>
+  | Exclude<InvestorSectionId, 'overview'>
+  | Exclude<DesignerSectionId, 'overview'>
+  | Exclude<StudentSectionId, 'overview'>
+  | Exclude<VisitorSectionId, 'overview'>
+  | 'accountInfo'
+  | 'notifications';
+
+interface NavEntry {
+  readonly id: WorkspaceSectionId;
+  readonly label: string;
+  readonly icon: ComponentType<{
+    className?: string;
+    'aria-hidden'?: boolean | 'true' | 'false';
+  }>;
+}
+
+function getDefaultSectionForRole(role: PanelRoleId): WorkspaceSectionId {
+  switch (role) {
+    case 'client':
+      return 'timeline';
+    case 'landowner':
+      return 'properties';
+    case 'investor':
+      return 'profile';
+    case 'designer':
+      return 'skillsMatrix';
+    case 'student':
+      return 'learningPath';
+    case 'visitor':
+      return 'savedLibrary';
+  }
+}
+
+function getRoleNavItems(
+  role: PanelRoleId,
+  nav: ReturnType<typeof getPanelDictionary>['workspace']['nav']
+): readonly NavEntry[] {
+  const sharedTail: readonly NavEntry[] = [
+    { id: 'notifications', label: nav.notifications, icon: Bell },
+    { id: 'accountInfo', label: nav.accountInfo, icon: UserCog },
+  ];
+
+  switch (role) {
+    case 'client':
+      return [
+        { id: 'timeline', label: nav.timeline, icon: Clock },
+        { id: 'deliverables', label: nav.deliverables, icon: FileText },
+        { id: 'virtualTour', label: nav.virtualTour, icon: Eye },
+        { id: 'meetings', label: nav.meetings, icon: Calendar },
+        ...sharedTail,
+      ];
+    case 'landowner':
+      return [
+        { id: 'properties', label: nav.properties, icon: Building2 },
+        { id: 'legalDossier', label: nav.legalDossier, icon: FileCheck2 },
+        { id: 'proposals', label: nav.proposals, icon: Handshake },
+        ...sharedTail,
+      ];
+    case 'investor':
+      return [
+        { id: 'profile', label: nav.profile, icon: TrendingUp },
+        { id: 'opportunities', label: nav.opportunities, icon: Compass },
+        { id: 'feasibility', label: nav.feasibility, icon: FileBarChart2 },
+        ...sharedTail,
+      ];
+    case 'designer':
+      return [
+        { id: 'skillsMatrix', label: nav.skillsMatrix, icon: Layers },
+        { id: 'calls', label: nav.calls, icon: Briefcase },
+        ...sharedTail,
+      ];
+    case 'student':
+      return [
+        { id: 'learningPath', label: nav.learningPath, icon: GraduationCap },
+        { id: 'scientificVisits', label: nav.scientificVisits, icon: MapPin },
+        ...sharedTail,
+      ];
+    case 'visitor':
+      return [
+        { id: 'savedLibrary', label: nav.savedLibrary, icon: Bookmark },
+        { id: 'eventsCalendar', label: nav.eventsCalendar, icon: CalendarDays },
+        ...sharedTail,
+      ];
+  }
+}
+
+export function PanelWorkspaceShell() {
+  const router = useRouter();
+  const { locale, signOut: clearAppSession } = useAppContext();
+  const { state, isStoreReady } = usePanelStore();
+  const dict = useMemo(() => getPanelDictionary(locale), [locale]);
+
+  const activeRole: PanelRoleId =
+    state.activeRole && state.completedRoles.includes(state.activeRole)
+      ? state.activeRole
+      : state.completedRoles[0] ?? 'client';
+
+  const navItems = useMemo(
+    () => getRoleNavItems(activeRole, dict.workspace.nav),
+    [activeRole, dict.workspace.nav]
+  );
+
+  const [selectedSection, setSelectedSection] = useState<WorkspaceSectionId>(
+    () => getDefaultSectionForRole(activeRole)
+  );
+  const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const mobileDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  const activeSection: WorkspaceSectionId = navItems.some(
+    (item) => item.id === selectedSection
+  )
+    ? selectedSection
+    : getDefaultSectionForRole(activeRole);
+
+  /* Close role dropdown on outside click or Escape */
+  useEffect(() => {
+    if (!roleDropdownOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (
+        !dropdownRef.current?.contains(target) &&
+        !mobileDropdownRef.current?.contains(target)
+      ) {
+        setRoleDropdownOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setRoleDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [roleDropdownOpen]);
+
+  /* Guard unauthenticated or onboarding-incomplete sessions */
+  useEffect(() => {
+    if (!isStoreReady) return;
+    if (!state.isAuthenticated) {
+      router.replace(PANEL_ROUTES.auth);
+      return;
+    }
+    if (state.completedRoles.length === 0) {
+      router.replace(PANEL_ROUTES.roleSelect);
+    }
+  }, [isStoreReady, state.isAuthenticated, state.completedRoles.length, router]);
+
+  const visibleNotifications = useMemo(
+    () =>
+      state.notifications.filter(
+        (n) => n.role === 'all' || n.role === activeRole
+      ),
+    [state.notifications, activeRole]
+  );
+
+  const unreadCount = useMemo(
+    () => visibleNotifications.filter((n) => !n.read).length,
+    [visibleNotifications]
+  );
+
+  const pendingDraftRole = useMemo(() => {
+    const draftRoles = Object.keys(state.drafts) as PanelRoleId[];
+    return draftRoles.find((r) => !state.completedRoles.includes(r)) ?? null;
+  }, [state.drafts, state.completedRoles]);
+
+  const handleSwitchRole = (role: PanelRoleId) => {
+    setActivePanelRole(role);
+    setSelectedSection(getDefaultSectionForRole(role));
+    setRoleDropdownOpen(false);
+  };
+
+  const handleSignOut = () => {
+    signOutPanel();
+    clearAppSession();
+    router.replace(PANEL_ROUTES.auth);
+  };
+
+  if (
+    !isStoreReady ||
+    !state.isAuthenticated ||
+    state.completedRoles.length === 0
+  ) {
+    return (
+      <FramedSection>
+        <div className="mx-auto max-w-5xl px-6 py-12">
+          <PanelSkeletonBlock rows={4} />
+        </div>
+      </FramedSection>
+    );
+  }
+
+  const activeRoleTitle = dict.roleSelect.roles[activeRole].title;
+
+  const renderRoleDropdownMenu = () => (
+    <div
+      role="menu"
+      className="absolute start-0 end-0 top-full z-40 mt-2 overflow-hidden rounded-[4px] border border-[var(--grid-line)] bg-[var(--bg-canvas)] shadow-lg"
+    >
+      <div className="divide-y divide-[var(--grid-line)]">
+        <div className="p-1.5">
+          {state.completedRoles.map((roleId) => {
+            const isActive = roleId === activeRole;
+            return (
+              <button
+                key={roleId}
+                type="button"
+                role="menuitem"
+                onClick={() => handleSwitchRole(roleId)}
+                className={cn(
+                  'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] px-2.5 text-start text-[12px] transition-colors',
+                  isActive
+                    ? 'bg-[var(--surface-hover)] font-medium text-[var(--ink-primary)]'
+                    : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
+                )}
+              >
+                <span className="truncate">
+                  {dict.roleSelect.roles[roleId].title}
+                </span>
+                {isActive ? (
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : null}
+              </button>
+            );
+          })}
+
+          {state.completedRoles.length <= 1 ? (
+            <p className="px-2.5 py-1.5 text-start text-[11px] text-[var(--ink-muted)]">
+              {dict.workspace.accountInfo.noOtherRolesHint}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="p-1.5">
+          <Link
+            href={PANEL_ROUTES.roleSelect}
+            role="menuitem"
+            onClick={() => setRoleDropdownOpen(false)}
+            className="flex h-9 w-full items-center gap-2 rounded-[4px] px-2.5 text-start text-[12px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-hover)]"
+          >
+            <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{dict.workspace.addNewRoleCta}</span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <FramedSection>
+      <div className="relative min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full">
+        {/* FIXED DESKTOP ARCHITECTURAL WORKSPACE SIDEBAR */}
+        <aside
+          aria-label={dict.workspace.sidebarTitle}
+          className={cn(
+            'hidden desktop:flex desktop:flex-col desktop:justify-between',
+            'desktop:fixed desktop:top-[var(--grid-header)] desktop:bottom-[var(--grid-bottom)] desktop:start-[var(--grid-rail)] desktop:z-20 desktop:w-[268px]',
+            'border-e border-[var(--grid-line)] bg-[var(--bg-canvas)]'
+          )}
+        >
+          <div className="flex min-h-0 flex-1 flex-col divide-y divide-[var(--grid-line)]">
+            {/* Profile Identity Cell + Inline Role Dropdown */}
+            <div ref={dropdownRef} className="relative p-5 text-start">
+              <div className="flex items-center gap-3">
+                {/* Clickable Avatar (opens Account Info tab to manage photo) */}
+                <button
+                  type="button"
+                  onClick={() => setSelectedSection('accountInfo')}
+                  aria-label={dict.workspace.accountInfo.avatarHeading}
+                  className="group relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[4px] border border-[var(--grid-line)] bg-[var(--surface-hover)] text-[var(--ink-primary)] transition-colors hover:border-[var(--ink-primary)]"
+                >
+                  {state.avatarUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={state.avatarUrl}
+                      alt={state.fullName || dict.workspace.sidebarTitle}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
+                    <Camera className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+                  </span>
+                </button>
+
+                {/* Name + Role Under Name + Dropdown Trigger */}
+                <button
+                  type="button"
+                  onClick={() => setRoleDropdownOpen((prev) => !prev)}
+                  aria-expanded={roleDropdownOpen}
+                  aria-haspopup="menu"
+                  aria-label={dict.workspace.accountInfo.roleSwitcherAria}
+                  className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-[4px] px-1.5 py-1 text-start transition-colors hover:bg-[var(--surface-hover)]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[14px] font-medium text-[var(--ink-primary)]">
+                      {state.fullName || dict.workspace.sidebarTitle}
+                    </p>
+                    <p className="truncate text-[12px] text-[var(--ink-muted)]">
+                      {activeRoleTitle}
+                    </p>
+                  </div>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      'h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200',
+                      roleDropdownOpen && 'rotate-180'
+                    )}
+                  />
+                </button>
+              </div>
+
+              {roleDropdownOpen ? renderRoleDropdownMenu() : null}
+            </div>
+
+            {/* Sidebar Navigation List (with icons + Sign Out as final item) */}
+            <nav
+              aria-label={dict.workspace.sidebarTitle}
+              className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-4 no-scrollbar"
+            >
+              {navItems.map((item) => {
+                const active = activeSection === item.id;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedSection(item.id)}
+                    className={cn(
+                      'flex h-10 w-full shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-[4px] px-3 text-start text-[13px] transition-colors',
+                      active
+                        ? 'bg-[var(--surface-hover)] font-medium text-[var(--ink-primary)]'
+                        : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon
+                        className={cn(
+                          'h-4 w-4 shrink-0',
+                          active
+                            ? 'text-[var(--ink-primary)]'
+                            : 'text-[var(--ink-muted)]'
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {item.id === 'notifications' && unreadCount > 0 ? (
+                      <span
+                        dir="ltr"
+                        className="bidi-isolate shrink-0 text-[11px] font-medium tabular-nums text-[var(--ink-primary)]"
+                      >
+                        {unreadCount}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+
+              {/* Sign Out as the very last item in the sidebar */}
+              <div className="mt-auto border-t border-[var(--grid-line)] pt-3">
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="flex h-10 w-full shrink-0 cursor-pointer items-center gap-2.5 rounded-[4px] px-3 text-start text-[13px] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
+                >
+                  <LogOut
+                    className="h-4 w-4 shrink-0 text-[var(--ink-muted)]"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{dict.workspace.signOutCta}</span>
+                </button>
+              </div>
+            </nav>
+          </div>
+        </aside>
+
+        {/* MAIN WORKSPACE CONTENT AREA (offset for fixed desktop sidebar) */}
+        <div className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] min-w-0 flex-col bg-[var(--bg-canvas)] desktop:ps-[268px]">
+          {/* Mobile Compact Identity + Role Switcher + Horizontal Section Strip */}
+          <div className="flex flex-col divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)] desktop:hidden">
+            <div
+              ref={mobileDropdownRef}
+              className="relative flex items-center justify-between gap-3 px-4 py-3"
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSelectedSection('accountInfo')}
+                  aria-label={dict.workspace.accountInfo.avatarHeading}
+                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[4px] border border-[var(--grid-line)] bg-[var(--surface-hover)] text-[var(--ink-primary)]"
+                >
+                  {state.avatarUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={state.avatarUrl}
+                      alt={state.fullName || dict.workspace.sidebarTitle}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setRoleDropdownOpen((prev) => !prev)}
+                  aria-expanded={roleDropdownOpen}
+                  aria-haspopup="menu"
+                  className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 text-start"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-medium text-[var(--ink-primary)]">
+                      {state.fullName || dict.workspace.sidebarTitle}
+                    </p>
+                    <p className="truncate text-[11px] text-[var(--ink-muted)]">
+                      {activeRoleTitle}
+                    </p>
+                  </div>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                      'h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200',
+                      roleDropdownOpen && 'rotate-180'
+                    )}
+                  />
+                </button>
+              </div>
+
+              {roleDropdownOpen ? (
+                <div className="absolute inset-x-4 top-full z-40">
+                  {renderRoleDropdownMenu()}
+                </div>
+              ) : null}
+            </div>
+
+            {/* Mobile Horizontal Navigation Tabs + Sign Out */}
+            <nav
+              aria-label={dict.workspace.sidebarTitle}
+              className="flex items-center gap-1.5 overflow-x-auto px-4 py-2.5 no-scrollbar"
+            >
+              {navItems.map((item) => {
+                const active = activeSection === item.id;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedSection(item.id)}
+                    className={cn(
+                      'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border px-2.5 text-[12px] whitespace-nowrap transition-colors',
+                      active
+                        ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
+                        : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--grid-line)] px-2.5 text-[12px] whitespace-nowrap text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+              >
+                <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{dict.workspace.signOutCta}</span>
+              </button>
+            </nav>
+          </div>
+
+          {/* Partial-Draft Resume Banner */}
+          {pendingDraftRole ? (
+            <div className="flex flex-col justify-between gap-3 border-b border-[var(--grid-line)] bg-[var(--surface-hover)] px-6 py-4 text-start sm:flex-row sm:items-center desktop:px-8">
+              <div className="space-y-0.5">
+                <p className="text-[13px] font-medium text-[var(--ink-primary)]">
+                  {dict.common.states.partialBannerTitle} —{' '}
+                  {dict.roleSelect.roles[pendingDraftRole].title}
+                </p>
+                <p className="text-[12px] text-[var(--ink-secondary)]">
+                  {dict.common.states.partialBannerSubtitle}
+                </p>
+              </div>
+              <Link
+                href={getOnboardingStepPath(pendingDraftRole, 1)}
+                className={cn(
+                  PANEL_SECONDARY_BTN_CLASS,
+                  'h-9 shrink-0 px-3.5 text-[12px]'
+                )}
+              >
+                {dict.common.states.partialResumeCta}
+              </Link>
+            </div>
+          ) : null}
+
+          {/* Account Info / Notifications / Active Role Dashboard */}
+          {activeSection === 'accountInfo' ? (
+            <AccountInfoView
+              activeRole={activeRole}
+              dict={dict}
+              state={state}
+            />
+          ) : activeSection === 'notifications' ? (
+            <section className="px-6 py-8 desktop:px-8">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1 text-start">
+                  <h1 className="text-[20px] font-medium text-[var(--ink-primary)]">
+                    {dict.workspace.notificationsTitle}
+                  </h1>
+                  <p className="text-[13px] text-[var(--ink-secondary)]">
+                    {activeRoleTitle}
+                  </p>
+                </div>
+                {unreadCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={markAllNotificationsRead}
+                    className={PANEL_SECONDARY_BTN_CLASS}
+                  >
+                    <CheckCheck className="h-4 w-4" aria-hidden="true" />
+                    <span>{dict.workspace.markAllRead}</span>
+                  </button>
+                ) : null}
+              </div>
+
+              {visibleNotifications.length === 0 ? (
+                <PanelEmptyBlock
+                  title={dict.workspace.noNotifications}
+                  subtitle={dict.common.states.emptySubtitle}
+                />
+              ) : (
+                <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+                  {visibleNotifications.map((item) => (
+                    <article
+                      key={item.id}
+                      className={cn(
+                        'flex flex-col justify-between gap-2 p-5 text-start sm:flex-row sm:items-start',
+                        !item.read && 'bg-[var(--surface-hover)]'
+                      )}
+                    >
+                      <div className="space-y-1">
+                        <h2 className="text-[14px] font-medium text-[var(--ink-primary)]">
+                          {pickText(item.title, locale)}
+                        </h2>
+                        <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
+                          {pickText(item.body, locale)}
+                        </p>
+                      </div>
+                      <span
+                        dir="ltr"
+                        className="bidi-isolate shrink-0 text-[11px] tabular-nums text-[var(--ink-muted)]"
+                      >
+                        {item.timestamp}
+                      </span>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          ) : activeRole === 'client' ? (
+            <ClientDashboard
+              locale={locale}
+              dict={dict}
+              state={state}
+              activeSection={activeSection as ClientSectionId}
+              onNavigateSection={(sec) => {
+                if (sec !== 'overview') setSelectedSection(sec);
+              }}
+            />
+          ) : activeRole === 'landowner' ? (
+            <LandownerDashboard
+              locale={locale}
+              dict={dict}
+              state={state}
+              activeSection={activeSection as LandownerSectionId}
+            />
+          ) : activeRole === 'investor' ? (
+            <InvestorDashboard
+              locale={locale}
+              dict={dict}
+              state={state}
+              activeSection={activeSection as InvestorSectionId}
+            />
+          ) : activeRole === 'designer' ? (
+            <DesignerDashboard
+              locale={locale}
+              dict={dict}
+              state={state}
+              activeSection={activeSection as DesignerSectionId}
+            />
+          ) : activeRole === 'student' ? (
+            <StudentDashboard
+              locale={locale}
+              dict={dict}
+              state={state}
+              activeSection={activeSection as StudentSectionId}
+            />
+          ) : (
+            <VisitorDashboard
+              locale={locale}
+              dict={dict}
+              state={state}
+              activeSection={activeSection as VisitorSectionId}
+            />
+          )}
+        </div>
+      </div>
+    </FramedSection>
+  );
+}

@@ -13,6 +13,7 @@ import { useAppContext } from '@/components/providers/app-provider';
 import { ArchitecturalHeader } from '@/components/frame/architectural-header';
 import { CrosshairMark } from '@/components/frame/crosshair-mark';
 import { NavigationDrawer } from '@/components/frame/navigation-drawer';
+import { SwissSearchOverlay } from '@/components/frame/swiss-search-overlay';
 import { StickySubBarHost } from '@/components/frame/sticky-sub-bar-context';
 import { cn } from '@/lib/utils';
 
@@ -31,8 +32,10 @@ export function PersistentShell({ children }: PersistentShellProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [openPathname, setOpenPathname] = useState<string | null>(null);
+  const [searchPathname, setSearchPathname] = useState<string | null>(null);
   const menuId = useId();
   const isMenuOpen = openPathname === pathname;
+  const isSearchOpen = searchPathname === pathname;
 
   // Warm route cache once after initial mount without competing with menu clicks
   useEffect(() => {
@@ -54,6 +57,7 @@ export function PersistentShell({ children }: PersistentShellProps) {
   const handleToggleMenu = useCallback(() => {
     const nextOpen = !isMenuOpen;
     setOpenPathname(nextOpen ? pathname : null);
+    if (nextOpen) setSearchPathname(null);
     announce(
       nextOpen
         ? dictionary.announcements.menuOpened
@@ -68,6 +72,17 @@ export function PersistentShell({ children }: PersistentShellProps) {
 
   const handleNavigateClose = useCallback(() => {
     setOpenPathname(null);
+    setSearchPathname(null);
+  }, []);
+
+  const handleToggleSearch = useCallback(() => {
+    const nextOpen = !isSearchOpen;
+    setSearchPathname(nextOpen ? pathname : null);
+    if (nextOpen) setOpenPathname(null);
+  }, [isSearchOpen, pathname]);
+
+  const handleCloseSearch = useCallback(() => {
+    setSearchPathname(null);
   }, []);
 
   return (
@@ -88,6 +103,8 @@ export function PersistentShell({ children }: PersistentShellProps) {
         isMenuOpen={isMenuOpen}
         onToggleMenu={handleToggleMenu}
         menuId={menuId}
+        isSearchOpen={isSearchOpen}
+        onToggleSearch={handleToggleSearch}
       />
 
       {/* Persistent Animated Sticky Sub-Bar Directly Beneath Header */}
@@ -140,6 +157,12 @@ export function PersistentShell({ children }: PersistentShellProps) {
         isOpen={isMenuOpen}
         onClose={handleCloseMenu}
         onNavigate={handleNavigateClose}
+      />
+
+      {/* Full-Frame Animated Swiss Archive Search Overlay */}
+      <SwissSearchOverlay
+        isOpen={isSearchOpen}
+        onClose={handleCloseSearch}
       />
 
       {/* Persistent Central Single-Section Architectural Canvas */}

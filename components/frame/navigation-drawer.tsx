@@ -8,6 +8,7 @@ import { MdKeyboardArrowDown } from 'react-icons/md';
 import { SITE_CONFIG } from '@/lib/config/site';
 import { MOTION_EASE } from '@/lib/motion/system';
 import { useAppContext } from '@/components/providers/app-provider';
+import { usePanelStore } from '@/lib/panel/store/panel-store';
 import {
   SUBMENU_LIST_VARIANTS,
   createSubmenuItemVariants,
@@ -38,8 +39,9 @@ export function NavigationDrawer({
   onClose,
   onNavigate,
 }: NavigationDrawerProps) {
-  const { dictionary, isRtl, openStartProjectModal, userProfile } =
-    useAppContext();
+  const { dictionary, isRtl, userProfile } = useAppContext();
+  const { state: panelState } = usePanelStore();
+  const isSignedIn = Boolean(userProfile) || panelState.isAuthenticated;
   const prefersReducedMotion = useReducedMotion();
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
   const [lockedDesktopLogoHeight, setLockedDesktopLogoHeight] = useState<
@@ -458,35 +460,20 @@ export function NavigationDrawer({
             </span>
 
             <div className="px-4 pt-3 pb-1">
-              {userProfile ? (
-                <Link
-                  href={SITE_CONFIG.routes.panel}
-                  prefetch={true}
-                  onClick={onNavigate}
-                  className={cn(
-                    'flex h-[40px] w-full items-center justify-center rounded-[4px]',
-                    'bg-[var(--btn-start-bg)] text-[14px] font-medium leading-none text-[var(--btn-start-ink)]',
-                    'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
-                  )}
-                >
-                  {dictionary.header.userPanelLabel}
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    openStartProjectModal();
-                  }}
-                  className={cn(
-                    'flex h-[40px] w-full cursor-pointer items-center justify-center rounded-[4px]',
-                    'bg-[var(--btn-start-bg)] text-[14px] font-medium leading-none text-[var(--btn-start-ink)]',
-                    'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
-                  )}
-                >
-                  {dictionary.header.startProjectLabel}
-                </button>
-              )}
+              <Link
+                href={SITE_CONFIG.routes.panel}
+                prefetch={true}
+                onClick={onNavigate}
+                className={cn(
+                  'flex h-[40px] w-full items-center justify-center rounded-[4px]',
+                  'bg-[var(--btn-start-bg)] text-[14px] font-medium leading-none text-[var(--btn-start-ink)]',
+                  'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
+                )}
+              >
+                {isSignedIn
+                  ? dictionary.header.userPanelLabel
+                  : dictionary.header.panelAuthLabel}
+              </Link>
             </div>
 
             {/* Mobile Drag-Up Handle to Dismiss Drawer */}

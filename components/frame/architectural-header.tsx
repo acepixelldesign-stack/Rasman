@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { Search, X } from 'lucide-react';
 import { SITE_CONFIG } from '@/lib/config/site';
 import { useAppContext } from '@/components/providers/app-provider';
+import { usePanelStore } from '@/lib/panel/store/panel-store';
 import { RasmanWordmark } from '@/components/brand/rasman-wordmark';
 import { LanguageSwitcher } from '@/components/frame/language-switcher';
 import { ThemeToggle } from '@/components/frame/theme-toggle';
@@ -12,20 +14,26 @@ interface ArchitecturalHeaderProps {
   readonly isMenuOpen: boolean;
   readonly onToggleMenu: () => void;
   readonly menuId: string;
+  readonly isSearchOpen: boolean;
+  readonly onToggleSearch: () => void;
 }
 
 /**
  * 48px (desktop) / 40px (mobile) glassmorphic architectural top header.
  * - Borderless 2-line hamburger icon matched optically to RASMAN wordmark height (12px mobile / 14px desktop)
  * - Short vertical hairline divider separating hamburger from wordmark
- * - Square Language & Theme cells and flush Start Project CTA at logical end
+ * - Square Language & Theme cells and flush User Panel / Sign In CTA at logical end
  */
 export function ArchitecturalHeader({
   isMenuOpen,
   onToggleMenu,
   menuId,
+  isSearchOpen,
+  onToggleSearch,
 }: ArchitecturalHeaderProps) {
-  const { dictionary, openStartProjectModal, userProfile } = useAppContext();
+  const { dictionary, userProfile } = useAppContext();
+  const { state: panelState } = usePanelStore();
+  const isSignedIn = Boolean(userProfile) || panelState.isAuthenticated;
 
   const menuAriaLabel = isMenuOpen
     ? dictionary.header.closeMenuLabel
@@ -101,8 +109,8 @@ export function ArchitecturalHeader({
             className="h-3.5 w-px shrink-0 bg-[var(--grid-line)] desktop:h-4"
           />
 
-          <a
-            href="#main-canvas"
+          <Link
+            href="/"
             aria-label={dictionary.brand.homeAriaLabel}
             className={cn(
               'inline-flex h-full items-center ps-3.5 pe-3 select-none text-[var(--ink-primary)] desktop:ps-4',
@@ -110,41 +118,52 @@ export function ArchitecturalHeader({
             )}
           >
             <RasmanWordmark label={dictionary.brand.logotype} />
-          </a>
+          </Link>
         </div>
 
-        {/* Logical End Zone: 40px Language Cell + 40px Theme Cell + 96px Flush Start Project CTA */}
+        {/* Logical End Zone: Square Search Cell + Square Language Cell + Square Theme Cell + Flush User Panel CTA */}
         <div className="flex h-full items-stretch">
+          <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
+            <button
+              type="button"
+              onClick={onToggleSearch}
+              aria-expanded={isSearchOpen}
+              aria-label={
+                isSearchOpen
+                  ? dictionary.header.closeSearchLabel
+                  : dictionary.header.searchLabel
+              }
+              className={cn(
+                'inline-flex h-full w-full cursor-pointer items-center justify-center',
+                'text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]',
+                isSearchOpen && 'bg-[var(--surface-hover)]'
+              )}
+            >
+              {isSearchOpen ? (
+                <X className="h-[17px] w-[17px]" aria-hidden="true" />
+              ) : (
+                <Search className="h-[17px] w-[17px]" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
             <LanguageSwitcher />
           </div>
           <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
             <ThemeToggle />
           </div>
-          {userProfile ? (
-            <Link
-              href={SITE_CONFIG.routes.panel}
-              className={cn(
-                'hidden desktop:inline-flex h-full w-[var(--header-cta-width)] shrink-0 items-center justify-center rounded-none border-s border-[var(--grid-line)] px-2',
-                'bg-[var(--btn-start-bg)] text-[12px] font-medium leading-none whitespace-nowrap text-[var(--btn-start-ink)]',
-                'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
-              )}
-            >
-              {dictionary.header.userPanelLabel}
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={openStartProjectModal}
-              className={cn(
-                'hidden desktop:inline-flex h-full w-[var(--header-cta-width)] shrink-0 cursor-pointer items-center justify-center rounded-none border-s border-[var(--grid-line)] px-2',
-                'bg-[var(--btn-start-bg)] text-[12px] font-medium leading-none whitespace-nowrap text-[var(--btn-start-ink)]',
-                'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
-              )}
-            >
-              {dictionary.header.startProjectLabel}
-            </button>
-          )}
+          <Link
+            href={SITE_CONFIG.routes.panel}
+            className={cn(
+              'hidden desktop:inline-flex h-full min-w-[var(--header-cta-width)] shrink-0 items-center justify-center rounded-none border-s border-[var(--grid-line)] px-3.5',
+              'bg-[var(--btn-start-bg)] text-[12px] font-medium leading-none whitespace-nowrap text-[var(--btn-start-ink)]',
+              'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
+            )}
+          >
+            {isSignedIn
+              ? dictionary.header.userPanelLabel
+              : dictionary.header.panelAuthLabel}
+          </Link>
         </div>
       </div>
     </header>

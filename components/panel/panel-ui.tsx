@@ -1,0 +1,506 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { AlertCircle, Check, ChevronDown, Info, RefreshCw } from 'lucide-react';
+import type { PanelDictionary } from '@/lib/panel/dictionaries/panel-dictionary';
+import type { ValidationErrorKey } from '@/lib/panel/schemas/panel-schemas';
+import { cn } from '@/lib/utils';
+
+/* ============================================================================
+   RASMAN ARCHITECTURAL FORM PRIMITIVES & 5 UI STATE BLOCKS
+   Strictly aligned to Rasman CSS tokens, logical properties, and 4px radius
+   ============================================================================ */
+
+export interface PanelFieldProps {
+  readonly id?: string;
+  readonly label: string;
+  readonly required?: boolean;
+  readonly optionalLabel?: string;
+  readonly helperText?: string;
+  readonly errorKey?: ValidationErrorKey;
+  readonly validationDict: PanelDictionary['validation'];
+  readonly badge?: string;
+  readonly children: ReactNode;
+  readonly className?: string;
+}
+
+export function PanelField({
+  id,
+  label,
+  required,
+  optionalLabel,
+  helperText,
+  errorKey,
+  validationDict,
+  badge,
+  children,
+  className,
+}: PanelFieldProps) {
+  return (
+    <div className={cn('flex flex-col gap-2 text-start', className)}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label
+          htmlFor={id}
+          className="text-[13px] font-medium leading-[1.4] text-[var(--ink-primary)]"
+        >
+          {label}
+          {required ? (
+            <span className="ms-1 text-[var(--brand-primary)]" aria-hidden="true">
+              *
+            </span>
+          ) : optionalLabel ? (
+            <span className="ms-1.5 text-[11px] font-normal text-[var(--ink-muted)]">
+              ({optionalLabel})
+            </span>
+          ) : null}
+        </label>
+        {badge ? (
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--brand-text-hover)]">
+            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{badge}</span>
+          </span>
+        ) : null}
+      </div>
+
+      {children}
+
+      {helperText && !errorKey ? (
+        <p className="text-[12px] leading-[1.6] text-[var(--ink-muted)]">
+          {helperText}
+        </p>
+      ) : null}
+
+      {errorKey ? (
+        <p
+          role="alert"
+          className="flex items-center gap-1.5 text-[12px] leading-[1.5] text-red-600 dark:text-red-400"
+        >
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{validationDict[errorKey]}</span>
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export const PANEL_INPUT_CLASS = cn(
+  'h-11 w-full rounded-[4px] border border-[var(--grid-line)] bg-[var(--bg-canvas)] px-3.5',
+  'text-[14px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]',
+  'transition-colors duration-200 focus:border-[var(--ink-primary)] focus:outline-none',
+  'disabled:cursor-not-allowed disabled:opacity-60'
+);
+
+export const PANEL_TEXTAREA_CLASS = cn(
+  'min-h-[104px] w-full rounded-[4px] border border-[var(--grid-line)] bg-[var(--bg-canvas)] p-3.5',
+  'text-[14px] leading-[1.65] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]',
+  'transition-colors duration-200 focus:border-[var(--ink-primary)] focus:outline-none'
+);
+
+export const PANEL_PRIMARY_BTN_CLASS = cn(
+  'inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[4px] px-5',
+  'bg-[var(--btn-start-bg)] text-[13px] font-medium leading-none whitespace-nowrap text-[var(--btn-start-ink)]',
+  'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]',
+  'disabled:cursor-not-allowed disabled:opacity-50'
+);
+
+export const PANEL_SECONDARY_BTN_CLASS = cn(
+  'inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-[var(--grid-line)] px-4',
+  'bg-transparent text-[13px] font-medium leading-none whitespace-nowrap text-[var(--ink-primary)]',
+  'transition-colors duration-200 hover:bg-[var(--surface-hover)]',
+  'disabled:cursor-not-allowed disabled:opacity-50'
+);
+
+/* Single-choice architectural tile selector */
+export interface ChoiceOption<T extends string> {
+  readonly value: T;
+  readonly label: string;
+}
+
+/* Single-choice architectural dropdown select */
+export function PanelSelect<T extends string>({
+  id,
+  options,
+  value,
+  onChange,
+  placeholder,
+  disabled,
+  className,
+}: {
+  readonly id?: string;
+  readonly options: readonly ChoiceOption<T>[];
+  readonly value: string;
+  readonly onChange: (next: T) => void;
+  readonly placeholder?: string;
+  readonly disabled?: boolean;
+  readonly className?: string;
+}) {
+  return (
+    <div className={cn('relative w-full', className)}>
+      <select
+        id={id}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value as T)}
+        className={cn(
+          PANEL_INPUT_CLASS,
+          'cursor-pointer appearance-none pe-10',
+          !value && 'text-[var(--ink-muted)]'
+        )}
+      >
+        {placeholder ? (
+          <option value="" disabled className="bg-[var(--bg-canvas)] text-[var(--ink-muted)]">
+            {placeholder}
+          </option>
+        ) : null}
+        {options.map((opt) => (
+          <option
+            key={opt.value}
+            value={opt.value}
+            className="bg-[var(--bg-canvas)] text-[var(--ink-primary)]"
+          >
+            {opt.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        aria-hidden="true"
+        className="pointer-events-none absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-secondary)]"
+      />
+    </div>
+  );
+}
+
+export function PanelRadioGroup<T extends string>({
+  options,
+  value,
+  onChange,
+  columns = 2,
+}: {
+  readonly options: readonly ChoiceOption<T>[];
+  readonly value: string;
+  readonly onChange: (next: T) => void;
+  readonly columns?: 2 | 3 | 4;
+}) {
+  const gridCols =
+    columns === 4
+      ? 'grid-cols-2 desktop:grid-cols-4'
+      : columns === 3
+        ? 'grid-cols-1 sm:grid-cols-3'
+        : 'grid-cols-1 sm:grid-cols-2';
+
+  return (
+    <div role="radiogroup" className={cn('grid gap-2', gridCols)}>
+      {options.map((opt) => {
+        const selected = value === opt.value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(opt.value)}
+            className={cn(
+              'flex min-h-[42px] cursor-pointer items-center justify-between gap-2 rounded-[4px] border px-3.5 py-2.5 text-start text-[13px] leading-[1.4] transition-colors duration-200',
+              selected
+                ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
+                : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
+            )}
+          >
+            <span className="min-w-0 flex-1">{opt.label}</span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
+                selected
+                  ? 'border-current'
+                  : 'border-[var(--grid-line)]'
+              )}
+            >
+              {selected ? (
+                <span className="h-2 w-2 rounded-full bg-current" />
+              ) : null}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* Multi-select architectural grid selector with optional max limit & counter */
+export function PanelMultiSelect<T extends string>({
+  options,
+  selectedValues,
+  onChange,
+  maxSelections,
+  selectedCountLabel,
+  maxLimitPrefix,
+}: {
+  readonly options: readonly ChoiceOption<T>[];
+  readonly selectedValues: readonly string[];
+  readonly onChange: (next: T[]) => void;
+  readonly maxSelections?: number;
+  readonly selectedCountLabel?: string;
+  readonly maxLimitPrefix?: string;
+}) {
+  const isAtMax =
+    typeof maxSelections === 'number' && selectedValues.length >= maxSelections;
+
+  const toggle = (val: T) => {
+    if (selectedValues.includes(val)) {
+      onChange(selectedValues.filter((item) => item !== val) as T[]);
+    } else if (!isAtMax) {
+      onChange([...selectedValues, val] as T[]);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      {typeof maxSelections === 'number' ? (
+        <div className="flex items-center justify-between border-b border-[var(--grid-line)] pb-2 text-[12px] text-[var(--ink-secondary)]">
+          <span>
+            {maxLimitPrefix ?? 'Max'} {maxSelections}
+          </span>
+          <span dir="ltr" className="bidi-isolate font-medium tabular-nums text-[var(--ink-primary)]">
+            {selectedValues.length} / {maxSelections}{' '}
+            {selectedCountLabel ? `· ${selectedCountLabel}` : ''}
+          </span>
+        </div>
+      ) : null}
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 desktop:grid-cols-3">
+        {options.map((opt) => {
+          const isSelected = selectedValues.includes(opt.value);
+          const isDisabled = !isSelected && isAtMax;
+
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={isSelected}
+              disabled={isDisabled}
+              onClick={() => toggle(opt.value)}
+              className={cn(
+                'flex min-h-[42px] cursor-pointer items-center justify-between gap-2 rounded-[4px] border px-3.5 py-2 text-start text-[13px] leading-[1.4] transition-colors duration-200',
+                isSelected
+                  ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
+                  : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]',
+                isDisabled && 'cursor-not-allowed opacity-40 hover:bg-transparent'
+              )}
+            >
+              <span className="min-w-0 flex-1">{opt.label}</span>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border',
+                  isSelected
+                    ? 'border-current bg-transparent'
+                    : 'border-[var(--grid-line)]'
+                )}
+              >
+                {isSelected ? <Check className="h-3 w-3" /> : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* Inline Per-Software Proficiency Selector (activates immediately per chosen software) */
+export function PanelSoftwareProficiencyList<L extends string>({
+  selectedSoftwares,
+  softwareLabels,
+  levels,
+  levelLabels,
+  values,
+  onChange,
+  errors,
+  validationDict,
+}: {
+  readonly selectedSoftwares: readonly string[];
+  readonly softwareLabels: Readonly<Record<string, string>>;
+  readonly levels: readonly L[];
+  readonly levelLabels: Readonly<Record<L, string>>;
+  readonly values: Readonly<Record<string, string>>;
+  readonly onChange: (softwareId: string, level: L) => void;
+  readonly errors: Readonly<Record<string, ValidationErrorKey>>;
+  readonly validationDict: PanelDictionary['validation'];
+}) {
+  if (selectedSoftwares.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
+      {selectedSoftwares.map((sw) => {
+        const currentLevel = values[sw] ?? '';
+        const errKey = errors[`softwareProficiency.${sw}`];
+        return (
+          <div
+            key={sw}
+            className="flex flex-col gap-2.5 p-3.5 desktop:flex-row desktop:items-center desktop:justify-between"
+          >
+            <div className="flex flex-col gap-0.5 text-start">
+              <span
+                dir="ltr"
+                className="bidi-isolate text-[13px] font-medium text-[var(--ink-primary)]"
+              >
+                {softwareLabels[sw] ?? sw}
+              </span>
+              {errKey ? (
+                <span className="text-[11px] text-red-600 dark:text-red-400">
+                  {validationDict[errKey]}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {levels.map((lvl) => {
+                const active = currentLevel === lvl;
+                return (
+                  <button
+                    key={lvl}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onChange(sw, lvl)}
+                    className={cn(
+                      'h-8 cursor-pointer rounded-[4px] border px-3 text-[12px] leading-none whitespace-nowrap transition-colors duration-150',
+                      active
+                        ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
+                        : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]'
+                    )}
+                  >
+                    {levelLabels[lvl]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* Architectural Guidance Callout (Hairline all-around border, zero thick left bar) */
+export function PanelGuidanceBox({
+  message,
+  className,
+}: {
+  readonly message: string;
+  readonly className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'flex items-start gap-3 rounded-[4px] border border-[var(--grid-line)] bg-[var(--surface-hover)] p-4 text-start',
+        className
+      )}
+    >
+      <Info
+        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ink-secondary)]"
+        aria-hidden="true"
+      />
+      <p className="text-[13px] leading-[1.7] text-[var(--ink-secondary)]">
+        {message}
+      </p>
+    </div>
+  );
+}
+
+/* ============================================================================
+   STANDARDIZED 5 UI STATE COMPONENTS (LOADING / EMPTY / ERROR / PARTIAL)
+   ============================================================================ */
+
+export function PanelSkeletonBlock({
+  rows = 3,
+}: {
+  readonly rows?: number;
+}) {
+  return (
+    <div className="flex flex-col gap-4 py-4" aria-busy="true">
+      {Array.from({ length: rows }).map((_, idx) => (
+        <div
+          key={idx}
+          className="h-20 w-full animate-pulse rounded-[4px] border border-[var(--grid-line)] bg-[var(--surface-hover)]"
+        />
+      ))}
+    </div>
+  );
+}
+
+export function PanelEmptyBlock({
+  title,
+  subtitle,
+  actionLabel,
+  onAction,
+}: {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly actionLabel?: string;
+  readonly onAction?: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-4 rounded-[4px] border border-dashed border-[var(--grid-line)] px-6 py-12 text-center">
+      <div className="space-y-1.5">
+        <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
+          {title}
+        </h3>
+        <p className="max-w-md text-[13px] leading-[1.65] text-[var(--ink-muted)]">
+          {subtitle}
+        </p>
+      </div>
+      {actionLabel && onAction ? (
+        <button
+          type="button"
+          onClick={onAction}
+          className={PANEL_SECONDARY_BTN_CLASS}
+        >
+          {actionLabel}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+export function PanelErrorBlock({
+  title,
+  subtitle,
+  retryLabel,
+  onRetry,
+}: {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly retryLabel: string;
+  readonly onRetry: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      className="flex flex-col items-start justify-between gap-4 rounded-[4px] border border-red-500/40 bg-red-500/5 p-5 text-start desktop:flex-row desktop:items-center"
+    >
+      <div className="flex items-start gap-3">
+        <AlertCircle
+          className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400"
+          aria-hidden="true"
+        />
+        <div className="space-y-1">
+          <h3 className="text-[14px] font-medium text-[var(--ink-primary)]">
+            {title}
+          </h3>
+          <p className="text-[13px] text-[var(--ink-secondary)]">{subtitle}</p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onRetry}
+        className={PANEL_SECONDARY_BTN_CLASS}
+      >
+        <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{retryLabel}</span>
+      </button>
+    </div>
+  );
+}

@@ -27,6 +27,9 @@ export interface Dictionary {
     readonly themeToggleToLightLabel: string;
     readonly startProjectLabel: string;
     readonly userPanelLabel: string;
+    readonly panelAuthLabel: string;
+    readonly searchLabel: string;
+    readonly closeSearchLabel: string;
     readonly skipToContent: string;
   };
   readonly locales: Record<
@@ -284,6 +287,31 @@ export interface Dictionary {
   readonly stage: {
     readonly regionAriaLabel: string;
   };
+  readonly search: {
+    readonly dialogAriaLabel: string;
+    readonly eyebrow: string;
+    readonly placeholder: string;
+    readonly clearLabel: string;
+    readonly closeLabel: string;
+    readonly escHint: string;
+    readonly tabs: {
+      readonly all: string;
+      readonly projects: string;
+      readonly magazine: string;
+      readonly podcast: string;
+    };
+    readonly sections: {
+      readonly projects: string;
+      readonly magazine: string;
+      readonly podcast: string;
+    };
+    readonly suggestedHeading: string;
+    readonly suggestedTerms: readonly string[];
+    readonly resultsSuffix: string;
+    readonly emptyTitle: string;
+    readonly emptySubtitle: string;
+    readonly episodePrefix: string;
+  };
 }
 
 export const DICTIONARY: Record<Locale, Dictionary> = {
@@ -301,7 +329,10 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       themeToggleToDarkLabel: 'Switch to dark mode',
       themeToggleToLightLabel: 'Switch to light mode',
       startProjectLabel: 'Start Project',
-      userPanelLabel: 'Client Panel',
+      userPanelLabel: 'User Panel',
+      panelAuthLabel: 'Panel / Sign In',
+      searchLabel: 'Search archive',
+      closeSearchLabel: 'Close search',
       skipToContent: 'Skip to main canvas',
     },
     locales: {
@@ -656,6 +687,31 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     stage: {
       regionAriaLabel: 'Architectural editorial section',
     },
+    search: {
+      dialogAriaLabel: 'Search Rasman archive',
+      eyebrow: 'RASMAN INDEX · ARCHIVE SEARCH',
+      placeholder: 'Search projects, essays, podcasts…',
+      clearLabel: 'Clear query',
+      closeLabel: 'Close search',
+      escHint: 'ESC',
+      tabs: {
+        all: 'All',
+        projects: 'Projects',
+        magazine: 'Magazine',
+        podcast: 'Podcast',
+      },
+      sections: {
+        projects: 'Architecture Projects',
+        magazine: 'Magazine & Essays',
+        podcast: 'Podcasts & Episodes',
+      },
+      suggestedHeading: 'Suggested queries',
+      suggestedTerms: ['Courtyard', 'Rammed Earth', 'Tehran', 'Timber', 'Yazd', 'Light'],
+      resultsSuffix: 'results',
+      emptyTitle: 'No matching entries in archive',
+      emptySubtitle: 'Try searching by city, material, architect, or episode topic.',
+      episodePrefix: 'Episode',
+    },
   },
   fa: {
     brand: {
@@ -672,6 +728,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       themeToggleToLightLabel: 'تغییر به حالت روشن',
       startProjectLabel: 'شروع پروژه',
       userPanelLabel: 'پنل کاربری',
+      panelAuthLabel: 'پنل کاربری / ورود',
+      searchLabel: 'جستجو در آرشیو',
+      closeSearchLabel: 'بستن جستجو',
       skipToContent: 'رفتن به بخش اصلی',
     },
     locales: {
@@ -1026,6 +1085,31 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     stage: {
       regionAriaLabel: 'بخش مجله معماری',
     },
+    search: {
+      dialogAriaLabel: 'جستجو در آرشیو رسمان',
+      eyebrow: 'فهرست جامع رسمان · جستجو در آرشیو',
+      placeholder: 'جستجو در پروژه‌ها، مجله و پادکست‌ها…',
+      clearLabel: 'پاک کردن عبارت',
+      closeLabel: 'بستن جستجو',
+      escHint: 'ESC',
+      tabs: {
+        all: 'همه',
+        projects: 'پروژه‌ها',
+        magazine: 'مجله',
+        podcast: 'پادکست',
+      },
+      sections: {
+        projects: 'پروژه‌های معماری',
+        magazine: 'مقالات و مجله',
+        podcast: 'پادکست‌ها و اپیزودها',
+      },
+      suggestedHeading: 'پیشنهادهای جستجو',
+      suggestedTerms: ['حیاط', 'خاک کوبیده', 'تهران', 'چوب', 'یزد', 'نور'],
+      resultsSuffix: 'نتیجه',
+      emptyTitle: 'موردی در آرشیو یافت نشد',
+      emptySubtitle: 'با نام شهر، مصالح، معمار یا موضوع اپیزود جستجو کنید.',
+      episodePrefix: 'اپیزود',
+    },
   },
   ar: {
     brand: {
@@ -1041,7 +1125,10 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       themeToggleToDarkLabel: 'التبديل إلى الوضع الداكن',
       themeToggleToLightLabel: 'التبديل إلى الوضع الفاتح',
       startProjectLabel: 'ابدأ مشروعك',
-      userPanelLabel: 'لوحة العميل',
+      userPanelLabel: 'لوحة المستخدم',
+      panelAuthLabel: 'لوحة المستخدم / دخول',
+      searchLabel: 'البحث في الأرشيف',
+      closeSearchLabel: 'إغلاق البحث',
       skipToContent: 'انتقل إلى المحتوى الرئيسي',
     },
     locales: {
@@ -1395,6 +1482,31 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
     },
     stage: {
       regionAriaLabel: 'قسم المجلة المعمارية',
+    },
+    search: {
+      dialogAriaLabel: 'البحث في أرشيف رسمان',
+      eyebrow: 'فهرس رسمان · البحث الشامل',
+      placeholder: 'ابحث في المشاريع، المجلة والبودكاست…',
+      clearLabel: 'مسح البحث',
+      closeLabel: 'إغلاق البحث',
+      escHint: 'ESC',
+      tabs: {
+        all: 'الكل',
+        projects: 'المشاريع',
+        magazine: 'المجلة',
+        podcast: 'البودكاست',
+      },
+      sections: {
+        projects: 'المشاريع المعمارية',
+        magazine: 'المقالات والمجلة',
+        podcast: 'البودكاست والحلقات',
+      },
+      suggestedHeading: 'عمليات بحث مقترحة',
+      suggestedTerms: ['فناء', 'طين', 'طهران', 'خشب', 'يزد', 'ضوء'],
+      resultsSuffix: 'نتيجة',
+      emptyTitle: 'لم يتم العثور على نتائج مطابقة',
+      emptySubtitle: 'جرّب البحث باسم المدينة أو المادة أو موضوع الحلقة.',
+      episodePrefix: 'حلقة',
     },
   },
 };

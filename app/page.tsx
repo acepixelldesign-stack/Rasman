@@ -1,10 +1,10 @@
 import { FramedSection } from '@/components/frame/framed-section';
-import { AboutStage } from '@/components/about/about-stage';
+import { HomeStage } from '@/components/home/home-stage';
 
 export default function HomePage() {
   return (
     <FramedSection>
-      <AboutStage />
+      <HomeStage />
     </FramedSection>
   );
 }
