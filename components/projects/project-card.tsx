@@ -14,11 +14,16 @@ interface ProjectCardProps {
   readonly project: ArchitecturalProject;
   readonly priority?: boolean;
   readonly isMobileActive?: boolean;
+  readonly isDesktopColor?: boolean;
+  readonly isMobileColor?: boolean;
+  readonly onHoverStart?: () => void;
+  readonly onHoverEnd?: () => void;
 }
 
 /**
  * Large Horizontal Gallery Project Card (4px Architectural Radius):
  * - Mobile & Desktop: tall vertically stretched proportion closely unified across breakpoints
+ * - First card renders in full color by default; hovering another card shifts color focus to it while dimming others to grayscale
  * - Mobile: description matches desktop default (hidden) and reveals smoothly as cards slide into view horizontally
  * - Desktop: hover/focus reveal with subtle masked bottom backdrop blur
  * - Full LTR/RTL logical alignment and arrow mirroring
@@ -27,6 +32,10 @@ export function ProjectCard({
   project,
   priority = false,
   isMobileActive = false,
+  isDesktopColor = false,
+  isMobileColor = false,
+  onHoverStart,
+  onHoverEnd,
 }: ProjectCardProps) {
   const { locale, isRtl, dictionary } = useAppContext();
 
@@ -40,6 +49,10 @@ export function ProjectCard({
     <Link
       href={`/projects/${project.slug}`}
       prefetch={true}
+      onMouseEnter={onHoverStart}
+      onMouseLeave={onHoverEnd}
+      onFocus={onHoverStart}
+      onBlur={onHoverEnd}
       className={cn(
         'group relative block shrink-0 overflow-hidden rounded-[4px]',
         'bg-[var(--surface-hover)]',
@@ -48,7 +61,7 @@ export function ProjectCard({
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
       )}
     >
-      {/* Full-bleed Architectural Photography (Grayscale by Default; Colorizes on Desktop Hover/Focus & Mobile Active Reveal) */}
+      {/* Full-bleed Architectural Photography (First Card Color by Default; Hover Shifts Color Focus) */}
       <Image
         src={project.heroImage}
         alt={heroAlt}
@@ -59,9 +72,9 @@ export function ProjectCard({
         referrerPolicy="no-referrer"
         className={cn(
           'object-cover transition-all duration-500 ease-out group-hover:scale-[1.035] group-focus-visible:scale-[1.035]',
-          isMobileActive
-            ? 'scale-[1.025] grayscale-0 desktop:scale-100 desktop:grayscale desktop:group-hover:grayscale-0 desktop:group-focus-visible:grayscale-0'
-            : 'grayscale group-hover:grayscale-0 group-focus-visible:grayscale-0'
+          isMobileActive && 'scale-[1.025] desktop:scale-100',
+          isMobileColor ? 'grayscale-0' : 'grayscale',
+          isDesktopColor ? 'desktop:grayscale-0' : 'desktop:grayscale'
         )}
       />
 

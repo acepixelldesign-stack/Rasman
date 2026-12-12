@@ -461,7 +461,7 @@ export function ProjectDetailStage({ slug }: ProjectDetailStageProps) {
                 >
                   <span
                     dir="ltr"
-                    className="bidi-isolate text-start text-[clamp(1.5rem,2.4vw,2rem)] font-medium tracking-[-0.02em] text-[var(--brand-text-hover)] tabular-nums rtl:text-end"
+                    className="bidi-isolate text-start text-[clamp(1.5rem,2.4vw,2rem)] font-medium tracking-[-0.02em] text-white tabular-nums rtl:text-end"
                   >
                     {metric.value}
                   </span>
@@ -491,18 +491,82 @@ export function ProjectDetailStage({ slug }: ProjectDetailStageProps) {
             ))}
           </div>
 
-          {/* Single-Image Gallery Section: Primary Heading Above Photo; Secondary Outlined "View All" + Prev/Next Buttons Below Photo */}
+          {/* Single-Image Gallery Section: Title Opposite "View All" + Prev/Next Controls */}
           {activeGalleryFrame && (
             <section
               data-gsap-scroll=""
               aria-label={dictionary.projects.detail.galleryHeading}
               className="flex w-full flex-col gap-4"
             >
-              <h2 className="text-[20px] font-medium leading-[1.3] tracking-[-0.015em] text-[var(--ink-primary)] desktop:text-[22px] rtl:leading-[1.5] rtl:tracking-normal">
-                {dictionary.projects.detail.galleryHeading}
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-[20px] font-medium leading-[1.3] tracking-[-0.015em] text-[var(--ink-primary)] desktop:text-[22px] rtl:leading-[1.5] rtl:tracking-normal">
+                  {dictionary.projects.detail.galleryHeading}
+                </h2>
 
-              {/* Clean Single Full-Width Architectural Photo Stage (Zero Overlaid Prev/Next Buttons) */}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openLightbox('all')}
+                    className={cn(
+                      'group inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 desktop:h-10 desktop:gap-2 desktop:px-4',
+                      'border border-[var(--grid-line-strong)] bg-transparent text-[12px] font-medium text-[var(--ink-primary)] desktop:text-[13px]',
+                      'transition-colors duration-200 hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)]'
+                    )}
+                  >
+                    <span>{dictionary.projects.detail.viewAllGalleryLabel}</span>
+                    <span
+                      dir="ltr"
+                      className="bidi-isolate text-[11px] text-[var(--ink-muted)] tabular-nums transition-colors duration-200 group-hover:text-[var(--ink-primary)] desktop:text-[12px]"
+                    >
+                      ({categorizedMedia.length})
+                    </span>
+                    <MdArrowForward
+                      size={15}
+                      aria-hidden="true"
+                      className={cn(
+                        'shrink-0 transition-transform duration-200 group-hover:translate-x-0.5',
+                        isRtl && '-scale-x-100 group-hover:-translate-x-0.5'
+                      )}
+                    />
+                  </button>
+
+                  {photoCount > 1 && (
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleGalleryStep(-1)}
+                        aria-label={
+                          dictionary.projects.detail.galleryPrevAriaLabel
+                        }
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--grid-line-strong)] bg-transparent text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] desktop:h-10 desktop:w-10"
+                      >
+                        {isRtl ? (
+                          <MdChevronRight size={20} aria-hidden="true" />
+                        ) : (
+                          <MdChevronLeft size={20} aria-hidden="true" />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleGalleryStep(1)}
+                        aria-label={
+                          dictionary.projects.detail.galleryNextAriaLabel
+                        }
+                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--grid-line-strong)] bg-transparent text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] desktop:h-10 desktop:w-10"
+                      >
+                        {isRtl ? (
+                          <MdChevronLeft size={20} aria-hidden="true" />
+                        ) : (
+                          <MdChevronRight size={20} aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Clean Single Full-Width Architectural Photo Stage */}
               <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[4px] bg-[var(--surface-hover)]">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.button
@@ -559,69 +623,6 @@ export function ProjectDetailStage({ slug }: ProjectDetailStageProps) {
                         />
                       );
                     })}
-                  </div>
-                )}
-              </div>
-
-              {/* Below-Photo Control Bar: Secondary Outlined "View All" Stretched Full Width on Mobile Beside Adjacent Prev / Next Buttons */}
-              <div className="flex w-full items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => openLightbox('all')}
-                  className={cn(
-                    'group inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full px-5 desktop:flex-none',
-                    'border border-[var(--grid-line-strong)] bg-transparent text-[13px] font-medium text-[var(--ink-primary)] desktop:text-[14px]',
-                    'transition-colors duration-200 hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)]'
-                  )}
-                >
-                  <span>{dictionary.projects.detail.viewAllGalleryLabel}</span>
-                  <span
-                    dir="ltr"
-                    className="bidi-isolate text-[12px] text-[var(--ink-muted)] tabular-nums transition-colors duration-200 group-hover:text-[var(--ink-primary)]"
-                  >
-                    ({categorizedMedia.length})
-                  </span>
-                  <MdArrowForward
-                    size={16}
-                    aria-hidden="true"
-                    className={cn(
-                      'shrink-0 transition-transform duration-200 group-hover:translate-x-0.5',
-                      isRtl && '-scale-x-100 group-hover:-translate-x-0.5'
-                    )}
-                  />
-                </button>
-
-                {photoCount > 1 && (
-                  <div className="flex shrink-0 items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleGalleryStep(-1)}
-                      aria-label={
-                        dictionary.projects.detail.galleryPrevAriaLabel
-                      }
-                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--grid-line-strong)] bg-transparent text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)]"
-                    >
-                      {isRtl ? (
-                        <MdChevronRight size={22} aria-hidden="true" />
-                      ) : (
-                        <MdChevronLeft size={22} aria-hidden="true" />
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleGalleryStep(1)}
-                      aria-label={
-                        dictionary.projects.detail.galleryNextAriaLabel
-                      }
-                      className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--grid-line-strong)] bg-transparent text-[var(--ink-primary)] transition-colors duration-200 hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)]"
-                    >
-                      {isRtl ? (
-                        <MdChevronLeft size={22} aria-hidden="true" />
-                      ) : (
-                        <MdChevronRight size={22} aria-hidden="true" />
-                      )}
-                    </button>
                   </div>
                 )}
               </div>

@@ -65,106 +65,114 @@ export function ArchitecturalHeader({
           'ps-[var(--grid-rail)] pe-[var(--grid-rail)]'
         )}
       >
-        {/* Logical Start Zone: Clean Hamburger Button + Short Hairline Divider + RASMAN Wordmark */}
-        <div className="flex h-full items-center">
-          <button
-            type="button"
-            onClick={onToggleMenu}
-            aria-expanded={isMenuOpen}
-            aria-controls={menuId}
-            aria-label={menuAriaLabel}
-            className={cn(
-              'group inline-flex h-full shrink-0 cursor-pointer items-center justify-center',
-              'ps-3.5 pe-3 desktop:ps-4 desktop:pe-3.5'
-            )}
-          >
-            <span className="relative block h-[12px] w-[20px] desktop:h-[14px]">
-              {/* Short top bar aligned to logical start, outer edge flush with logo top */}
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'absolute start-0 block h-[2px] origin-center rounded-full bg-[var(--ink-primary)]',
-                  'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-70',
-                  isMenuOpen
-                    ? 'top-1/2 w-[18px] -translate-y-1/2 rotate-45'
-                    : 'top-0 w-[11px] translate-y-0 rotate-0'
-                )}
-              />
-              {/* Long bottom bar, outer edge flush with logo bottom */}
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'absolute start-0 block h-[2px] origin-center rounded-full bg-[var(--ink-primary)]',
-                  'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-70',
-                  isMenuOpen
-                    ? 'top-1/2 w-[18px] -translate-y-1/2 -rotate-45'
-                    : 'top-full w-[20px] -translate-y-full rotate-0'
-                )}
-              />
-            </span>
-          </button>
-
-          <span
-            aria-hidden="true"
-            className="h-3.5 w-px shrink-0 bg-[var(--grid-line)] desktop:h-4"
-          />
-
-          <Link
-            href="/"
-            aria-label={dictionary.brand.homeAriaLabel}
-            className={cn(
-              'inline-flex h-full items-center ps-3.5 pe-3 select-none text-[var(--ink-primary)] desktop:ps-4',
-              'transition-opacity duration-200 hover:opacity-75'
-            )}
-          >
-            <RasmanWordmark label={dictionary.brand.logotype} />
-          </Link>
-        </div>
-
-        {/* Logical End Zone: Square Search Cell + Square Language Cell + Square Theme Cell + Flush User Panel CTA */}
-        <div className="flex h-full items-stretch">
-          <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
+        {isSearchOpen ? (
+          /* Search Open Mode (Mobile & Desktop): Only logical-start Close X button (Right in FA/RTL, Left in EN/LTR) */
+          <div className="flex h-full items-stretch">
             <button
               type="button"
               onClick={onToggleSearch}
-              aria-expanded={isSearchOpen}
-              aria-label={
-                isSearchOpen
-                  ? dictionary.header.closeSearchLabel
-                  : dictionary.header.searchLabel
-              }
-              className={cn(
-                'inline-flex h-full w-full cursor-pointer items-center justify-center',
-                'text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]',
-                isSearchOpen && 'bg-[var(--surface-hover)]'
-              )}
+              aria-expanded={true}
+              aria-label={dictionary.header.closeSearchLabel}
+              className="inline-flex h-full w-[var(--grid-cell)] shrink-0 cursor-pointer items-center justify-center border-e border-[var(--grid-line)] text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
             >
-              {isSearchOpen ? (
-                <X className="h-[17px] w-[17px]" aria-hidden="true" />
-              ) : (
-                <Search className="h-[17px] w-[17px]" aria-hidden="true" />
-              )}
+              <X className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
           </div>
-          <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
-            <LanguageSwitcher />
-          </div>
-          <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
-            <ThemeToggle />
-          </div>
-          <Link
-            href={SITE_CONFIG.routes.panel}
-            className={cn(
-              'hidden desktop:inline-flex h-full min-w-[var(--header-cta-width)] shrink-0 items-center justify-center rounded-none border-s border-[var(--grid-line)] px-3.5',
-              'bg-[var(--btn-start-bg)] text-[12px] font-medium leading-none whitespace-nowrap text-[var(--btn-start-ink)]',
-              'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
-            )}
-          >
-            {isSignedIn
-              ? dictionary.header.userPanelLabel
-              : dictionary.header.panelAuthLabel}
-          </Link>
-        </div>
+        ) : (
+          <>
+            {/* Logical Start Zone: Clean Hamburger Button + Short Hairline Divider + RASMAN Wordmark */}
+            <div className="flex h-full items-center">
+              <button
+                type="button"
+                onClick={onToggleMenu}
+                aria-expanded={isMenuOpen}
+                aria-controls={menuId}
+                aria-label={menuAriaLabel}
+                className={cn(
+                  'group inline-flex h-full shrink-0 cursor-pointer items-center justify-center',
+                  'ps-3.5 pe-3 desktop:ps-4 desktop:pe-3.5'
+                )}
+              >
+                <span className="relative block h-[12px] w-[20px] desktop:h-[14px]">
+                  {/* Short top bar aligned to logical start, outer edge flush with logo top */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute start-0 block h-[2px] origin-center rounded-full bg-[var(--ink-primary)]',
+                      'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-70',
+                      isMenuOpen
+                        ? 'top-1/2 w-[18px] -translate-y-1/2 rotate-45'
+                        : 'top-0 w-[11px] translate-y-0 rotate-0'
+                    )}
+                  />
+                  {/* Long bottom bar, outer edge flush with logo bottom */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute start-0 block h-[2px] origin-center rounded-full bg-[var(--ink-primary)]',
+                      'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-70',
+                      isMenuOpen
+                        ? 'top-1/2 w-[18px] -translate-y-1/2 -rotate-45'
+                        : 'top-full w-[20px] -translate-y-full rotate-0'
+                    )}
+                  />
+                </span>
+              </button>
+
+              <span
+                aria-hidden="true"
+                className="h-3.5 w-px shrink-0 bg-[var(--grid-line)] desktop:h-4"
+              />
+
+              <Link
+                href="/"
+                aria-label={dictionary.brand.homeAriaLabel}
+                className={cn(
+                  'inline-flex h-full items-center ps-3.5 pe-3 select-none text-[var(--ink-primary)] desktop:ps-4',
+                  'transition-opacity duration-200 hover:opacity-75'
+                )}
+              >
+                <RasmanWordmark label={dictionary.brand.logotype} />
+              </Link>
+            </div>
+
+            {/* Logical End Zone: Square Search Cell + Square Language Cell + Square Theme Cell + Flush User Panel CTA */}
+            <div className="flex h-full items-stretch">
+              <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
+                <button
+                  type="button"
+                  onClick={onToggleSearch}
+                  aria-expanded={isSearchOpen}
+                  aria-label={dictionary.header.searchLabel}
+                  className={cn(
+                    'inline-flex h-full w-full cursor-pointer items-center justify-center',
+                    'text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]'
+                  )}
+                >
+                  <Search className="h-[17px] w-[17px]" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
+                <LanguageSwitcher />
+              </div>
+              <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
+                <ThemeToggle />
+              </div>
+              <Link
+                href={SITE_CONFIG.routes.panel}
+                className={cn(
+                  'rasman-panel-cta hidden desktop:inline-flex h-full min-w-[var(--header-cta-width)] shrink-0 items-center justify-center rounded-none border-s border-[var(--grid-line)] px-4',
+                  'bg-[var(--btn-start-bg)] text-[12px] font-semibold leading-none whitespace-nowrap text-[var(--btn-start-ink)]',
+                  'transition-colors duration-200 active:bg-[var(--btn-start-active)]'
+                )}
+              >
+                {isSignedIn
+                  ? dictionary.header.userPanelLabel
+                  : dictionary.header.panelAuthLabel}
+              </Link>
+            </div>
+          </>
+        )}
       </div>
     </header>
   );

@@ -26,7 +26,6 @@ import {
   type AuthMethod,
 } from '@/lib/panel/store/panel-store';
 import {
-  PANEL_INPUT_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
   PanelField,
@@ -147,10 +146,16 @@ export function PanelAuthStage() {
     }
   };
 
+  const appleLineInputClass =
+    'h-11 w-full rounded-none border-0 border-b border-[var(--grid-line)] bg-transparent px-0 text-[15px] text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition-colors duration-200 focus:border-b-[var(--ink-primary)] focus:outline-none';
+
   return (
-    <div className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full items-center justify-center px-6 py-10 desktop:px-12 desktop:py-16">
-      <div className="w-full max-w-[460px] space-y-8">
-        {/* Title & Subtitle stacked cleanly above the login form (no eyebrow, no subbar) */}
+    <div
+      data-panel-surface=""
+      className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full items-center justify-center px-4 py-10 desktop:px-12 desktop:py-16"
+    >
+      <div className="w-full max-w-[440px] space-y-8">
+        {/* Title & Subtitle stacked cleanly above the login form */}
         <header className="space-y-2.5 text-start">
           <h1 className="text-[clamp(1.65rem,2.6vw,2.15rem)] font-light leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.4] rtl:tracking-normal">
             {dict.auth.title}
@@ -160,8 +165,8 @@ export function PanelAuthStage() {
           </p>
         </header>
 
-        {/* Form Container matching main architectural frame border color */}
-        <div className="space-y-6 rounded-[4px] border border-[var(--grid-line)] bg-[var(--bg-canvas)] p-6 desktop:p-8">
+        {/* Clean Borderless Form Stage */}
+        <div className="space-y-6">
           {phase === 'contact' ? (
             <>
               {/* Full-radius Segmented Toggle above Phone/Email input */}
@@ -211,7 +216,7 @@ export function PanelAuthStage() {
                 <PanelGuidanceBox message={dict.auth.emailNotice} />
               ) : null}
 
-              <form onSubmit={handleSendCode} className="space-y-5" noValidate>
+              <form onSubmit={handleSendCode} className="space-y-6" noValidate>
                 {method === 'phone' ? (
                   <PanelField
                     id="panel-auth-phone"
@@ -229,8 +234,8 @@ export function PanelAuthStage() {
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder={dict.auth.phonePlaceholder}
                       className={cn(
-                        PANEL_INPUT_CLASS,
-                        'bidi-isolate text-start tabular-nums'
+                        appleLineInputClass,
+                        'bidi-isolate tabular-nums'
                       )}
                     />
                   </PanelField>
@@ -249,7 +254,7 @@ export function PanelAuthStage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder={dict.auth.emailPlaceholder}
-                      className={cn(PANEL_INPUT_CLASS, 'bidi-isolate text-start')}
+                      className={cn(appleLineInputClass, 'bidi-isolate')}
                     />
                   </PanelField>
                 )}

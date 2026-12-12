@@ -13,6 +13,8 @@ import { useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronsUpDown } from 'lucide-react';
 import {
+  MdChevronLeft,
+  MdChevronRight,
   MdClose,
   MdEnergySavingsLeaf,
   MdLocationCity,
@@ -87,6 +89,7 @@ export function ProjectsStage({
   );
   const [isDragging, setIsDragging] = useState(false);
   const [isMegaFilterOpen, setIsMegaFilterOpen] = useState(false);
+  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [mobileRevealState, setMobileRevealState] = useState<{
     readonly key: string;
     readonly slug: string | null;
@@ -191,6 +194,13 @@ export function ProjectsStage({
       ),
     [activeMode, appliedFilters]
   );
+
+  const activeHoveredSlug = useMemo(() => {
+    if (!hoveredSlug) return null;
+    return filteredProjects.some((project) => project.slug === hoveredSlug)
+      ? hoveredSlug
+      : null;
+  }, [filteredProjects, hoveredSlug]);
 
   const getLogicalOffset = useCallback(
     (el: HTMLDivElement): number => {
@@ -654,45 +664,73 @@ export function ProjectsStage({
           className="h-4 w-px shrink-0 self-center bg-[var(--grid-line)]"
         />
 
-        {/* Block 2 (Center Stretched): Mode Icon + Direct Click-to-Switch Mode Text (Green / Brown) */}
-        <button
-          type="button"
-          onClick={() => handleModeChange(nextToggleMode)}
-          aria-label={`${dictionary.projects.modeToggleAriaLabel}: ${dictionary.projects.modes[activeMode]}`}
-          className={cn(
-            'flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2.5 px-3.5 text-start transition-colors duration-250 hover:bg-[var(--surface-hover)] desktop:px-5',
-            activeMode === 'sustainable'
-              ? 'text-[var(--brand-text-hover)]'
-              : 'text-[var(--accent-khaki)]'
-          )}
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={activeMode}
-              variants={MOTION_VARIANTS.textSwap}
-              initial="hidden"
-              animate="visible"
-              exit="exit"
-              className="flex min-w-0 items-center gap-2"
-            >
-              <ActiveModeIcon
-                size={17}
-                aria-hidden="true"
-                className="shrink-0"
-              />
-              <span className="truncate text-[14px] font-medium leading-none desktop:text-[15px]">
-                {dictionary.projects.modes[activeMode]}
-              </span>
-            </motion.span>
-          </AnimatePresence>
+        {/* Block 2 (Center Stretched): Mobile Direct Mode Toggle | Desktop Centered White Mode Switch with Flanking Small White Buttons */}
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 desktop:px-3">
+          <button
+            type="button"
+            onClick={() => handleModeChange(nextToggleMode)}
+            aria-label={`${dictionary.projects.modeToggleAriaLabel}: ${dictionary.projects.modes[nextToggleMode]}`}
+            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-white/10 text-white transition-colors duration-200 hover:border-white hover:bg-white/20 desktop:inline-flex"
+          >
+            {isRtl ? (
+              <MdChevronRight size={17} aria-hidden="true" />
+            ) : (
+              <MdChevronLeft size={17} aria-hidden="true" />
+            )}
+          </button>
 
-          <ChevronsUpDown
-            size={17}
-            strokeWidth={1.75}
-            aria-hidden="true"
-            className="shrink-0 opacity-85"
-          />
-        </button>
+          <button
+            type="button"
+            onClick={() => handleModeChange(nextToggleMode)}
+            aria-label={`${dictionary.projects.modeToggleAriaLabel}: ${dictionary.projects.modes[activeMode]}`}
+            className={cn(
+              'flex h-full min-w-0 flex-1 cursor-pointer items-center justify-between gap-2.5 px-3.5 text-start transition-colors duration-250 hover:bg-[var(--surface-hover)] desktop:justify-center desktop:px-4 desktop:text-center desktop:text-white desktop:hover:bg-white/10',
+              activeMode === 'sustainable'
+                ? 'text-[var(--brand-text-hover)]'
+                : 'text-[var(--accent-khaki)]'
+            )}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={activeMode}
+                variants={MOTION_VARIANTS.textSwap}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="flex min-w-0 items-center justify-center gap-2"
+              >
+                <ActiveModeIcon
+                  size={17}
+                  aria-hidden="true"
+                  className="shrink-0"
+                />
+                <span className="truncate text-[14px] font-medium leading-none desktop:text-[15px]">
+                  {dictionary.projects.modes[activeMode]}
+                </span>
+              </motion.span>
+            </AnimatePresence>
+
+            <ChevronsUpDown
+              size={17}
+              strokeWidth={1.75}
+              aria-hidden="true"
+              className="shrink-0 opacity-85 desktop:hidden"
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleModeChange(nextToggleMode)}
+            aria-label={`${dictionary.projects.modeToggleAriaLabel}: ${dictionary.projects.modes[nextToggleMode]}`}
+            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-white/10 text-white transition-colors duration-200 hover:border-white hover:bg-white/20 desktop:inline-flex"
+          >
+            {isRtl ? (
+              <MdChevronLeft size={17} aria-hidden="true" />
+            ) : (
+              <MdChevronRight size={17} aria-hidden="true" />
+            )}
+          </button>
+        </div>
 
         {/* Block 3 (End 40px Cell): ArchDaily-Style Accordion Mega Filter Trigger */}
         <button
@@ -802,26 +840,42 @@ export function ProjectsStage({
               exit="exit"
               className="flex h-full flex-row items-center gap-4 desktop:gap-5"
             >
-              {filteredProjects.map((project, index) => (
-                <motion.li
-                  key={project.slug}
-                  ref={(node) => {
-                    if (node) {
-                      cardItemRefs.current.set(project.slug, node);
-                    } else {
-                      cardItemRefs.current.delete(project.slug);
-                    }
-                  }}
-                  variants={projectTrackItemVariants}
-                  className="flex h-full shrink-0 items-center"
-                >
-                  <ProjectCard
-                    project={project}
-                    priority={index < 2}
-                    isMobileActive={activeMobileSlug === project.slug}
-                  />
-                </motion.li>
-              ))}
+              {filteredProjects.map((project, index) => {
+                const isDesktopColor = activeHoveredSlug
+                  ? activeHoveredSlug === project.slug
+                  : index === 0;
+                const isMobileColor = activeMobileSlug
+                  ? activeMobileSlug === project.slug
+                  : index === 0;
+                return (
+                  <motion.li
+                    key={project.slug}
+                    ref={(node) => {
+                      if (node) {
+                        cardItemRefs.current.set(project.slug, node);
+                      } else {
+                        cardItemRefs.current.delete(project.slug);
+                      }
+                    }}
+                    variants={projectTrackItemVariants}
+                    className="flex h-full shrink-0 items-center"
+                  >
+                    <ProjectCard
+                      project={project}
+                      priority={index < 2}
+                      isMobileActive={activeMobileSlug === project.slug}
+                      isDesktopColor={isDesktopColor}
+                      isMobileColor={isMobileColor}
+                      onHoverStart={() => setHoveredSlug(project.slug)}
+                      onHoverEnd={() =>
+                        setHoveredSlug((prev) =>
+                          prev === project.slug ? null : prev
+                        )
+                      }
+                    />
+                  </motion.li>
+                );
+              })}
             </motion.ul>
           ) : (
             <motion.div

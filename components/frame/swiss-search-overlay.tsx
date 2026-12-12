@@ -79,6 +79,14 @@ export function SwissSearchOverlay({
   const normalizedQuery = query.trim().toLowerCase();
 
   const { projects, magazine, podcasts } = useMemo(() => {
+    if (!normalizedQuery) {
+      return {
+        projects: [] as SearchResultItem[],
+        magazine: [] as SearchResultItem[],
+        podcasts: [] as SearchResultItem[],
+      };
+    }
+
     const projectItems: SearchResultItem[] = ARCHITECTURAL_PROJECTS.filter((p) =>
       matchesQuery(
         [
@@ -165,25 +173,23 @@ export function SwissSearchOverlay({
         });
       }
 
-      if (normalizedQuery) {
-        for (const ep of show.episodes) {
-          if (
-            matchesQuery(
-              [ep.title.en, ep.title.fa, ep.episodeCode, show.title.en, show.title.fa],
-              normalizedQuery
-            )
-          ) {
-            podcastItems.push({
-              id: `pod-ep-${show.id}-${ep.id}`,
-              kind: 'podcast',
-              title: `${s.episodePrefix} ${ep.episodeCode} — ${pickLocalized(ep.title, locale)}`,
-              subtitle: showTitle,
-              meta: `${ep.durationLabel} · ${ep.publishedAt}`,
-              href: `/podcast?show=${encodeURIComponent(show.id)}&episode=${encodeURIComponent(ep.id)}`,
-              image: show.coverImage,
-              imageAlt: pickLocalized(show.coverAlt, locale),
-            });
-          }
+      for (const ep of show.episodes) {
+        if (
+          matchesQuery(
+            [ep.title.en, ep.title.fa, ep.episodeCode, show.title.en, show.title.fa],
+            normalizedQuery
+          )
+        ) {
+          podcastItems.push({
+            id: `pod-ep-${show.id}-${ep.id}`,
+            kind: 'podcast',
+            title: `${s.episodePrefix} ${ep.episodeCode} — ${pickLocalized(ep.title, locale)}`,
+            subtitle: showTitle,
+            meta: `${ep.durationLabel} · ${ep.publishedAt}`,
+            href: `/podcast?show=${encodeURIComponent(show.id)}&episode=${encodeURIComponent(ep.id)}`,
+            image: show.coverImage,
+            imageAlt: pickLocalized(show.coverAlt, locale),
+          });
         }
       }
     }
@@ -235,38 +241,15 @@ export function SwissSearchOverlay({
           exit={prefersReducedMotion ? { opacity: 0 } : { y: '-100%', opacity: 0.96 }}
           transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
           className={cn(
-            'fixed z-30 flex flex-col overflow-hidden',
+            'fixed z-[38] flex flex-col overflow-hidden',
             'top-[var(--grid-header)] bottom-[var(--grid-bottom)]',
             'start-[var(--grid-rail)] end-[var(--grid-rail)]',
             'bg-[var(--bg-canvas)] text-[var(--ink-primary)]'
           )}
         >
-          {/* Swiss Architectural Top Bar + Oversized Search Input */}
-          <div className="shrink-0 border-b border-[var(--grid-line)] px-6 pt-6 pb-5 desktop:px-12 desktop:pt-10 desktop:pb-7">
-            <div className="mb-4 flex items-center justify-between gap-4">
-              <span className="text-[11px] font-medium tracking-[0.14em] text-[var(--ink-muted)] rtl:tracking-normal">
-                {s.eyebrow}
-              </span>
-              <div className="flex items-center gap-3">
-                <span
-                  dir="ltr"
-                  className="bidi-isolate hidden rounded-[4px] border border-[var(--grid-line)] px-2 py-0.5 text-[11px] tabular-nums text-[var(--ink-muted)] sm:inline-block"
-                >
-                  {s.escHint}
-                </span>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label={s.closeLabel}
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-[4px] border border-[var(--grid-line)] text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-hover)]"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            {/* Oversized Swiss Typographic Input */}
-            <div className="relative flex items-center gap-3 border-b border-[var(--ink-primary)] pb-3 desktop:gap-5 desktop:pb-4">
+          {/* Oversized Swiss Typographic Search Bar (16px mobile padding, frame-matched divider) */}
+          <div className="shrink-0 border-b border-[var(--grid-line)] px-4 pt-6 pb-5 desktop:px-12 desktop:pt-10 desktop:pb-7">
+            <div className="relative flex items-center gap-3 border-b border-[var(--grid-line)] pb-3 desktop:gap-5 desktop:pb-4">
               <Search
                 className="h-6 w-6 shrink-0 text-[var(--ink-muted)] desktop:h-8 desktop:w-8"
                 aria-hidden="true"
@@ -299,9 +282,9 @@ export function SwissSearchOverlay({
               ) : null}
             </div>
 
-            {/* Category Filter Tabs & Suggested Terms */}
-            <div className="mt-5 flex flex-col justify-between gap-4 desktop:flex-row desktop:items-center">
-              <div className="flex flex-wrap items-center gap-1.5" role="tablist">
+            {/* Category Filter Tabs (only shown when user has entered a search query) */}
+            {normalizedQuery ? (
+              <div className="mt-5 flex flex-wrap items-center gap-1.5" role="tablist">
                 {(['all', 'projects', 'magazine', 'podcast'] as const).map((tab) => {
                   const active = activeTab === tab;
                   return (
@@ -329,30 +312,13 @@ export function SwissSearchOverlay({
                   );
                 })}
               </div>
-
-              <div className="flex flex-wrap items-center gap-2 text-[12px]">
-                <span className="text-[var(--ink-muted)]">{s.suggestedHeading}:</span>
-                {s.suggestedTerms.map((term) => (
-                  <button
-                    key={term}
-                    type="button"
-                    onClick={() => {
-                      setQuery(term);
-                      inputRef.current?.focus();
-                    }}
-                    className="cursor-pointer rounded-[4px] border border-[var(--grid-line)] px-2.5 py-1 text-[12px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
-                  >
-                    {term}
-                  </button>
-                ))}
-              </div>
-            </div>
+            ) : null}
           </div>
 
-          {/* Scrollable Archive Search Results */}
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6 desktop:px-12 desktop:py-8">
-            {visibleGroups.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-[4px] border border-dashed border-[var(--grid-line)] px-6 py-16 text-center">
+          {/* Scrollable Search Results (16px mobile grid padding, divider-separated rows with no outer box) */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 desktop:px-12 desktop:py-8">
+            {!normalizedQuery ? null : visibleGroups.length === 0 ? (
+              <div className="flex flex-col items-start py-10 text-start">
                 <p className="text-[16px] font-medium text-[var(--ink-primary)]">
                   {s.emptyTitle}
                 </p>
@@ -363,7 +329,7 @@ export function SwissSearchOverlay({
             ) : (
               <div className="space-y-10">
                 {visibleGroups.map((group) => (
-                  <section key={group.id} className="space-y-4">
+                  <section key={group.id}>
                     <div className="flex items-center justify-between border-b border-[var(--grid-line)] pb-2.5">
                       <h2 className="text-[12px] font-medium tracking-[0.1em] text-[var(--ink-muted)] rtl:tracking-normal">
                         {group.heading}
@@ -376,15 +342,15 @@ export function SwissSearchOverlay({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-px border border-[var(--grid-line)] bg-[var(--grid-line)] desktop:grid-cols-2">
-                      {group.items.slice(0, normalizedQuery ? 12 : 4).map((item) => (
+                    <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
+                      {group.items.slice(0, 12).map((item) => (
                         <Link
                           key={item.id}
                           href={item.href}
                           onClick={onClose}
-                          className="group flex items-center gap-4 bg-[var(--bg-canvas)] p-4 text-start transition-colors hover:bg-[var(--surface-hover)]"
+                          className="group flex items-center gap-4 py-4 text-start transition-colors hover:bg-[var(--surface-hover)]"
                         >
-                          <div className="h-16 w-20 shrink-0 overflow-hidden rounded-[4px] border border-[var(--grid-line)] bg-[var(--surface-hover)]">
+                          <div className="h-16 w-20 shrink-0 overflow-hidden rounded-[4px] bg-[var(--surface-hover)]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={item.image}

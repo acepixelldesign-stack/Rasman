@@ -174,7 +174,7 @@ export function ClientDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* 1) DOSSIER MILESTONE TRACKER (6 STAGES) */}
       {showAll || activeSection === 'timeline' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 flex flex-col justify-between gap-3 desktop:flex-row desktop:items-end">
             <div className="space-y-1 text-start">
               <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
@@ -259,7 +259,7 @@ export function ClientDashboard({
 
       {/* 2) PER-SERVICE TECHNICAL TIMELINE */}
       {showAll || activeSection === 'timeline' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 space-y-1 text-start">
             <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
               {cd.technicalTimelineTitle}
@@ -319,7 +319,7 @@ export function ClientDashboard({
 
       {/* 3) DELIVERABLES & TECHNICAL FILES */}
       {showAll || activeSection === 'deliverables' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div className="space-y-1 text-start">
               <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
@@ -340,7 +340,7 @@ export function ClientDashboard({
             ) : null}
           </div>
 
-          <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line-strong)]">
+          <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
             {MOCK_CLIENT_DELIVERABLES.map((item) => (
               <div
                 key={item.id}
@@ -389,7 +389,7 @@ export function ClientDashboard({
 
       {/* 4) INTERACTIVE 360 VIRTUAL TOUR VIEWER */}
       {showAll || activeSection === 'virtualTour' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 flex flex-col justify-between gap-4 desktop:flex-row desktop:items-end">
             <div className="space-y-1 text-start">
               <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
@@ -415,7 +415,7 @@ export function ClientDashboard({
                       'h-9 cursor-pointer rounded-[4px] border px-3.5 text-[12px] leading-none whitespace-nowrap transition-colors',
                       active
                         ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                        : 'border-[var(--grid-line-strong)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]'
+                        : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)]'
                     )}
                   >
                     {cd.tourPhases[phase]}
@@ -425,7 +425,7 @@ export function ClientDashboard({
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-[4px] border border-[var(--grid-line-strong)] bg-[var(--bg-rail)]">
+          <div className="overflow-hidden rounded-[4px] border border-[var(--grid-line)] bg-[var(--bg-rail)]">
             {/* Architectural 360 Wireframe Perspective Viewport */}
             <div className="relative h-[260px] w-full overflow-hidden border-b border-[var(--grid-line)] bg-[var(--bg-canvas)] desktop:h-[300px]">
               <svg
@@ -492,7 +492,7 @@ export function ClientDashboard({
               </svg>
 
               {/* Top-start technical telemetry overlay */}
-              <div className="pointer-events-none absolute start-4 top-4 flex flex-wrap items-center gap-2 rounded-[4px] border border-[var(--grid-line-strong)] bg-[var(--bg-header-glass)] px-3 py-1.5 text-[11px] backdrop-blur-md">
+              <div className="pointer-events-none absolute start-4 top-4 flex flex-wrap items-center gap-2 rounded-[4px] border border-[var(--grid-line)] bg-[var(--bg-header-glass)] px-3 py-1.5 text-[11px] backdrop-blur-md">
                 <Eye className="h-3.5 w-3.5 text-[var(--ink-primary)]" aria-hidden="true" />
                 <span className="font-medium text-[var(--ink-primary)]">
                   {cd.tourPhases[tourPhase]}
@@ -529,7 +529,7 @@ export function ClientDashboard({
                       'absolute -translate-y-1/2 cursor-pointer rounded-[4px] border px-2.5 py-1 text-[11px] font-medium transition-colors',
                       isSelected
                         ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] text-[var(--btn-start-ink)]'
-                        : 'border-[var(--grid-line-strong)] bg-[var(--bg-header-glass)] text-[var(--ink-primary)] backdrop-blur-md hover:border-[var(--ink-primary)]'
+                        : 'border-[var(--grid-line)] bg-[var(--bg-header-glass)] text-[var(--ink-primary)] backdrop-blur-md hover:border-[var(--ink-primary)]'
                     )}
                   >
                     {pickText(hs.label, locale)}
@@ -576,7 +576,7 @@ export function ClientDashboard({
 
       {/* 5) MEETING BOOKING & UPCOMING SESSIONS */}
       {showAll || activeSection === 'meetings' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 space-y-1 text-start">
             <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
               {cd.meetingsTitle}
@@ -591,7 +591,7 @@ export function ClientDashboard({
             <form
               onSubmit={handleBookMeeting}
               noValidate
-              className="flex flex-col gap-5 rounded-[4px] border border-[var(--grid-line-strong)] p-5 desktop:col-span-6"
+              className="flex flex-col gap-5 rounded-[4px] border border-[var(--grid-line)] p-5 desktop:col-span-6"
             >
               <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
                 {cd.bookMeetingTitle}
@@ -699,7 +699,7 @@ export function ClientDashboard({
                   subtitle={dict.common.states.emptySubtitle}
                 />
               ) : (
-                <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line-strong)]">
+                <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
                   {state.meetings.map((mtg) => (
                     <div
                       key={mtg.id}

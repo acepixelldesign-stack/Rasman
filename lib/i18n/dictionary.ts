@@ -174,6 +174,7 @@ export interface Dictionary {
     readonly sectionPreviousTeam: string;
     readonly chapterNavAriaLabel: string;
     readonly memberSocialsAriaLabel: string;
+    readonly downloadResumeCta: string;
   };
   readonly contact: {
     readonly regionAriaLabel: string;
@@ -330,7 +331,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       themeToggleToLightLabel: 'Switch to light mode',
       startProjectLabel: 'Start Project',
       userPanelLabel: 'User Panel',
-      panelAuthLabel: 'Panel / Sign In',
+      panelAuthLabel: 'Start Project',
       searchLabel: 'Search archive',
       closeSearchLabel: 'Close search',
       skipToContent: 'Skip to main canvas',
@@ -512,6 +513,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       sectionPreviousTeam: 'Previous Members',
       chapterNavAriaLabel: 'About page chapters',
       memberSocialsAriaLabel: 'Social links',
+      downloadResumeCta: 'Download Rasman Profile',
     },
     contact: {
       regionAriaLabel: 'Contact Rasman Architecture Studio',
@@ -728,7 +730,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       themeToggleToLightLabel: 'تغییر به حالت روشن',
       startProjectLabel: 'شروع پروژه',
       userPanelLabel: 'پنل کاربری',
-      panelAuthLabel: 'پنل کاربری / ورود',
+      panelAuthLabel: 'شروع پروژه',
       searchLabel: 'جستجو در آرشیو',
       closeSearchLabel: 'بستن جستجو',
       skipToContent: 'رفتن به بخش اصلی',
@@ -910,6 +912,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       sectionPreviousTeam: 'اعضای قبلی',
       chapterNavAriaLabel: 'بخش‌های صفحه درباره ما',
       memberSocialsAriaLabel: 'شبکه‌های اجتماعی',
+      downloadResumeCta: 'دانلود رزومه رسمان',
     },
     contact: {
       regionAriaLabel: 'تماس با استودیو معماری رسمان',
@@ -1126,7 +1129,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       themeToggleToLightLabel: 'التبديل إلى الوضع الفاتح',
       startProjectLabel: 'ابدأ مشروعك',
       userPanelLabel: 'لوحة المستخدم',
-      panelAuthLabel: 'لوحة المستخدم / دخول',
+      panelAuthLabel: 'ابدأ مشروعك',
       searchLabel: 'البحث في الأرشيف',
       closeSearchLabel: 'إغلاق البحث',
       skipToContent: 'انتقل إلى المحتوى الرئيسي',
@@ -1308,6 +1311,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       sectionPreviousTeam: 'الأعضاء السابقون',
       chapterNavAriaLabel: 'أقسام صفحة فريق رسمان',
       memberSocialsAriaLabel: 'الروابط الاجتماعية',
+      downloadResumeCta: 'تحميل ملف رسمان',
     },
     contact: {
       regionAriaLabel: 'التواصل مع استوديو رسمان للعمارة',

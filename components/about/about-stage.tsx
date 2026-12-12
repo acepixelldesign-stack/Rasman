@@ -9,6 +9,7 @@ import {
 } from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'motion/react';
+import { Download } from 'lucide-react';
 import {
   FaFacebookF,
   FaInstagram,
@@ -638,11 +639,41 @@ export function AboutStage() {
               />
             </div>
 
-            {/* Studio Editorial Copy Below Image */}
-            <div className="w-full shrink-0 text-start">
+            {/* Studio Editorial Copy + Brand-Green Resume Download CTA Below Image */}
+            <div className="flex w-full shrink-0 flex-col items-start gap-4 text-start desktop:gap-5">
               <p className="text-[13px] font-normal leading-[1.7] text-[var(--ink-secondary)] sm:text-[14px] desktop:text-[17px] desktop:leading-[1.9] rtl:leading-[1.9] desktop:rtl:leading-[2.05]">
                 {studioParagraph}
               </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const content = [
+                    'RASMAN ARCHITECTURE STUDIO — STUDIO PROFILE & PORTFOLIO',
+                    'Founded 2018 · Tehran — Zurich',
+                    '',
+                    studioParagraph,
+                    '',
+                    `Principal Architect: ${founderName} (${founderRole})`,
+                    'Contact: studio@rasman.arch',
+                  ].join('\n');
+                  const blob = new Blob([content], {
+                    type: 'text/plain;charset=utf-8',
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const anchor = document.createElement('a');
+                  anchor.href = url;
+                  anchor.download = 'Rasman-Architecture-Studio-Profile.txt';
+                  document.body.appendChild(anchor);
+                  anchor.click();
+                  document.body.removeChild(anchor);
+                  URL.revokeObjectURL(url);
+                }}
+                className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[var(--brand-primary)] px-5 text-[13px] font-medium leading-none whitespace-nowrap text-[var(--brand-ink-on-primary)] transition-colors duration-200 hover:bg-[var(--brand-primary-hover)] active:bg-[var(--brand-primary-active)] desktop:h-11 desktop:px-6 desktop:text-[14px]"
+              >
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{dictionary.about.downloadResumeCta}</span>
+              </button>
             </div>
           </article>
 

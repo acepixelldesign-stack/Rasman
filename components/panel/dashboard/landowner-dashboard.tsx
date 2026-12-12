@@ -244,7 +244,7 @@ export function LandownerDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* 1) REGISTERED PROPERTIES & COMPLETE PROPERTY REGISTRATION FORM */}
       {showAll || activeSection === 'properties' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1 text-start">
               <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
@@ -647,7 +647,7 @@ export function LandownerDashboard({
 
       {/* 2) STAGE-2 LEGAL, LOCATION & DOCUMENTS DOSSIER */}
       {showAll || activeSection === 'legalDossier' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 space-y-1 text-start">
             <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
               {ld.legalDossierTitle}
@@ -976,7 +976,7 @@ export function LandownerDashboard({
 
       {/* 3) INCOMING INVESTMENT & JOINT-VENTURE PROPOSALS */}
       {showAll || activeSection === 'proposals' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 space-y-1 text-start">
             <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
               {ld.proposalsTitle}

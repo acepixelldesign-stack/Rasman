@@ -104,7 +104,7 @@ export function DesignerDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* Verification & Portfolio Summary */}
       {showAll || activeSection === 'skillsMatrix' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[var(--grid-line)] pb-6 desktop:flex-row desktop:items-center">
             <div className="space-y-1 text-start">
               <p className="text-[11px] font-medium text-[var(--ink-muted)]">
@@ -204,7 +204,7 @@ export function DesignerDashboard({
             <form
               onSubmit={handleSaveLinks}
               noValidate
-              className="flex flex-col gap-4 rounded-[4px] border border-[var(--grid-line-strong)] p-5 desktop:col-span-5"
+              className="flex flex-col gap-4 rounded-[4px] border border-[var(--grid-line)] p-5 desktop:col-span-5"
             >
               <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
                 {dd.portfolioHeading}
@@ -275,7 +275,7 @@ export function DesignerDashboard({
 
       {/* Open Project Collaboration Calls */}
       {showAll || activeSection === 'calls' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 space-y-1 text-start">
             <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
               {dd.callsTitle}
@@ -285,7 +285,7 @@ export function DesignerDashboard({
             </p>
           </div>
 
-          <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line-strong)]">
+          <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
             {MOCK_DESIGNER_CALLS.map((call) => {
               const applied = state.designerAppliedCallIds.includes(call.id);
               return (
@@ -392,7 +392,7 @@ export function StudentDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* Learning Path & Skill Upgrade */}
       {showAll || activeSection === 'learningPath' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 flex flex-col justify-between gap-3 desktop:flex-row desktop:items-end">
             <div className="space-y-1 text-start">
               <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
@@ -447,7 +447,7 @@ export function StudentDashboard({
 
       {/* Scientific Visits & Architecture Camps */}
       {showAll || activeSection === 'scientificVisits' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1 text-start">
               <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
@@ -466,7 +466,7 @@ export function StudentDashboard({
                   'h-9 cursor-pointer rounded-[4px] border px-3 text-[12px] whitespace-nowrap transition-colors',
                   cityFilter === 'all'
                     ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                    : 'border-[var(--grid-line-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                 )}
               >
                 {dict.common.allFilter}
@@ -480,7 +480,7 @@ export function StudentDashboard({
                     'h-9 cursor-pointer rounded-[4px] border px-3 text-[12px] whitespace-nowrap transition-colors',
                     cityFilter === key
                       ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                      : 'border-[var(--grid-line-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   )}
                 >
                   {label}
@@ -497,7 +497,7 @@ export function StudentDashboard({
               onAction={() => setCityFilter('all')}
             />
           ) : (
-            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line-strong)]">
+            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
               {filteredVisits.map((visit) => {
                 const isRegistered = state.studentRegisteredVisitIds.includes(
                   visit.id
@@ -613,7 +613,7 @@ export function VisitorDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* Personal Saved Library */}
       {showAll || activeSection === 'savedLibrary' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 space-y-1 text-start">
             <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
               {vd.libraryTitle}
@@ -631,7 +631,7 @@ export function VisitorDashboard({
               onAction={restoreVisitorSavedItems}
             />
           ) : (
-            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line-strong)]">
+            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
               {savedItems.map((item) => (
                 <div
                   key={item.id}
@@ -687,7 +687,7 @@ export function VisitorDashboard({
 
       {/* Architecture Events & Exhibitions Calendar */}
       {showAll || activeSection === 'eventsCalendar' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 space-y-2 text-start">
             <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
               {vd.eventsTitle}
@@ -710,7 +710,7 @@ export function VisitorDashboard({
             </div>
           </div>
 
-          <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line-strong)]">
+          <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
             {MOCK_VISITOR_EVENTS.map((ev) => {
               const saved = state.visitorRsvpEventIds.includes(ev.id);
               return (

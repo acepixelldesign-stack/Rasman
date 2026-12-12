@@ -225,7 +225,10 @@ export function OnboardingWizardStage({
 
   if (!isStoreReady) {
     return (
-      <div className="p-6 pt-[calc(var(--grid-subbar)+24px)] desktop:p-12 desktop:pt-[calc(var(--grid-subbar)+40px)]">
+      <div
+        data-panel-surface=""
+        className="px-4 py-6 pt-[calc(var(--grid-subbar)+24px)] desktop:p-12 desktop:pt-[calc(var(--grid-subbar)+40px)]"
+      >
         <PanelSkeletonBlock rows={4} />
       </div>
     );
@@ -286,9 +289,12 @@ export function OnboardingWizardStage({
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full flex-col pt-[var(--grid-subbar)]">
+    <div
+      data-panel-surface=""
+      className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full flex-col pt-[var(--grid-subbar)]"
+    >
       {/* Step Header Strip */}
-      <header className="flex flex-col gap-3 border-b border-[var(--grid-line)] px-6 py-6 text-start desktop:flex-row desktop:items-end desktop:justify-between desktop:px-12 desktop:py-8">
+      <header className="flex flex-col gap-3 border-b border-[var(--grid-line)] px-4 py-6 text-start desktop:flex-row desktop:items-end desktop:justify-between desktop:px-12 desktop:py-8">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-[12px] text-[var(--ink-muted)] tabular-nums">
             <span>{roleCopy.title}</span>
@@ -315,7 +321,7 @@ export function OnboardingWizardStage({
         noValidate
         className="flex flex-1 flex-col justify-between"
       >
-        <div className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-6 py-8 desktop:px-12 desktop:py-10">
+        <div className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-4 py-6 desktop:px-12 desktop:py-10">
           {errorCount > 0 ? (
             <PanelErrorBlock
               title={dict.common.states.errorTitle}
@@ -329,7 +335,7 @@ export function OnboardingWizardStage({
         </div>
 
         {/* Sticky Bottom Navigation Bar Aligned with Frame Grid */}
-        <div className="sticky bottom-[var(--grid-bottom)] z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--grid-line)] bg-[var(--bg-header-glass)] px-6 py-3.5 backdrop-blur-md desktop:px-12">
+        <div className="sticky bottom-[var(--grid-bottom)] z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--grid-line)] bg-[var(--bg-header-glass)] px-4 py-3.5 backdrop-blur-md desktop:px-12">
           <button
             type="button"
             onClick={handleBack}

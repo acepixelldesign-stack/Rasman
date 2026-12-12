@@ -289,7 +289,7 @@ export function AccountInfoView({
   return (
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* Page Header & Edit Toggle */}
-      <section className="px-6 py-8 desktop:px-8">
+      <section className="px-4 py-6 desktop:px-8 desktop:py-8">
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-1 text-start">
             <h1 className="text-[20px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
@@ -384,7 +384,7 @@ export function AccountInfoView({
       {/* Identity & Submitted Role Registration Details */}
       <form onSubmit={handleSave} className="flex flex-col divide-y divide-[var(--grid-line)]">
         {/* Identity Section */}
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <h2 className="mb-5 text-start text-[15px] font-medium text-[var(--ink-primary)]">
             {ai.identityHeading}
           </h2>
@@ -481,7 +481,7 @@ export function AccountInfoView({
         </section>
 
         {/* Role Questionnaire Record */}
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-start">
             <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
               {ai.roleDetailsHeading} — {dict.roleSelect.roles[activeRole].title}

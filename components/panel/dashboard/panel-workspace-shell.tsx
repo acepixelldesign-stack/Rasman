@@ -1,14 +1,9 @@
 'use client';
 
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentType,
-} from 'react';
+import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Bell,
   Bookmark,
@@ -28,9 +23,11 @@ import {
   FileText,
   GraduationCap,
   Handshake,
+  Landmark,
   Layers,
   LogOut,
   MapPin,
+  MapPinned,
   Plus,
   TrendingUp,
   User,
@@ -96,6 +93,30 @@ interface NavEntry {
     className?: string;
     'aria-hidden'?: boolean | 'true' | 'false';
   }>;
+}
+
+function RoleSwitchIcon({
+  role,
+  className,
+}: {
+  readonly role: PanelRoleId;
+  readonly className?: string;
+}) {
+  const iconClass = cn('h-4 w-4 shrink-0', className);
+  switch (role) {
+    case 'client':
+      return <Building2 className={iconClass} aria-hidden="true" />;
+    case 'landowner':
+      return <MapPinned className={iconClass} aria-hidden="true" />;
+    case 'investor':
+      return <Landmark className={iconClass} aria-hidden="true" />;
+    case 'designer':
+      return <Compass className={iconClass} aria-hidden="true" />;
+    case 'student':
+      return <GraduationCap className={iconClass} aria-hidden="true" />;
+    case 'visitor':
+      return <Eye className={iconClass} aria-hidden="true" />;
+  }
 }
 
 function getDefaultSectionForRole(role: PanelRoleId): WorkspaceSectionId {
@@ -174,10 +195,15 @@ export function PanelWorkspaceShell() {
   const { state, isStoreReady } = usePanelStore();
   const dict = useMemo(() => getPanelDictionary(locale), [locale]);
 
+  const availableRoles = useMemo<readonly PanelRoleId[]>(() => {
+    const draftRoleIds = Object.keys(state.drafts) as PanelRoleId[];
+    return Array.from(new Set([...state.completedRoles, ...draftRoleIds]));
+  }, [state.completedRoles, state.drafts]);
+
   const activeRole: PanelRoleId =
-    state.activeRole && state.completedRoles.includes(state.activeRole)
+    state.activeRole && availableRoles.includes(state.activeRole)
       ? state.activeRole
-      : state.completedRoles[0] ?? 'client';
+      : availableRoles[0] ?? 'client';
 
   const navItems = useMemo(
     () => getRoleNavItems(activeRole, dict.workspace.nav),
@@ -187,9 +213,7 @@ export function PanelWorkspaceShell() {
   const [selectedSection, setSelectedSection] = useState<WorkspaceSectionId>(
     () => getDefaultSectionForRole(activeRole)
   );
-  const [roleDropdownOpen, setRoleDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
-  const mobileDropdownRef = useRef<HTMLDivElement | null>(null);
+  const [roleDrawerOpen, setRoleDrawerOpen] = useState(false);
 
   const activeSection: WorkspaceSectionId = navItems.some(
     (item) => item.id === selectedSection
@@ -197,30 +221,19 @@ export function PanelWorkspaceShell() {
     ? selectedSection
     : getDefaultSectionForRole(activeRole);
 
-  /* Close role dropdown on outside click or Escape */
+  /* Close inline role accordion on Escape */
   useEffect(() => {
-    if (!roleDropdownOpen) return;
-    const handlePointerDown = (event: MouseEvent) => {
-      const target = event.target as Node;
-      if (
-        !dropdownRef.current?.contains(target) &&
-        !mobileDropdownRef.current?.contains(target)
-      ) {
-        setRoleDropdownOpen(false);
-      }
-    };
+    if (!roleDrawerOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setRoleDropdownOpen(false);
+        setRoleDrawerOpen(false);
       }
     };
-    document.addEventListener('mousedown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [roleDropdownOpen]);
+  }, [roleDrawerOpen]);
 
   /* Guard unauthenticated or onboarding-incomplete sessions */
   useEffect(() => {
@@ -229,10 +242,10 @@ export function PanelWorkspaceShell() {
       router.replace(PANEL_ROUTES.auth);
       return;
     }
-    if (state.completedRoles.length === 0) {
+    if (availableRoles.length === 0) {
       router.replace(PANEL_ROUTES.roleSelect);
     }
-  }, [isStoreReady, state.isAuthenticated, state.completedRoles.length, router]);
+  }, [isStoreReady, state.isAuthenticated, availableRoles.length, router]);
 
   const visibleNotifications = useMemo(
     () =>
@@ -247,15 +260,13 @@ export function PanelWorkspaceShell() {
     [visibleNotifications]
   );
 
-  const pendingDraftRole = useMemo(() => {
-    const draftRoles = Object.keys(state.drafts) as PanelRoleId[];
-    return draftRoles.find((r) => !state.completedRoles.includes(r)) ?? null;
-  }, [state.drafts, state.completedRoles]);
+  /* Incomplete questionnaire banner displays ONLY inside the corresponding role's panel */
+  const hasActiveRoleDraft = Boolean(state.drafts[activeRole]);
 
   const handleSwitchRole = (role: PanelRoleId) => {
     setActivePanelRole(role);
     setSelectedSection(getDefaultSectionForRole(role));
-    setRoleDropdownOpen(false);
+    setRoleDrawerOpen(false);
   };
 
   const handleSignOut = () => {
@@ -267,11 +278,11 @@ export function PanelWorkspaceShell() {
   if (
     !isStoreReady ||
     !state.isAuthenticated ||
-    state.completedRoles.length === 0
+    availableRoles.length === 0
   ) {
     return (
       <FramedSection>
-        <div className="mx-auto max-w-5xl px-6 py-12">
+        <div data-panel-surface="" className="mx-auto max-w-5xl px-4 py-10 desktop:px-6 desktop:py-12">
           <PanelSkeletonBlock rows={4} />
         </div>
       </FramedSection>
@@ -280,63 +291,95 @@ export function PanelWorkspaceShell() {
 
   const activeRoleTitle = dict.roleSelect.roles[activeRole].title;
 
-  const renderRoleDropdownMenu = () => (
-    <div
-      role="menu"
-      className="absolute start-0 end-0 top-full z-40 mt-2 overflow-hidden rounded-[4px] border border-[var(--grid-line)] bg-[var(--bg-canvas)] shadow-lg"
-    >
-      <div className="divide-y divide-[var(--grid-line)]">
-        <div className="p-1.5">
-          {state.completedRoles.map((roleId) => {
-            const isActive = roleId === activeRole;
-            return (
-              <button
-                key={roleId}
-                type="button"
-                role="menuitem"
-                onClick={() => handleSwitchRole(roleId)}
-                className={cn(
-                  'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] px-2.5 text-start text-[12px] transition-colors',
-                  isActive
-                    ? 'bg-[var(--surface-hover)] font-medium text-[var(--ink-primary)]'
-                    : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
-                )}
-              >
-                <span className="truncate">
-                  {dict.roleSelect.roles[roleId].title}
-                </span>
-                {isActive ? (
-                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                ) : null}
-              </button>
-            );
-          })}
-
-          {state.completedRoles.length <= 1 ? (
-            <p className="px-2.5 py-1.5 text-start text-[11px] text-[var(--ink-muted)]">
-              {dict.workspace.accountInfo.noOtherRolesHint}
-            </p>
-          ) : null}
-        </div>
-
-        <div className="p-1.5">
-          <Link
-            href={PANEL_ROUTES.roleSelect}
-            role="menuitem"
-            onClick={() => setRoleDropdownOpen(false)}
-            className="flex h-9 w-full items-center gap-2 rounded-[4px] px-2.5 text-start text-[12px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-hover)]"
+  const renderInlineRoleAccordion = () => (
+    <AnimatePresence initial={false}>
+      {roleDrawerOpen ? (
+        <motion.div
+          key="inline-role-accordion"
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden"
+        >
+          <div
+            role="menu"
+            className="mt-3 space-y-1 border-t border-[var(--grid-line)] pt-3"
           >
-            <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{dict.workspace.addNewRoleCta}</span>
-          </Link>
-        </div>
-      </div>
-    </div>
+            {availableRoles.map((roleId) => {
+              const isActive = roleId === activeRole;
+              const isDraftOnly =
+                Boolean(state.drafts[roleId]) &&
+                !state.completedRoles.includes(roleId);
+              return (
+                <button
+                  key={roleId}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => handleSwitchRole(roleId)}
+                  className={cn(
+                    'flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] px-2.5 text-start text-[12px] transition-colors',
+                    isActive
+                      ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-medium text-[var(--brand-primary)]'
+                      : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <RoleSwitchIcon
+                      role={roleId}
+                      className={
+                        isActive
+                          ? 'text-[var(--brand-primary)]'
+                          : 'text-[var(--ink-muted)]'
+                      }
+                    />
+                    <span className="truncate">
+                      {dict.roleSelect.roles[roleId].title}
+                    </span>
+                  </span>
+                  {isActive ? (
+                    <Check
+                      className="h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]"
+                      aria-hidden="true"
+                    />
+                  ) : isDraftOnly ? (
+                    <span className="shrink-0 text-[10px] font-medium text-[var(--brand-primary)]">
+                      {dict.roleSelect.draftBadge}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+
+            {availableRoles.length <= 1 ? (
+              <p className="px-2.5 py-1 text-start text-[11px] text-[var(--ink-muted)]">
+                {dict.workspace.accountInfo.noOtherRolesHint}
+              </p>
+            ) : null}
+
+            <div className="border-t border-[var(--grid-line)] pt-1.5">
+              <Link
+                href={PANEL_ROUTES.roleSelect}
+                role="menuitem"
+                onClick={() => setRoleDrawerOpen(false)}
+                className="flex h-9 w-full items-center gap-2.5 rounded-[4px] px-2.5 text-start text-[12px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-hover)]"
+              >
+                <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{dict.workspace.addNewRoleCta}</span>
+              </Link>
+            </div>
+          </div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 
   return (
     <FramedSection>
-      <div className="relative min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full">
+      <div
+        data-panel-surface=""
+        className="relative min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full"
+      >
         {/* FIXED DESKTOP ARCHITECTURAL WORKSPACE SIDEBAR */}
         <aside
           aria-label={dict.workspace.sidebarTitle}
@@ -347,15 +390,15 @@ export function PanelWorkspaceShell() {
           )}
         >
           <div className="flex min-h-0 flex-1 flex-col divide-y divide-[var(--grid-line)]">
-            {/* Profile Identity Cell + Inline Role Dropdown */}
-            <div ref={dropdownRef} className="relative p-5 text-start">
+            {/* Profile Identity Cell + Inline Collapsible Role Accordion */}
+            <div className="p-5 text-start">
               <div className="flex items-center gap-3">
-                {/* Clickable Avatar (opens Account Info tab to manage photo) */}
+                {/* Circular Profile Avatar */}
                 <button
                   type="button"
                   onClick={() => setSelectedSection('accountInfo')}
                   aria-label={dict.workspace.accountInfo.avatarHeading}
-                  className="group relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[4px] border border-[var(--grid-line)] bg-[var(--surface-hover)] text-[var(--ink-primary)] transition-colors hover:border-[var(--ink-primary)]"
+                  className="group relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--grid-line)] bg-[var(--surface-hover)] text-[var(--ink-primary)] transition-colors hover:border-[var(--ink-primary)]"
                 >
                   {state.avatarUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
@@ -372,14 +415,13 @@ export function PanelWorkspaceShell() {
                   </span>
                 </button>
 
-                {/* Name + Role Under Name + Dropdown Trigger */}
+                {/* Name + Active Role Trigger (No Gray Hover Fill) */}
                 <button
                   type="button"
-                  onClick={() => setRoleDropdownOpen((prev) => !prev)}
-                  aria-expanded={roleDropdownOpen}
-                  aria-haspopup="menu"
+                  onClick={() => setRoleDrawerOpen((prev) => !prev)}
+                  aria-expanded={roleDrawerOpen}
                   aria-label={dict.workspace.accountInfo.roleSwitcherAria}
-                  className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-[4px] px-1.5 py-1 text-start transition-colors hover:bg-[var(--surface-hover)]"
+                  className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 py-1 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-medium text-[var(--ink-primary)]">
@@ -393,16 +435,16 @@ export function PanelWorkspaceShell() {
                     aria-hidden="true"
                     className={cn(
                       'h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200',
-                      roleDropdownOpen && 'rotate-180'
+                      roleDrawerOpen && 'rotate-180'
                     )}
                   />
                 </button>
               </div>
 
-              {roleDropdownOpen ? renderRoleDropdownMenu() : null}
+              {renderInlineRoleAccordion()}
             </div>
 
-            {/* Sidebar Navigation List (with icons + Sign Out as final item) */}
+            {/* Sidebar Navigation List (Brand Green Active State + Gray Hover + Sign Out Last) */}
             <nav
               aria-label={dict.workspace.sidebarTitle}
               className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-4 no-scrollbar"
@@ -418,7 +460,7 @@ export function PanelWorkspaceShell() {
                     className={cn(
                       'flex h-10 w-full shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-[4px] px-3 text-start text-[13px] transition-colors',
                       active
-                        ? 'bg-[var(--surface-hover)] font-medium text-[var(--ink-primary)]'
+                        ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-medium text-[var(--brand-primary)]'
                         : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                     )}
                   >
@@ -427,7 +469,7 @@ export function PanelWorkspaceShell() {
                         className={cn(
                           'h-4 w-4 shrink-0',
                           active
-                            ? 'text-[var(--ink-primary)]'
+                            ? 'text-[var(--brand-primary)]'
                             : 'text-[var(--ink-muted)]'
                         )}
                         aria-hidden="true"
@@ -437,7 +479,12 @@ export function PanelWorkspaceShell() {
                     {item.id === 'notifications' && unreadCount > 0 ? (
                       <span
                         dir="ltr"
-                        className="bidi-isolate shrink-0 text-[11px] font-medium tabular-nums text-[var(--ink-primary)]"
+                        className={cn(
+                          'bidi-isolate shrink-0 text-[11px] font-medium tabular-nums',
+                          active
+                            ? 'text-[var(--brand-primary)]'
+                            : 'text-[var(--ink-primary)]'
+                        )}
                       >
                         {unreadCount}
                       </span>
@@ -466,18 +513,15 @@ export function PanelWorkspaceShell() {
 
         {/* MAIN WORKSPACE CONTENT AREA (offset for fixed desktop sidebar) */}
         <div className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] min-w-0 flex-col bg-[var(--bg-canvas)] desktop:ps-[268px]">
-          {/* Mobile Compact Identity + Role Switcher + Horizontal Section Strip */}
+          {/* Mobile Compact Identity + Inline Collapsible Role Accordion + Horizontal Section Strip */}
           <div className="flex flex-col divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)] desktop:hidden">
-            <div
-              ref={mobileDropdownRef}
-              className="relative flex items-center justify-between gap-3 px-4 py-3"
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="px-4 py-3 text-start">
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setSelectedSection('accountInfo')}
                   aria-label={dict.workspace.accountInfo.avatarHeading}
-                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[4px] border border-[var(--grid-line)] bg-[var(--surface-hover)] text-[var(--ink-primary)]"
+                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--grid-line)] bg-[var(--surface-hover)] text-[var(--ink-primary)]"
                 >
                   {state.avatarUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
@@ -493,9 +537,9 @@ export function PanelWorkspaceShell() {
 
                 <button
                   type="button"
-                  onClick={() => setRoleDropdownOpen((prev) => !prev)}
-                  aria-expanded={roleDropdownOpen}
-                  aria-haspopup="menu"
+                  onClick={() => setRoleDrawerOpen((prev) => !prev)}
+                  aria-expanded={roleDrawerOpen}
+                  aria-label={dict.workspace.accountInfo.roleSwitcherAria}
                   className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 text-start"
                 >
                   <div className="min-w-0">
@@ -510,17 +554,13 @@ export function PanelWorkspaceShell() {
                     aria-hidden="true"
                     className={cn(
                       'h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200',
-                      roleDropdownOpen && 'rotate-180'
+                      roleDrawerOpen && 'rotate-180'
                     )}
                   />
                 </button>
               </div>
 
-              {roleDropdownOpen ? (
-                <div className="absolute inset-x-4 top-full z-40">
-                  {renderRoleDropdownMenu()}
-                </div>
-              ) : null}
+              {renderInlineRoleAccordion()}
             </div>
 
             {/* Mobile Horizontal Navigation Tabs + Sign Out */}
@@ -539,8 +579,8 @@ export function PanelWorkspaceShell() {
                     className={cn(
                       'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border px-2.5 text-[12px] whitespace-nowrap transition-colors',
                       active
-                        ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                        : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                        ? 'border-[color-mix(in_srgb,var(--brand-primary)_35%,transparent)] bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-medium text-[var(--brand-primary)]'
+                        : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
                     )}
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -552,7 +592,7 @@ export function PanelWorkspaceShell() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--grid-line)] px-2.5 text-[12px] whitespace-nowrap text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[4px] border border-[var(--grid-line)] px-2.5 text-[12px] whitespace-nowrap text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
               >
                 <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{dict.workspace.signOutCta}</span>
@@ -560,24 +600,20 @@ export function PanelWorkspaceShell() {
             </nav>
           </div>
 
-          {/* Partial-Draft Resume Banner */}
-          {pendingDraftRole ? (
-            <div className="flex flex-col justify-between gap-3 border-b border-[var(--grid-line)] bg-[var(--surface-hover)] px-6 py-4 text-start sm:flex-row sm:items-center desktop:px-8">
+          {/* Partial-Draft Resume Banner: Shown ONLY Inside the Corresponding Role's Panel */}
+          {hasActiveRoleDraft ? (
+            <div className="flex flex-col justify-between gap-3 border-b border-[color-mix(in_srgb,var(--brand-primary)_22%,transparent)] bg-[color-mix(in_srgb,var(--brand-primary)_10%,transparent)] px-4 py-4 text-start sm:flex-row sm:items-center desktop:px-8">
               <div className="space-y-0.5">
                 <p className="text-[13px] font-medium text-[var(--ink-primary)]">
-                  {dict.common.states.partialBannerTitle} —{' '}
-                  {dict.roleSelect.roles[pendingDraftRole].title}
+                  {dict.common.states.partialBannerTitle} — {activeRoleTitle}
                 </p>
                 <p className="text-[12px] text-[var(--ink-secondary)]">
                   {dict.common.states.partialBannerSubtitle}
                 </p>
               </div>
               <Link
-                href={getOnboardingStepPath(pendingDraftRole, 1)}
-                className={cn(
-                  PANEL_SECONDARY_BTN_CLASS,
-                  'h-9 shrink-0 px-3.5 text-[12px]'
-                )}
+                href={getOnboardingStepPath(activeRole, 1)}
+                className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)] px-4 text-[12px] font-medium whitespace-nowrap text-[var(--brand-ink-on-primary)] transition-colors duration-200 hover:bg-[var(--brand-primary-hover)]"
               >
                 {dict.common.states.partialResumeCta}
               </Link>
@@ -592,16 +628,12 @@ export function PanelWorkspaceShell() {
               state={state}
             />
           ) : activeSection === 'notifications' ? (
-            <section className="px-6 py-8 desktop:px-8">
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div className="space-y-1 text-start">
-                  <h1 className="text-[20px] font-medium text-[var(--ink-primary)]">
-                    {dict.workspace.notificationsTitle}
-                  </h1>
-                  <p className="text-[13px] text-[var(--ink-secondary)]">
-                    {activeRoleTitle}
-                  </p>
-                </div>
+            <section className="flex flex-col">
+              {/* Sticky Uniform-Padded Notifications Header (No Subtitle Below Title) */}
+              <div className="sticky top-[var(--grid-header)] z-10 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--grid-line)] bg-[var(--bg-canvas)] p-4 desktop:p-6">
+                <h1 className="text-start text-[20px] font-medium text-[var(--ink-primary)]">
+                  {dict.workspace.notificationsTitle}
+                </h1>
                 {unreadCount > 0 ? (
                   <button
                     type="button"
@@ -615,36 +647,57 @@ export function PanelWorkspaceShell() {
               </div>
 
               {visibleNotifications.length === 0 ? (
-                <PanelEmptyBlock
-                  title={dict.workspace.noNotifications}
-                  subtitle={dict.common.states.emptySubtitle}
-                />
+                <div className="p-4 desktop:p-6">
+                  <PanelEmptyBlock
+                    title={dict.workspace.noNotifications}
+                    subtitle={dict.common.states.emptySubtitle}
+                  />
+                </div>
               ) : (
-                <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
-                  {visibleNotifications.map((item) => (
-                    <article
-                      key={item.id}
-                      className={cn(
-                        'flex flex-col justify-between gap-2 p-5 text-start sm:flex-row sm:items-start',
-                        !item.read && 'bg-[var(--surface-hover)]'
-                      )}
-                    >
-                      <div className="space-y-1">
-                        <h2 className="text-[14px] font-medium text-[var(--ink-primary)]">
-                          {pickText(item.title, locale)}
-                        </h2>
-                        <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
-                          {pickText(item.body, locale)}
-                        </p>
-                      </div>
-                      <span
-                        dir="ltr"
-                        className="bidi-isolate shrink-0 text-[11px] tabular-nums text-[var(--ink-muted)]"
+                <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
+                  {visibleNotifications.map((item) => {
+                    const isUnread = !item.read;
+                    return (
+                      <article
+                        key={item.id}
+                        className="flex flex-col justify-between gap-2 p-4 text-start sm:flex-row sm:items-start desktop:p-6"
                       >
-                        {item.timestamp}
-                      </span>
-                    </article>
-                  ))}
+                        <div className="space-y-1">
+                          <h2
+                            className={cn(
+                              'text-[14px] font-medium',
+                              isUnread
+                                ? 'text-[var(--brand-primary)]'
+                                : 'text-[var(--ink-primary)]'
+                            )}
+                          >
+                            {pickText(item.title, locale)}
+                          </h2>
+                          <p
+                            className={cn(
+                              'text-[13px] leading-[1.6]',
+                              isUnread
+                                ? 'text-[var(--brand-primary)]'
+                                : 'text-[var(--ink-secondary)]'
+                            )}
+                          >
+                            {pickText(item.body, locale)}
+                          </p>
+                        </div>
+                        <span
+                          dir="ltr"
+                          className={cn(
+                            'bidi-isolate shrink-0 text-[13px] tabular-nums',
+                            isUnread
+                              ? 'font-medium text-[var(--brand-primary)]'
+                              : 'text-[var(--ink-muted)]'
+                          )}
+                        >
+                          {item.timestamp}
+                        </span>
+                      </article>
+                    );
+                  })}
                 </div>
               )}
             </section>

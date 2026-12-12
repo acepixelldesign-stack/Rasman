@@ -511,7 +511,7 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
       partialBannerTitle: 'پرسشنامه ناتمام موجود است',
       partialBannerSubtitle:
         'پیش‌نویس ذخیره‌شده برای یکی از نقش‌های شما تکمیل نشده است.',
-      partialResumeCta: 'ادامه تکمیل',
+      partialResumeCta: 'تکمیل پرسشنامه',
       errorTitle: 'خطا در اعتبارسنجی یا بارگذاری',
       errorSubtitle: 'لطفاً فیلدهای مشخص‌شده را بررسی و مجدداً تلاش کنید.',
       retryCta: 'تلاش مجدد',
@@ -535,7 +535,7 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
     title: 'ورود و ثبت‌نام پنل کاربری',
     subtitle:
       'با یک حساب کاربری واحد می‌توانید به تمامی نقش‌های خود در رسمان دسترسی داشته باشید.',
-    phoneTab: 'ورود با موبایل (OTP)',
+    phoneTab: 'ورود با موبایل',
     emailTab: 'ورود با ایمیل',
     emailNotice: 'گزینه ورود با ایمیل برای نقش‌های غیرتجاری (دانشجو، طراح، بازدیدکننده) در دسترس است.',
     phoneLabel: 'شماره موبایل',
@@ -1421,7 +1421,7 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
       partialBannerTitle: 'Incomplete questionnaire draft',
       partialBannerSubtitle:
         'You have an unfinished onboarding draft saved for another role.',
-      partialResumeCta: 'Resume Draft',
+      partialResumeCta: 'Complete Questionnaire',
       errorTitle: 'Validation or loading issue',
       errorSubtitle: 'Please review the highlighted fields and try again.',
       retryCta: 'Try Again',
@@ -1445,7 +1445,7 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
     title: 'User Panel Sign In & Registration',
     subtitle:
       'Use a single unified account to access and switch between all your Rasman roles.',
-    phoneTab: 'Mobile (OTP)',
+    phoneTab: 'Mobile',
     emailTab: 'Email',
     emailNotice:
       'Email login is available for non-commercial roles (Student, Designer, Visitor).',

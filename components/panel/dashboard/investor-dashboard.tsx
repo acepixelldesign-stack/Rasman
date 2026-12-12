@@ -151,7 +151,7 @@ export function InvestorDashboard({
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
       {/* 1) EDITABLE INVESTMENT PROFILE SUMMARY */}
       {showAll || activeSection === 'profile' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="space-y-1 text-start">
               <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
@@ -223,7 +223,7 @@ export function InvestorDashboard({
 
       {/* 2) CURATED INVESTMENT OPPORTUNITIES */}
       {showAll || activeSection === 'opportunities' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 flex flex-col justify-between gap-4 desktop:flex-row desktop:items-end">
             <div className="space-y-1 text-start">
               <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
@@ -270,7 +270,7 @@ export function InvestorDashboard({
                       'h-9 cursor-pointer rounded-[4px] border px-3 text-[12px] whitespace-nowrap transition-colors',
                       sectorFilter === key
                         ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                        : 'border-[var(--grid-line-strong)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                        : 'border-[var(--grid-line)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                     )}
                   >
                     {label}
@@ -291,7 +291,7 @@ export function InvestorDashboard({
               }}
             />
           ) : (
-            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line-strong)]">
+            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)]">
               {filteredOpportunities.map((opp) => {
                 const isShortlisted = state.investorShortlistIds.includes(opp.id);
                 return (
@@ -374,7 +374,7 @@ export function InvestorDashboard({
 
       {/* 3) FEASIBILITY REPORTS & REVIEW SESSION BOOKING */}
       {showAll || activeSection === 'feasibility' ? (
-        <section className="px-6 py-8 desktop:px-8">
+        <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 space-y-1 text-start">
             <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
               {idict.feasibilityTitle}
@@ -385,7 +385,7 @@ export function InvestorDashboard({
           </div>
 
           <div className="grid grid-cols-1 gap-8 desktop:grid-cols-12">
-            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line-strong)] desktop:col-span-7">
+            <div className="divide-y divide-[var(--grid-line)] rounded-[4px] border border-[var(--grid-line)] desktop:col-span-7">
               {MOCK_FEASIBILITY_REPORTS.map((rep) => (
                 <div
                   key={rep.id}
@@ -433,7 +433,7 @@ export function InvestorDashboard({
             <form
               onSubmit={handleBookSession}
               noValidate
-              className="flex flex-col gap-4 rounded-[4px] border border-[var(--grid-line-strong)] p-5 desktop:col-span-5"
+              className="flex flex-col gap-4 rounded-[4px] border border-[var(--grid-line)] p-5 desktop:col-span-5"
             >
               <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
                 {idict.requestMeetingCta}
