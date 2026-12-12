@@ -11,12 +11,17 @@ interface OnboardingStepPageProps {
     readonly role: string;
     readonly step: string;
   }>;
+  readonly searchParams: Promise<{
+    readonly scope?: string;
+  }>;
 }
 
 export default async function OnboardingStepPage({
   params,
+  searchParams,
 }: OnboardingStepPageProps) {
   const { role, step } = await params;
+  const { scope } = await searchParams;
 
   if (!isValidPanelRole(role)) {
     notFound();
@@ -35,7 +40,11 @@ export default async function OnboardingStepPage({
 
   return (
     <FramedSection>
-      <OnboardingWizardStage role={role} stepNumber={stepNumber} />
+      <OnboardingWizardStage
+        role={role}
+        stepNumber={stepNumber}
+        sectionScoped={scope === 'section'}
+      />
     </FramedSection>
   );
 }

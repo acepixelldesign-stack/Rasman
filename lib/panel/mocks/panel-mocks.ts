@@ -1,10 +1,19 @@
 import type { Locale } from '@/lib/config/site';
 import type {
+  ClientBudgetId,
+  ClientCollaborationId,
   ClientMilestoneId,
+  ClientProjectStageId,
+  ClientProjectTypeId,
+  ClientPropertyStateId,
   ClientServiceId,
+  ClientSiteStatusId,
+  ClientStartTimeId,
+  DocsStatusId,
   PanelRoleId,
   ServiceTaskStatus,
   VirtualTourPhase,
+  YesNoId,
 } from '@/lib/panel/config/roles';
 import type {
   ClientFormData,
@@ -68,6 +77,41 @@ export interface ClientVirtualTourScene {
   }[];
 }
 
+export type ClientProjectStatus = 'in_progress' | 'under_review' | 'approved';
+
+export interface ClientProjectRecord {
+  readonly id: string;
+  readonly code: string;
+  readonly title: LocalizedText;
+  readonly location: LocalizedText;
+  readonly createdAt: string;
+  readonly status: ClientProjectStatus;
+  readonly progressPercent: number;
+  readonly projectTypes: readonly ClientProjectTypeId[];
+  readonly projectCountry: string;
+  readonly projectProvince: string;
+  readonly projectCity: string;
+  readonly projectDistrict: string;
+  readonly siteStatus: ClientSiteStatusId;
+  readonly landAreaSqm: string;
+  readonly targetFloorAreaSqm?: string;
+  readonly targetFloors?: string;
+  readonly propertyState: ClientPropertyStateId;
+  readonly projectStage: ClientProjectStageId;
+  readonly servicesNeeded: readonly ClientServiceId[];
+  readonly startTimeline: ClientStartTimeId;
+  readonly collaborationMode: ClientCollaborationId;
+  readonly budgetRange: ClientBudgetId;
+  readonly hasPriorArchOrder?: YesNoId;
+  readonly hasCurrentTeam?: YesNoId;
+  readonly documentsStatus?: DocsStatusId;
+  readonly additionalNotes?: string;
+  readonly milestones: readonly ClientMilestoneItem[];
+  readonly serviceTasks: readonly ClientServiceTask[];
+  readonly deliverables: readonly ClientDeliverableItem[];
+  readonly virtualTourScenes: readonly ClientVirtualTourScene[];
+}
+
 export type PanelMeetingStatus =
   | 'pending'
   | 'confirmed'
@@ -80,6 +124,7 @@ export interface PanelMeetingItem {
   readonly date: string;
   readonly timeSlot: string;
   readonly topic: LocalizedText | string;
+  readonly relatedOpportunityCode?: string;
   readonly status: PanelMeetingStatus;
 }
 
@@ -310,6 +355,101 @@ export const MEETING_TIME_SLOTS: readonly string[] = [
   '16:00 – 17:00',
 ];
 
+export const MOCK_CLIENT_PROJECTS: readonly ClientProjectRecord[] = [
+  {
+    id: 'prj-1',
+    code: 'RSM-PRJ-401',
+    title: {
+      fa: 'ویلای پایدار حیاط‌محور — لواسان',
+      en: 'Courtyard Sustainable Villa — Lavasan',
+    },
+    location: {
+      fa: 'ایران، تهران، لواسان، ناران',
+      en: 'Iran, Tehran, Lavasan, Naran',
+    },
+    createdAt: '1404/09/02',
+    status: 'in_progress',
+    progressPercent: 58,
+    projectTypes: ['villa', 'landscapeDesign'],
+    projectCountry: 'ایران',
+    projectProvince: 'تهران',
+    projectCity: 'لواسان',
+    projectDistrict: 'ناران',
+    siteStatus: 'landowner',
+    landAreaSqm: '720',
+    targetFloorAreaSqm: '540',
+    targetFloors: '3',
+    propertyState: 'vacantLand',
+    projectStage: 'architecturalDesign',
+    servicesNeeded: [
+      'feasibilityStudies',
+      'architecturalDesign',
+      'visualization3d',
+      'constructionDrawings',
+    ],
+    startTimeline: '3months',
+    collaborationMode: 'directContract',
+    budgetRange: '100to350b',
+    hasPriorArchOrder: 'no',
+    hasCurrentTeam: 'no',
+    documentsStatus: 'yes',
+    additionalNotes: 'اولویت با معماری پایدار، حیاط میانی و مصالح طبیعی.',
+    milestones: MOCK_CLIENT_MILESTONES,
+    serviceTasks: MOCK_CLIENT_SERVICE_TASKS,
+    deliverables: MOCK_CLIENT_DELIVERABLES,
+    virtualTourScenes: MOCK_VIRTUAL_TOUR_SCENES,
+  },
+  {
+    id: 'prj-2',
+    code: 'RSM-PRJ-388',
+    title: {
+      fa: 'گالری معماری و مرکز فرهنگی آجر — اصفهان',
+      en: 'Brick Cultural Center & Gallery — Isfahan',
+    },
+    location: {
+      fa: 'ایران، اصفهان، اصفهان، جلفا',
+      en: 'Iran, Isfahan, Isfahan, Jolfa',
+    },
+    createdAt: '1404/07/18',
+    status: 'approved',
+    progressPercent: 100,
+    projectTypes: ['culturalEducational', 'renovation'],
+    projectCountry: 'ایران',
+    projectProvince: 'اصفهان',
+    projectCity: 'اصفهان',
+    projectDistrict: 'جلفا',
+    siteStatus: 'landowner',
+    landAreaSqm: '1150',
+    targetFloorAreaSqm: '1850',
+    targetFloors: '2',
+    propertyState: 'needsRenovation',
+    projectStage: 'execution',
+    servicesNeeded: [
+      'feasibilityStudies',
+      'architecturalDesign',
+      'constructionDrawings',
+      'supervision',
+    ],
+    startTimeline: 'asap',
+    collaborationMode: 'jointVenture',
+    budgetRange: 'over350b',
+    hasPriorArchOrder: 'yes',
+    hasCurrentTeam: 'no',
+    documentsStatus: 'yes',
+    milestones: MOCK_CLIENT_MILESTONES.map((m) => ({
+      ...m,
+      status: 'done',
+      dateLabel: m.dateLabel === '—' ? '1404/08/25' : m.dateLabel,
+    })),
+    serviceTasks: MOCK_CLIENT_SERVICE_TASKS.map((t) => ({
+      ...t,
+      status: 'approved',
+    })),
+    deliverables: MOCK_CLIENT_DELIVERABLES,
+    virtualTourScenes: MOCK_VIRTUAL_TOUR_SCENES,
+  },
+];
+
 /* ============================================================================
    LANDOWNER DASHBOARD MOCKS
    ============================================================================ */
@@ -323,6 +463,9 @@ export interface LandownerPropertyRecord {
   readonly appraisalStatus: LocalizedText;
   readonly visitSchedule: string;
   readonly legalCompleted: boolean;
+  readonly province?: string;
+  readonly city?: string;
+  readonly district?: string;
   readonly propertyType?: string;
   readonly currentLandUse?: string;
   readonly currentState?: string;
@@ -332,6 +475,7 @@ export interface LandownerPropertyRecord {
   readonly existingBuiltAreaSqm?: string;
   readonly existingFloors?: string;
   readonly notes?: string;
+  readonly legalDossier?: LandownerLegalDossierData;
 }
 
 export interface LandownerProposalItem {
@@ -350,14 +494,78 @@ export const MOCK_LANDOWNER_PROPERTIES: readonly LandownerPropertyRecord[] = [
       fa: 'قطعه زمین مسکونی — زعفرانیه',
       en: 'Residential Parcel — Zafaraniyeh',
     },
-    location: { fa: 'تهران، منطقه ۱، زعفرانیه', en: 'Tehran, District 1, Zafaraniyeh' },
+    location: { fa: 'تهران، تهران، زعفرانیه', en: 'Tehran, Tehran, Zafaraniyeh' },
+    province: 'تهران',
+    city: 'تهران',
+    district: 'زعفرانیه',
     areaSqm: '680',
     appraisalStatus: {
       fa: 'کارشناسی اولیه انجام شد (ضریب تراکم ۳۶۰٪)',
       en: 'Initial technical appraisal completed (360% FAR)',
     },
     visitSchedule: '1404/09/20 · 11:00',
+    legalCompleted: true,
+    propertyType: 'vacantLand',
+    currentLandUse: 'residential',
+    currentState: 'barrenLand',
+    accessType: 'mainStreet',
+    ownershipStatus: 'fullDeed',
+    estimatedValue: '280 میلیارد تومان',
+    legalDossier: {
+      exactAddress: 'تهران، زعفرانیه، خیابان مقدس اردبیلی، پلاک ۴۸',
+      postalCode: '1988612345',
+      latitude: 35.8044,
+      longitude: 51.4162,
+      deedType: 'singleLeaf',
+      permitStatus: 'inProgress',
+      hasMortgageOrLien: 'no',
+      hasLegalDispute: 'no',
+      utilities: ['water', 'electricity', 'gas'],
+      deedFileName: 'sanad-zafaraniyeh.pdf',
+      cadastralMapFileName: 'utm-parcel-408.dwg',
+      architecturalPlanFileName: '',
+    },
+  },
+  {
+    id: 'prop-2',
+    code: 'RSM-LND-422',
+    title: {
+      fa: 'ساختمان ویلایی کلنگی — نیاوران',
+      en: 'Legacy Villa Parcel — Niavaran',
+    },
+    location: { fa: 'تهران، تهران، نیاوران', en: 'Tehran, Tehran, Niavaran' },
+    province: 'تهران',
+    city: 'تهران',
+    district: 'نیاوران',
+    areaSqm: '520',
+    existingBuiltAreaSqm: '310',
+    existingFloors: '2',
+    appraisalStatus: {
+      fa: 'در انتظار تکمیل پرونده حقوقی و بررسی کارشناس',
+      en: 'Pending legal dossier & site appraisal',
+    },
+    visitSchedule: '1404/09/27 · 10:30',
     legalCompleted: false,
+    propertyType: 'oldStructure',
+    currentLandUse: 'residential',
+    currentState: 'demolishableBuilding',
+    accessType: 'alley',
+    ownershipStatus: 'fullDeed',
+    estimatedValue: '195 میلیارد تومان',
+    legalDossier: {
+      exactAddress: '',
+      postalCode: '',
+      latitude: 35.814,
+      longitude: 51.448,
+      deedType: 'singleLeaf',
+      permitStatus: 'notApplied',
+      hasMortgageOrLien: 'no',
+      hasLegalDispute: 'no',
+      utilities: ['water', 'electricity', 'gas'],
+      deedFileName: '',
+      cadastralMapFileName: '',
+      architecturalPlanFileName: '',
+    },
   },
 ];
 
@@ -482,6 +690,45 @@ export const MOCK_FEASIBILITY_REPORTS: readonly FeasibilityReportItem[] = [
     irrPercent: '31.5%',
     paybackPeriod: { fa: '۲.۶ سال', en: '2.6 Years' },
     updatedAt: '1404/09/12',
+  },
+];
+
+export const MOCK_INVESTOR_MEETINGS: readonly PanelMeetingItem[] = [
+  {
+    id: 'inv-mtg-1',
+    mode: 'in_person',
+    date: '1404/09/23',
+    timeSlot: '11:00 – 12:00',
+    relatedOpportunityCode: 'INV-2025-09',
+    topic: {
+      fa: 'بررسی مدل مالی و سناریوی بازگشت سرمایه بوتیک‌هتل لواسان',
+      en: 'Financial Model & Payback Review — Lavasan Eco-Hotel',
+    },
+    status: 'confirmed',
+  },
+  {
+    id: 'inv-mtg-2',
+    mode: 'online',
+    date: '1404/09/28',
+    timeSlot: '16:00 – 17:00',
+    relatedOpportunityCode: 'INV-2025-14',
+    topic: {
+      fa: 'نشست امکان‌سنجی فنی و ساختار مشارکت مجموعه مسکونی شیراز',
+      en: 'Technical Feasibility & JV Structuring — Shiraz Residences',
+    },
+    status: 'pending',
+  },
+  {
+    id: 'inv-mtg-3',
+    mode: 'in_person',
+    date: '1404/09/09',
+    timeSlot: '14:00 – 15:00',
+    relatedOpportunityCode: 'INV-2025-18',
+    topic: {
+      fa: 'معارفه پورتفولیو پروژه‌های احیای بافت تاریخی و گردشگری',
+      en: 'Heritage Adaptive Reuse Portfolio Briefing',
+    },
+    status: 'completed',
   },
 ];
 

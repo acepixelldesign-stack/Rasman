@@ -708,7 +708,7 @@ export function PodcastStage() {
             </div>
 
             {/* Full-Height Live-Filtered Podcasts List */}
-            <SmoothVerticalPane className="flex-1 overflow-y-auto px-4 pb-4">
+            <SmoothVerticalPane className="flex-1 overflow-y-auto p-4">
               <ul className="divide-y divide-[var(--grid-line)]">
                 {filteredPodcasts.map((podcast, idx) => {
                   const isSelected = podcast.id === activePodcast.id;
@@ -730,7 +730,7 @@ export function PodcastStage() {
                               ease: SITE_CONFIG.motion.ease,
                             }
                       }
-                      className="py-3.5 first:pt-2"
+                      className="py-3.5 first:pt-0 last:pb-0"
                     >
                       <button
                         type="button"
@@ -1120,8 +1120,8 @@ export function PodcastStage() {
           </AnimatePresence>
         </div>
 
-        {/* Band 2: Selected Podcast Episode Playlist (16px horizontal padding on mobile, 24px on desktop) */}
-        <SmoothVerticalPane className="flex-1 overflow-y-auto px-4 desktop:px-6">
+        {/* Band 2: Selected Podcast Episode Playlist (16px padding on mobile, 24px on desktop) */}
+        <SmoothVerticalPane className="flex-1 overflow-y-auto p-4 desktop:p-6">
           {podcastEpisodes.length === 0 ? (
             <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-4 py-12 text-center">
               <p className="text-[15px] text-[var(--ink-secondary)]">
@@ -1140,7 +1140,7 @@ export function PodcastStage() {
               </button>
             </div>
           ) : (
-            <ul className="divide-y divide-[var(--grid-line)] desktop:h-full">
+            <ul className="divide-y divide-[var(--grid-line)]">
               {podcastEpisodes.map((episode) => {
                 const isSelected = episode.id === activeEpisode.id;
                 const isRowPlaying = isSelected && isPlaying;
@@ -1149,7 +1149,7 @@ export function PodcastStage() {
                   <li
                     key={episode.id}
                     data-podcast-anim="track-item"
-                    className="group flex items-center py-4 desktop:h-1/4 desktop:min-h-[76px] desktop:py-0"
+                    className="group flex items-center py-4 first:pt-0 last:pb-0"
                   >
                     <div className="flex w-full min-w-0 flex-col items-start gap-1.5">
                       <button

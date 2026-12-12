@@ -44,6 +44,7 @@ export interface StepRendererProps {
   readonly setField: (key: string, value: unknown) => void;
   readonly errors: Readonly<Record<string, ValidationErrorKey>>;
   readonly dict: PanelDictionary;
+  readonly hideIdentityFullName?: boolean;
 }
 
 function toOptions<T extends string>(
@@ -82,6 +83,7 @@ export function StudentStep1Fields({
   setField,
   errors,
   dict,
+  hideIdentityFullName = false,
 }: StepRendererProps) {
   const softwares = getArr(values, 'softwares');
   const proficiency = getRec(values, 'softwareProficiency');
@@ -100,21 +102,23 @@ export function StudentStep1Fields({
 
   return (
     <div className="space-y-8">
-      <PanelField
-        id="stu-fullName"
-        label={dict.fields.fullName}
-        required
-        errorKey={errors.fullName}
-        validationDict={dict.validation}
-      >
-        <input
+      {!hideIdentityFullName ? (
+        <PanelField
           id="stu-fullName"
-          type="text"
-          value={getStr(values, 'fullName')}
-          onChange={(e) => setField('fullName', e.target.value)}
-          className={PANEL_INPUT_CLASS}
-        />
-      </PanelField>
+          label={dict.fields.fullName}
+          required
+          errorKey={errors.fullName}
+          validationDict={dict.validation}
+        >
+          <input
+            id="stu-fullName"
+            type="text"
+            value={getStr(values, 'fullName')}
+            onChange={(e) => setField('fullName', e.target.value)}
+            className={PANEL_INPUT_CLASS}
+          />
+        </PanelField>
+      ) : null}
 
       <div className="flex flex-col gap-6">
         <PanelField
@@ -712,25 +716,28 @@ export function VisitorStep1Fields({
   setField,
   errors,
   dict,
+  hideIdentityFullName = false,
 }: StepRendererProps) {
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-6">
-        <PanelField
-          id="vis-fullName"
-          label={dict.fields.fullName}
-          required
-          errorKey={errors.fullName}
-          validationDict={dict.validation}
-        >
-          <input
+        {!hideIdentityFullName ? (
+          <PanelField
             id="vis-fullName"
-            type="text"
-            value={getStr(values, 'fullName')}
-            onChange={(e) => setField('fullName', e.target.value)}
-            className={PANEL_INPUT_CLASS}
-          />
-        </PanelField>
+            label={dict.fields.fullName}
+            required
+            errorKey={errors.fullName}
+            validationDict={dict.validation}
+          >
+            <input
+              id="vis-fullName"
+              type="text"
+              value={getStr(values, 'fullName')}
+              onChange={(e) => setField('fullName', e.target.value)}
+              className={PANEL_INPUT_CLASS}
+            />
+          </PanelField>
+        ) : null}
 
         <PanelField
           id="vis-profession"

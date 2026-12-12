@@ -48,11 +48,13 @@ import { cn } from '@/lib/utils';
 interface OnboardingWizardStageProps {
   readonly role: PanelRoleId;
   readonly stepNumber: number;
+  readonly sectionScoped?: boolean;
 }
 
 export function OnboardingWizardStage({
   role,
   stepNumber,
+  sectionScoped = false,
 }: OnboardingWizardStageProps) {
   const { locale, isRtl } = useAppContext();
   const dict = getPanelDictionary(locale);
@@ -60,10 +62,26 @@ export function OnboardingWizardStage({
   const { state, isStoreReady } = usePanelStore();
 
   const roleConfig = PANEL_ROLE_MAP[role];
-  const totalSteps = roleConfig.steps.length;
+  const visibleSteps = useMemo(() => {
+    if (!sectionScoped) return roleConfig.steps;
+    if (role === 'client' || role === 'investor' || role === 'landowner') {
+      return roleConfig.steps.filter((s) => s.stepNumber >= 2);
+    }
+    if (role === 'designer') {
+      return roleConfig.steps.filter((s) => s.stepNumber === 2);
+    }
+    return roleConfig.steps;
+  }, [sectionScoped, role, roleConfig.steps]);
+
+  const matchedIndex = visibleSteps.findIndex((s) => s.stepNumber === stepNumber);
+  const scopedIndex = matchedIndex >= 0 ? matchedIndex : 0;
+  const scopedStepNumber = scopedIndex + 1;
+  const scopedTotalSteps = visibleSteps.length;
   const stepTitles = dict.stepTitles[role];
-  const isFinalStep = stepNumber === totalSteps;
-  const progressPercent = Math.round((stepNumber / totalSteps) * 100);
+  const isFinalStep = scopedIndex === visibleSteps.length - 1;
+  const isEditingExistingRole = state.completedRoles.includes(role);
+  const progressPercent = Math.round((scopedStepNumber / scopedTotalSteps) * 100);
+  const scopeSuffix = sectionScoped ? '?scope=section' : '';
 
   const values = useMemo(
     () => getDefaultStepDraftValues(role, state),
@@ -77,12 +95,27 @@ export function OnboardingWizardStage({
   const BackIcon = isRtl ? ArrowRight : ArrowLeft;
   const ForwardIcon = isRtl ? ArrowLeft : ArrowRight;
 
-  // Guard unauthenticated visitors
+  // Guard unauthenticated visitors and out-of-scope step numbers
   useEffect(() => {
-    if (isStoreReady && !state.isAuthenticated) {
+    if (!isStoreReady) return;
+    if (!state.isAuthenticated) {
       router.replace(PANEL_ROUTES.auth);
+      return;
     }
-  }, [isStoreReady, state.isAuthenticated, router]);
+    if (sectionScoped && matchedIndex === -1 && visibleSteps.length > 0) {
+      router.replace(
+        `${PANEL_ROUTES.onboardingStep(role, visibleSteps[0].stepNumber)}?scope=section`
+      );
+    }
+  }, [
+    isStoreReady,
+    state.isAuthenticated,
+    sectionScoped,
+    matchedIndex,
+    visibleSteps,
+    role,
+    router,
+  ]);
 
   // Auto-save draft whenever any field changes
   const setField = useCallback(
@@ -115,10 +148,10 @@ export function OnboardingWizardStage({
         className="flex h-[var(--grid-subbar)] w-full items-stretch"
       >
         <div className="flex h-full min-w-0 flex-1 items-stretch">
-          {roleConfig.steps.map((stepMeta, idx) => {
+          {visibleSteps.map((stepMeta, idx) => {
             const isActive = stepMeta.stepNumber === stepNumber;
-            const isPast = stepMeta.stepNumber < stepNumber;
-            const title = stepTitles[idx] ?? '';
+            const isPast = idx < scopedIndex;
+            const title = stepTitles[stepMeta.stepNumber - 1] ?? '';
 
             return (
               <button
@@ -129,7 +162,7 @@ export function OnboardingWizardStage({
                   if (isPast) {
                     saveRoleDraft(role, values);
                     router.push(
-                      PANEL_ROUTES.onboardingStep(role, stepMeta.stepNumber)
+                      `${PANEL_ROUTES.onboardingStep(role, stepMeta.stepNumber)}${scopeSuffix}`
                     );
                   }
                 }}
@@ -161,7 +194,7 @@ export function OnboardingWizardStage({
                   {isPast ? (
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : (
-                    stepMeta.stepNumber
+                    idx + 1
                   )}
                 </span>
 
@@ -189,17 +222,36 @@ export function OnboardingWizardStage({
 
   const handleBack = () => {
     saveRoleDraft(role, values);
-    if (stepNumber === 1) {
-      router.push(PANEL_ROUTES.roleSelect);
+    if (scopedIndex === 0) {
+      router.push(
+        sectionScoped || isEditingExistingRole
+          ? PANEL_ROUTES.dashboard
+          : PANEL_ROUTES.roleSelect
+      );
     } else {
-      router.push(PANEL_ROUTES.onboardingStep(role, stepNumber - 1));
+      const prevStep = visibleSteps[scopedIndex - 1];
+      router.push(
+        `${PANEL_ROUTES.onboardingStep(role, prevStep.stepNumber)}${scopeSuffix}`
+      );
     }
   };
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const schema = getStepSchema(role, stepNumber);
-    const parsed = schema.safeParse(values);
+    const isHiddenIdentityStep =
+      sectionScoped && (role === 'student' || role === 'visitor') && stepNumber === 1;
+    const hasValidName =
+      typeof values.fullName === 'string' && values.fullName.trim().length >= 2;
+    const validationPayload =
+      isHiddenIdentityStep && !hasValidName
+        ? {
+            ...values,
+            fullName: state.fullName.trim().length >= 2 ? state.fullName : '—',
+          }
+        : values;
+
+    const parsed = schema.safeParse(validationPayload);
 
     if (!parsed.success) {
       const nextErrors = extractZodFieldErrors(parsed.error);
@@ -209,14 +261,21 @@ export function OnboardingWizardStage({
     }
 
     setErrors({});
-    const merged = { ...values, ...(parsed.data as Record<string, unknown>) };
+    const parsedData = { ...(parsed.data as Record<string, unknown>) };
+    if (isHiddenIdentityStep && !hasValidName) {
+      parsedData.fullName = typeof values.fullName === 'string' ? values.fullName : '';
+    }
+    const merged = { ...values, ...parsedData };
     saveRoleDraft(role, merged);
 
     if (isFinalStep) {
       completeRoleOnboarding(role, merged);
       router.push(PANEL_ROUTES.dashboard);
     } else {
-      router.push(PANEL_ROUTES.onboardingStep(role, stepNumber + 1));
+      const nextStep = visibleSteps[scopedIndex + 1];
+      router.push(
+        `${PANEL_ROUTES.onboardingStep(role, nextStep.stepNumber)}${scopeSuffix}`
+      );
     }
   };
 
@@ -239,7 +298,10 @@ export function OnboardingWizardStage({
     switch (role) {
       case 'student':
         return stepNumber === 1 ? (
-          <StudentStep1Fields {...commonProps} />
+          <StudentStep1Fields
+            {...commonProps}
+            hideIdentityFullName={sectionScoped}
+          />
         ) : (
           <StudentStep2Fields {...commonProps} />
         );
@@ -250,7 +312,12 @@ export function OnboardingWizardStage({
           <DesignerStep2Fields {...commonProps} />
         );
       case 'visitor':
-        return <VisitorStep1Fields {...commonProps} />;
+        return (
+          <VisitorStep1Fields
+            {...commonProps}
+            hideIdentityFullName={sectionScoped}
+          />
+        );
       case 'client':
         return stepNumber === 1 ? (
           <CommercialStep1Fields
@@ -299,7 +366,7 @@ export function OnboardingWizardStage({
             <span>{roleCopy.title}</span>
             <span aria-hidden="true">·</span>
             <span>
-              {dict.common.stepOf} {stepNumber} / {totalSteps}
+              {dict.common.stepOf} {scopedStepNumber} / {scopedTotalSteps}
             </span>
           </div>
           <h1 className="text-[clamp(1.125rem,4vw,2rem)] font-light leading-[1.25] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.45] rtl:tracking-normal">
@@ -365,7 +432,9 @@ export function OnboardingWizardStage({
               aria-hidden="true"
             />
             <span className="truncate text-[14px] font-medium text-[var(--ink-primary)]">
-              {dict.common.back}
+              {scopedIndex === 0 && (sectionScoped || isEditingExistingRole)
+                ? dict.roleSelect.backToDashboard
+                : dict.common.back}
             </span>
           </button>
 
@@ -375,7 +444,9 @@ export function OnboardingWizardStage({
           >
             <span className="truncate text-[14px] font-semibold text-[var(--brand-primary)]">
               {isFinalStep
-                ? dict.common.completeAndEnter
+                ? sectionScoped || isEditingExistingRole
+                  ? dict.common.saveChanges
+                  : dict.common.completeAndEnter
                 : dict.common.saveAndContinue}
             </span>
             <ForwardIcon

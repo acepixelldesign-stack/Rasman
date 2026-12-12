@@ -153,6 +153,57 @@ export const PANEL_SECONDARY_BTN_CLASS = cn(
   'disabled:cursor-not-allowed disabled:opacity-50'
 );
 
+export const PANEL_CANCEL_BTN_CLASS = cn(
+  'inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 px-3.5',
+  'bg-red-500/12 text-[12px] font-medium leading-none whitespace-nowrap text-red-600',
+  'transition-colors duration-200 hover:bg-red-500/20',
+  'dark:bg-red-500/18 dark:text-red-400 dark:hover:bg-red-500/28',
+  'disabled:cursor-not-allowed disabled:opacity-50'
+);
+
+export type PanelStatusTone =
+  | 'pending'
+  | 'approved'
+  | 'in_progress'
+  | 'cancelled'
+  | 'neutral';
+
+export function PanelStatusTag({
+  tone,
+  label,
+  icon,
+  className,
+}: {
+  readonly tone: PanelStatusTone;
+  readonly label: string;
+  readonly icon?: ReactNode;
+  readonly className?: string;
+}) {
+  const toneClass =
+    tone === 'approved'
+      ? 'bg-[color-mix(in_srgb,var(--brand-primary)_14%,transparent)] text-[var(--brand-primary)]'
+      : tone === 'pending'
+        ? 'bg-amber-500/14 text-amber-700 dark:bg-amber-400/16 dark:text-amber-300'
+        : tone === 'in_progress'
+          ? 'bg-sky-500/14 text-sky-700 dark:bg-sky-400/16 dark:text-sky-300'
+          : tone === 'cancelled'
+            ? 'bg-red-500/14 text-red-600 dark:bg-red-500/18 dark:text-red-400'
+            : 'bg-[var(--surface-hover)] text-[var(--ink-secondary)]';
+
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium leading-none whitespace-nowrap',
+        toneClass,
+        className
+      )}
+    >
+      {icon}
+      <span>{label}</span>
+    </span>
+  );
+}
+
 export const PANEL_CARD_HOVER_CLASS =
   'transition-colors duration-200 hover:bg-[var(--surface-hover)]';
 
@@ -257,22 +308,24 @@ export function PanelRadioGroup<T extends string>({
             aria-checked={selected}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'flex min-h-[42px] cursor-pointer items-center justify-between gap-2 rounded-[4px] border px-3.5 py-2.5 text-start text-[13px] leading-[1.4] transition-colors duration-200',
+              'flex min-h-[42px] cursor-pointer items-center justify-between gap-2 rounded-[4px] border border-[var(--grid-line)] bg-transparent px-3.5 py-2.5 text-start text-[13px] leading-[1.4] transition-colors duration-200',
               selected
-                ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
+                ? 'font-medium text-[var(--ink-primary)]'
+                : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
             )}
           >
             <span className="min-w-0 flex-1">{opt.label}</span>
             <span
               aria-hidden="true"
               className={cn(
-                'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',
-                selected ? 'border-current' : 'border-[var(--grid-line)]'
+                'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors duration-150',
+                selected
+                  ? 'border-[var(--brand-primary)]'
+                  : 'border-[var(--grid-line)]'
               )}
             >
               {selected ? (
-                <span className="h-2 w-2 rounded-full bg-current" />
+                <span className="h-2 w-2 rounded-full bg-[var(--brand-primary)]" />
               ) : null}
             </span>
           </button>
@@ -723,6 +776,49 @@ export function PanelTabHeader({
         <div className="flex shrink-0 items-center gap-2">{action}</div>
       ) : null}
     </header>
+  );
+}
+
+/**
+ * Sticky 50/50 Split Bottom Bar With '+' Crosshairs matching onboarding footer geometry.
+ */
+export function PanelStickySplitFooter({
+  startContent,
+  endContent,
+  className,
+}: {
+  readonly startContent: ReactNode;
+  readonly endContent: ReactNode;
+  readonly className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        'relative sticky bottom-[var(--grid-bottom)] z-20 grid grid-cols-2 border-t border-[var(--grid-line)]',
+        'bg-[var(--bg-header-glass)] backdrop-blur-md backdrop-saturate-150 [transform:translateZ(0)]',
+        className
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-[7px] -start-[7px] z-[35] block h-[13px] w-[13px]"
+      >
+        <span className="absolute inset-y-0 start-[6px] block w-px bg-[var(--grid-crosshair)]" />
+        <span className="absolute inset-x-0 top-[6px] block h-px bg-[var(--grid-crosshair)]" />
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-[7px] -end-[7px] z-[35] block h-[13px] w-[13px]"
+      >
+        <span className="absolute inset-y-0 start-[6px] block w-px bg-[var(--grid-crosshair)]" />
+        <span className="absolute inset-x-0 top-[6px] block h-px bg-[var(--grid-crosshair)]" />
+      </span>
+
+      <div className="flex min-w-0 border-e border-[var(--grid-line)]">
+        {startContent}
+      </div>
+      <div className="flex min-w-0">{endContent}</div>
+    </div>
   );
 }
 

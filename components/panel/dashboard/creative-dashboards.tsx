@@ -8,17 +8,19 @@ import {
   CalendarCheck,
   Check,
   Compass,
-  ExternalLink,
   GraduationCap,
   MapPin,
+  PencilLine,
   RotateCcw,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
 import type { Locale } from '@/lib/config/site';
-import type {
-  SoftwareId,
-  SoftwareProficiencyDesigner,
+import {
+  getOnboardingStepPath,
+  type SoftwareId,
+  type SoftwareProficiencyDesigner,
+  type SoftwareProficiencyStudent,
 } from '@/lib/panel/config/roles';
 import type { PanelDictionary } from '@/lib/panel/dictionaries/panel-dictionary';
 import {
@@ -42,6 +44,7 @@ import {
 } from '@/lib/panel/store/panel-store';
 import {
   PANEL_INPUT_CLASS,
+  PANEL_MOBILE_STICKY_ACTION_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
   PanelEmptyBlock,
@@ -100,15 +103,31 @@ export function DesignerDashboard({
 
   const showAll = activeSection === 'overview';
   const isVerified = state.completedRoles.includes('designer');
+  const editSkillsHref = `${getOnboardingStepPath('designer', 2)}?scope=section`;
 
   return (
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
-      {/* Verification & Portfolio Summary */}
+      {/* Verification, Skills Matrix & Portfolio Summary */}
       {showAll || activeSection === 'skillsMatrix' ? (
         <div>
           <PanelTabHeader
             stickyId="panel-designer-skills"
             title={dict.workspace.nav.skillsMatrix}
+            action={
+              <Link href={editSkillsHref} className={PANEL_SECONDARY_BTN_CLASS}>
+                <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{dd.editSkillsCta}</span>
+              </Link>
+            }
+            mobileAction={
+              <Link
+                href={editSkillsHref}
+                aria-label={dd.editSkillsCta}
+                className={PANEL_MOBILE_STICKY_ACTION_CLASS}
+              >
+                <PencilLine className="h-[17px] w-[17px]" aria-hidden="true" />
+              </Link>
+            }
           />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[var(--grid-line)] pb-6 desktop:flex-row desktop:items-center">
@@ -204,6 +223,24 @@ export function DesignerDashboard({
                   );
                 })}
               </div>
+
+              {designer.specialties.length > 0 ? (
+                <div className="space-y-3 pt-2 text-start">
+                  <h4 className="text-[13px] font-medium text-[var(--ink-primary)]">
+                    {dd.specialtiesHeading}
+                  </h4>
+                  <div className="grid grid-cols-1 gap-px border border-[var(--grid-line)] bg-[var(--grid-line)] sm:grid-cols-2">
+                    {designer.specialties.map((sp) => (
+                      <div
+                        key={sp}
+                        className="bg-[var(--bg-canvas)] px-4 py-3 text-[13px] font-medium text-[var(--ink-primary)]"
+                      >
+                        {dict.options.designerSpecialties[sp]}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
 
             {/* Portfolio & Professional Links */}
@@ -256,20 +293,7 @@ export function DesignerDashboard({
                 </p>
               ) : null}
 
-              <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                {portfolioUrl ? (
-                  <a
-                    href={portfolioUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[12px] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{dict.common.viewDetails}</span>
-                  </a>
-                ) : (
-                  <span />
-                )}
+              <div className="mt-auto flex items-center justify-end gap-2 pt-2">
                 <button type="submit" className={PANEL_PRIMARY_BTN_CLASS}>
                   {dd.portfolioSaveCta}
                 </button>
@@ -395,61 +419,149 @@ export function StudentDashboard({
   }, [cityFilter]);
 
   const showAll = activeSection === 'overview';
+  const editStudentHref = `${getOnboardingStepPath('student', 1)}?scope=section`;
 
   return (
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
-      {/* Learning Path & Skill Upgrade */}
+      {/* Learning Path, Academic Profile & Software Proficiency */}
       {showAll || activeSection === 'learningPath' ? (
         <div>
           <PanelTabHeader
             stickyId="panel-student-path"
             title={sd.pathTitle}
+            action={
+              <Link href={editStudentHref} className={PANEL_SECONDARY_BTN_CLASS}>
+                <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{sd.editPathCta}</span>
+              </Link>
+            }
+            mobileAction={
+              <Link
+                href={editStudentHref}
+                aria-label={sd.editPathCta}
+                className={PANEL_MOBILE_STICKY_ACTION_CLASS}
+              >
+                <PencilLine className="h-[17px] w-[17px]" aria-hidden="true" />
+              </Link>
+            }
           />
-          <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-            <div className="mb-6 flex flex-col justify-between gap-3 desktop:flex-row desktop:items-end">
+          <section className="space-y-6 px-4 py-6 desktop:px-8 desktop:py-8">
+            <div className="flex flex-col justify-between gap-3 desktop:flex-row desktop:items-end">
               <p className="text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
                 {sd.pathSubtitle}
               </p>
               <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-muted)]">
                 <GraduationCap className="h-4 w-4" aria-hidden="true" />
                 <span>{student.university}</span>
+                {student.major ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{student.major}</span>
+                  </>
+                ) : null}
                 <span aria-hidden="true">·</span>
                 <span>{dict.options.studentDegrees[student.degree]}</span>
+                {student.academicTerm ? (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span dir="ltr" className="bidi-isolate tabular-nums">
+                      {student.academicTerm}
+                    </span>
+                  </>
+                ) : null}
               </div>
             </div>
 
-          <div className="mb-5 flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-secondary)]">
-            <span className="text-[var(--ink-muted)]">{sd.interestsHeading}:</span>
-            {student.specialtyInterests.map((interest, idx) => (
-              <span key={interest} className="inline-flex items-center gap-2">
-                {idx > 0 ? <span aria-hidden="true">·</span> : null}
-                <span className="font-medium text-[var(--ink-primary)]">
-                  {dict.options.studentSpecialtyInterests[interest]}
-                </span>
-              </span>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-1 gap-px border border-[var(--grid-line)] bg-[var(--grid-line)] desktop:grid-cols-3">
-            {MOCK_STUDENT_TRACKS.map((track) => (
-              <article
-                key={track.id}
-                className="flex flex-col justify-between gap-4 bg-[var(--bg-canvas)] p-5 text-start"
-              >
-                <div className="space-y-2">
-                  <p className="text-[11px] font-medium text-[var(--ink-muted)]">
-                    {pickText(track.level, locale)}
+            <div className="grid grid-cols-1 gap-px border border-[var(--grid-line)] bg-[var(--grid-line)] desktop:grid-cols-3">
+              {MOCK_STUDENT_TRACKS.map((track) => (
+                <article
+                  key={track.id}
+                  className="flex flex-col justify-between gap-4 bg-[var(--bg-canvas)] p-5 text-start"
+                >
+                  <div className="space-y-2">
+                    <p className="text-[11px] font-medium text-[var(--ink-muted)]">
+                      {pickText(track.level, locale)}
+                    </p>
+                    <h3 className="text-[clamp(0.9375rem,2.2vw,1rem)] font-medium leading-[1.45] text-[var(--ink-primary)]">
+                      {pickText(track.title, locale)}
+                    </h3>
+                  </div>
+                  <p className="border-t border-[var(--grid-line)] pt-3 text-[12px] text-[var(--ink-secondary)]">
+                    {pickText(track.duration, locale)}
                   </p>
-                  <h3 className="text-[clamp(0.9375rem,2.2vw,1rem)] font-medium leading-[1.45] text-[var(--ink-primary)]">
-                    {pickText(track.title, locale)}
+                </article>
+              ))}
+            </div>
+
+            {/* Software Matrix & Skill Needs from Questionnaire */}
+            <div className="grid grid-cols-1 gap-8 pt-2 desktop:grid-cols-12">
+              {student.softwares.length > 0 ? (
+                <div className="space-y-3 text-start desktop:col-span-6">
+                  <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
+                    {sd.softwaresHeading}
                   </h3>
+                  <div className="divide-y divide-[var(--grid-line)] border-t border-b border-[var(--grid-line)]">
+                    {student.softwares.map((sw: SoftwareId) => {
+                      const prof = student.softwareProficiency[sw] as
+                        | SoftwareProficiencyStudent
+                        | undefined;
+                      return (
+                        <div
+                          key={sw}
+                          className="flex items-center justify-between gap-4 py-3"
+                        >
+                          <span
+                            dir="ltr"
+                            className="bidi-isolate text-[13px] font-medium text-[var(--ink-primary)]"
+                          >
+                            {dict.options.softwares[sw]}
+                          </span>
+                          <span className="text-[12px] text-[var(--ink-secondary)]">
+                            {prof ? dict.options.studentProficiency[prof] : '—'}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-                <p className="border-t border-[var(--grid-line)] pt-3 text-[12px] text-[var(--ink-secondary)]">
-                  {pickText(track.duration, locale)}
-                </p>
-              </article>
-            ))}
-          </div>
+              ) : null}
+
+              <div className="space-y-4 text-start desktop:col-span-6">
+                {student.specialtyInterests.length > 0 ? (
+                  <div className="space-y-2">
+                    <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
+                      {sd.interestsHeading}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--ink-secondary)]">
+                      {student.specialtyInterests.map((interest, idx) => (
+                        <span
+                          key={interest}
+                          className="inline-flex items-center gap-2"
+                        >
+                          {idx > 0 ? <span aria-hidden="true">·</span> : null}
+                          <span className="font-medium text-[var(--ink-primary)]">
+                            {dict.options.studentSpecialtyInterests[interest]}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
+                {student.skillNeeds.length > 0 ? (
+                  <div className="space-y-2 border-t border-[var(--grid-line)] pt-4">
+                    <h4 className="text-[13px] font-medium text-[var(--ink-primary)]">
+                      {dict.fields.skillNeeds}
+                    </h4>
+                    <p className="text-[13px] leading-[1.7] text-[var(--ink-secondary)]">
+                      {student.skillNeeds
+                        .map((need) => dict.options.studentSkillNeeds[need])
+                        .join(' · ')}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+            </div>
           </section>
         </div>
       ) : null}
@@ -618,6 +730,7 @@ export function VisitorDashboard({
   );
 
   const showAll = activeSection === 'overview';
+  const editVisitorHref = `${getOnboardingStepPath('visitor', 1)}?scope=section`;
 
   return (
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
@@ -696,32 +809,59 @@ export function VisitorDashboard({
         </div>
       ) : null}
 
-      {/* Architecture Events & Exhibitions Calendar */}
+      {/* Architecture Events & Exhibitions Calendar + Questionnaire Interests */}
       {showAll || activeSection === 'eventsCalendar' ? (
         <div>
           <PanelTabHeader
             stickyId="panel-visitor-events"
             title={vd.eventsTitle}
+            action={
+              <Link href={editVisitorHref} className={PANEL_SECONDARY_BTN_CLASS}>
+                <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{vd.editInterestsCta}</span>
+              </Link>
+            }
+            mobileAction={
+              <Link
+                href={editVisitorHref}
+                aria-label={vd.editInterestsCta}
+                className={PANEL_MOBILE_STICKY_ACTION_CLASS}
+              >
+                <PencilLine className="h-[17px] w-[17px]" aria-hidden="true" />
+              </Link>
+            }
           />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-            <div className="mb-5 space-y-2 text-start">
+            <div className="mb-5 space-y-2.5 text-start">
               <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
                 {vd.eventsSubtitle}
               </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-[12px] text-[var(--ink-secondary)]">
-              <span className="text-[var(--ink-muted)]">
-                {vd.matchedInterestsLabel}:
-              </span>
-              {visitor.architectureInterests.map((interest, idx) => (
-                <span key={interest} className="inline-flex items-center gap-2">
-                  {idx > 0 ? <span aria-hidden="true">·</span> : null}
-                  <span className="font-medium text-[var(--ink-primary)]">
-                    {dict.options.visitorInterests[interest]}
-                  </span>
+              <div className="flex flex-wrap items-center gap-2 pt-1 text-[12px] text-[var(--ink-secondary)]">
+                <span className="text-[var(--ink-muted)]">
+                  {vd.matchedInterestsLabel}:
                 </span>
-              ))}
+                {visitor.architectureInterests.map((interest, idx) => (
+                  <span key={interest} className="inline-flex items-center gap-2">
+                    {idx > 0 ? <span aria-hidden="true">·</span> : null}
+                    <span className="font-medium text-[var(--ink-primary)]">
+                      {dict.options.visitorInterests[interest]}
+                    </span>
+                  </span>
+                ))}
+              </div>
+              {visitor.motivations.length > 0 ? (
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-secondary)]">
+                  <span className="text-[var(--ink-muted)]">
+                    {dict.fields.visitorMotivations}:
+                  </span>
+                  <span>
+                    {visitor.motivations
+                      .map((m) => dict.options.visitorMotivations[m])
+                      .join(' · ')}
+                  </span>
+                </div>
+              ) : null}
             </div>
-          </div>
 
           <div className="divide-y divide-[var(--grid-line)] border-b border-[var(--grid-line)]">
             {MOCK_VISITOR_EVENTS.map((ev) => {

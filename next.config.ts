@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
   },
   transpilePackages: ['motion'],
   experimental: {
+    cpus: 1,
+    webpackBuildWorker: false,
     optimizePackageImports: [
       'react-icons',
       'react-icons/md',

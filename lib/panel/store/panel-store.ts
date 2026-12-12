@@ -4,15 +4,34 @@ import { useEffect, useSyncExternalStore } from 'react';
 import {
   PANEL_DEMO_ACCOUNTS,
   PANEL_STORAGE_KEY,
+  type ClientBudgetId,
+  type ClientCollaborationId,
+  type ClientProjectStageId,
+  type ClientProjectTypeId,
+  type ClientPropertyStateId,
+  type ClientServiceId,
+  type ClientSiteStatusId,
+  type ClientStartTimeId,
+  type DocsStatusId,
   type PanelRoleId,
+  type ServiceTaskStatus,
+  type YesNoId,
 } from '@/lib/panel/config/roles';
 import {
   DEMO_EXISTING_ROLE_DATA,
   DEMO_INITIAL_LEGAL_DOSSIER,
+  MOCK_CLIENT_DELIVERABLES,
+  MOCK_CLIENT_MILESTONES,
+  MOCK_CLIENT_PROJECTS,
+  MOCK_CLIENT_SERVICE_TASKS,
   MOCK_INITIAL_MEETINGS,
   MOCK_INITIAL_NOTIFICATIONS,
+  MOCK_INVESTOR_MEETINGS,
   MOCK_LANDOWNER_PROPERTIES,
+  MOCK_VIRTUAL_TOUR_SCENES,
   MOCK_VISITOR_SAVED_ITEMS,
+  type ClientProjectRecord,
+  type ClientServiceTask,
   type LandownerPropertyRecord,
   type PanelMeetingItem,
   type PanelNotificationItem,
@@ -31,12 +50,9 @@ import {
 export type AuthMethod = 'phone' | 'email';
 
 export type WorkspaceSectionId =
-  | 'timeline'
-  | 'deliverables'
-  | 'virtualTour'
+  | 'projects'
   | 'meetings'
   | 'properties'
-  | 'legalDossier'
   | 'proposals'
   | 'profile'
   | 'opportunities'
@@ -53,7 +69,7 @@ export type WorkspaceSectionId =
 export function getDefaultSectionForRole(role: PanelRoleId): WorkspaceSectionId {
   switch (role) {
     case 'client':
-      return 'timeline';
+      return 'projects';
     case 'landowner':
       return 'properties';
     case 'investor':
@@ -100,7 +116,9 @@ export interface PanelAccountState {
   readonly draftLastSavedAt: Partial<Record<PanelRoleId, string>>;
   readonly roleData: RoleSubmittedData;
   // Dashboard interactive records
+  readonly clientProjects: readonly ClientProjectRecord[];
   readonly meetings: readonly PanelMeetingItem[];
+  readonly investorMeetings: readonly PanelMeetingItem[];
   readonly landownerProperties: readonly LandownerPropertyRecord[];
   readonly landownerLegalDossier: LandownerLegalDossierData;
   readonly legalDossierSubmitted: boolean;
@@ -129,7 +147,9 @@ const DEFAULT_PANEL_STATE: PanelAccountState = {
   drafts: {},
   draftLastSavedAt: {},
   roleData: {},
+  clientProjects: MOCK_CLIENT_PROJECTS,
   meetings: MOCK_INITIAL_MEETINGS,
+  investorMeetings: MOCK_INVESTOR_MEETINGS,
   landownerProperties: MOCK_LANDOWNER_PROPERTIES,
   landownerLegalDossier: DEMO_INITIAL_LEGAL_DOSSIER,
   legalDossierSubmitted: false,
@@ -173,6 +193,22 @@ export function hydratePanelStore(): void {
       currentState = {
         ...DEFAULT_PANEL_STATE,
         ...parsed,
+        clientProjects:
+          Array.isArray(parsed.clientProjects)
+            ? parsed.clientProjects
+            : DEFAULT_PANEL_STATE.clientProjects,
+        meetings:
+          Array.isArray(parsed.meetings)
+            ? parsed.meetings
+            : DEFAULT_PANEL_STATE.meetings,
+        investorMeetings:
+          Array.isArray(parsed.investorMeetings)
+            ? parsed.investorMeetings
+            : DEFAULT_PANEL_STATE.investorMeetings,
+        landownerProperties:
+          Array.isArray(parsed.landownerProperties)
+            ? parsed.landownerProperties
+            : DEFAULT_PANEL_STATE.landownerProperties,
         drafts: { ...DEFAULT_PANEL_STATE.drafts, ...(parsed.drafts ?? {}) },
         roleData: {
           ...DEFAULT_PANEL_STATE.roleData,
@@ -300,7 +336,7 @@ export function completePanelAuth(params: {
     return { isExistingUser: true };
   }
 
-  // Fresh new user -> go to role selection
+  // Fresh new user -> go to role selection with clean domain lists (populated per role questionnaire)
   persistState({
     ...DEFAULT_PANEL_STATE,
     isAuthenticated: true,
@@ -314,6 +350,11 @@ export function completePanelAuth(params: {
     drafts: {},
     draftLastSavedAt: {},
     roleData: {},
+    clientProjects: [],
+    landownerProperties: [],
+    meetings: [],
+    investorMeetings: [],
+    visitorSavedIds: [],
   });
   return { isExistingUser: false };
 }
@@ -427,32 +468,50 @@ export function completeRoleOnboarding<R extends PanelRoleId>(
       ? finalData.email.trim()
       : currentState.email;
 
-  // If landowner completed onboarding, ensure their newly submitted property appears in list
+  // If client or landowner completed onboarding, ensure their submitted item appears in workspace list
   let nextProperties = currentState.landownerProperties;
   if (role === 'landowner') {
+    const province = String(finalData.province ?? '').trim();
     const city = String(finalData.city ?? '').trim();
     const district = String(finalData.district ?? '').trim();
     const area = String(finalData.totalLandAreaSqm ?? '').trim();
     const customId = 'prop-user-primary';
     const existingIdx = nextProperties.findIndex((p) => p.id === customId);
+    const existingProp = existingIdx >= 0 ? nextProperties[existingIdx] : undefined;
     const createdRecord: LandownerPropertyRecord = {
       id: customId,
-      code: 'RSM-LND-501',
+      code: existingProp?.code ?? 'RSM-LND-501',
       title: {
         fa: district ? `ملک ثبت‌شده — ${district}` : 'ملک ثبت‌شده شما',
         en: district ? `Registered Property — ${district}` : 'Your Registered Property',
       },
       location: {
-        fa: [city, district].filter(Boolean).join('، ') || 'تهران',
-        en: [city, district].filter(Boolean).join(', ') || 'Tehran',
+        fa: [province, city, district].filter(Boolean).join('، ') || 'تهران',
+        en: [province, city, district].filter(Boolean).join(', ') || 'Tehran',
       },
+      province: province || undefined,
+      city: city || undefined,
+      district: district || undefined,
       areaSqm: area || '450',
-      appraisalStatus: {
+      appraisalStatus: existingProp?.appraisalStatus ?? {
         fa: 'در انتظار تکمیل پرونده حقوقی و بازدید کارشناس',
         en: 'Pending Stage-2 legal dossier & site inspection',
       },
-      visitSchedule: '1404/09/24 · 10:00',
-      legalCompleted: currentState.legalDossierSubmitted,
+      visitSchedule: existingProp?.visitSchedule ?? '1404/09/24 · 10:00',
+      legalCompleted:
+        existingProp?.legalCompleted ?? currentState.legalDossierSubmitted,
+      propertyType: finalData.propertyType ? String(finalData.propertyType) : undefined,
+      currentLandUse: finalData.currentLandUse ? String(finalData.currentLandUse) : undefined,
+      currentState: finalData.currentState ? String(finalData.currentState) : undefined,
+      accessType: finalData.accessType ? String(finalData.accessType) : undefined,
+      ownershipStatus: finalData.ownershipStatus ? String(finalData.ownershipStatus) : undefined,
+      estimatedValue: finalData.estimatedValue ? String(finalData.estimatedValue) : undefined,
+      existingBuiltAreaSqm: finalData.existingBuiltAreaSqm
+        ? String(finalData.existingBuiltAreaSqm)
+        : undefined,
+      existingFloors: finalData.existingFloors ? String(finalData.existingFloors) : undefined,
+      notes: finalData.additionalNotes ? String(finalData.additionalNotes) : undefined,
+      legalDossier: existingProp?.legalDossier ?? currentState.landownerLegalDossier,
     };
     if (existingIdx >= 0) {
       nextProperties = nextProperties.map((p, i) =>
@@ -460,6 +519,73 @@ export function completeRoleOnboarding<R extends PanelRoleId>(
       );
     } else {
       nextProperties = [createdRecord, ...nextProperties];
+    }
+  }
+
+  let nextClientProjects = currentState.clientProjects;
+  if (role === 'client') {
+    const projectCity = String(finalData.projectCity ?? finalData.city ?? '').trim() || 'تهران';
+    const projectDistrict = String(finalData.projectDistrict ?? '').trim();
+    const projectProvince = String(finalData.projectProvince ?? finalData.province ?? '').trim();
+    const projectCountry = String(finalData.projectCountry ?? 'ایران').trim() || 'ایران';
+    const services = Array.isArray(finalData.servicesNeeded)
+      ? (finalData.servicesNeeded as ClientServiceId[])
+      : ['architecturalDesign' as ClientServiceId];
+    const customPrjId = 'prj-user-primary';
+    const existingIdx = nextClientProjects.findIndex((p) => p.id === customPrjId);
+    const existingPrj = existingIdx >= 0 ? nextClientProjects[existingIdx] : undefined;
+    const createdProject: ClientProjectRecord = {
+      id: customPrjId,
+      code: existingPrj?.code ?? 'RSM-PRJ-501',
+      title: {
+        fa: projectDistrict ? `پروژه معماری — ${projectCity} (${projectDistrict})` : `پروژه معماری — ${projectCity}`,
+        en: projectDistrict ? `Architecture Project — ${projectCity} (${projectDistrict})` : `Architecture Project — ${projectCity}`,
+      },
+      location: {
+        fa: [projectCountry, projectProvince, projectCity, projectDistrict].filter(Boolean).join('، '),
+        en: [projectCountry, projectProvince, projectCity, projectDistrict].filter(Boolean).join(', '),
+      },
+      createdAt: existingPrj?.createdAt ?? '1404/09/14',
+      status: existingPrj?.status ?? 'under_review',
+      progressPercent: existingPrj?.progressPercent ?? 34,
+      projectTypes: Array.isArray(finalData.projectTypes)
+        ? (finalData.projectTypes as ClientProjectTypeId[])
+        : ['residential'],
+      projectCountry,
+      projectProvince,
+      projectCity,
+      projectDistrict,
+      siteStatus: (finalData.siteStatus as ClientSiteStatusId) || 'landowner',
+      landAreaSqm: String(finalData.landAreaSqm ?? '500'),
+      targetFloorAreaSqm: finalData.targetFloorAreaSqm ? String(finalData.targetFloorAreaSqm) : undefined,
+      targetFloors: finalData.targetFloors ? String(finalData.targetFloors) : undefined,
+      propertyState: (finalData.propertyState as ClientPropertyStateId) || 'vacantLand',
+      projectStage: (finalData.projectStage as ClientProjectStageId) || 'architecturalDesign',
+      servicesNeeded: services,
+      startTimeline: (finalData.startTimeline as ClientStartTimeId) || '3months',
+      collaborationMode: (finalData.collaborationMode as ClientCollaborationId) || 'directContract',
+      budgetRange: (finalData.budgetRange as ClientBudgetId) || 'upTo100b',
+      hasPriorArchOrder: (finalData.hasPriorArchOrder as YesNoId) || 'no',
+      hasCurrentTeam: (finalData.hasCurrentTeam as YesNoId) || 'no',
+      documentsStatus: (finalData.documentsStatus as DocsStatusId) || 'no',
+      additionalNotes: finalData.additionalNotes ? String(finalData.additionalNotes) : undefined,
+      milestones:
+        existingPrj?.milestones ??
+        MOCK_CLIENT_MILESTONES.map((m, idx) => ({
+          ...m,
+          status: idx < 2 ? 'done' : idx === 2 ? 'current' : 'upcoming',
+          dateLabel: idx < 2 ? '1404/09/14' : '—',
+        })),
+      serviceTasks: buildTasksForServices(services),
+      deliverables: existingPrj?.deliverables ?? MOCK_CLIENT_DELIVERABLES,
+      virtualTourScenes: existingPrj?.virtualTourScenes ?? MOCK_VIRTUAL_TOUR_SCENES,
+    };
+    if (existingIdx >= 0) {
+      nextClientProjects = nextClientProjects.map((p, i) =>
+        i === existingIdx ? createdProject : p
+      );
+    } else {
+      nextClientProjects = [createdProject, ...nextClientProjects];
     }
   }
 
@@ -475,12 +601,208 @@ export function completeRoleOnboarding<R extends PanelRoleId>(
       [role]: finalData,
     },
     landownerProperties: nextProperties,
+    clientProjects: nextClientProjects,
+  });
+}
+
+function buildTasksForServices(
+  services: readonly ClientServiceId[]
+): readonly ClientServiceTask[] {
+  return services.map((serviceId, index) => {
+    const existing = MOCK_CLIENT_SERVICE_TASKS.find(
+      (task) => task.serviceId === serviceId
+    );
+    if (existing) return existing;
+    const fallbackStatus: ServiceTaskStatus =
+      index === 0 ? 'approved' : index === 1 ? 'in_progress' : 'pending';
+    return {
+      id: `srv-user-${serviceId}-${index}`,
+      serviceId,
+      status: fallbackStatus,
+      updatedAt: '1404/09/14 · 10:00',
+      leadName: { fa: 'تیم فنی رسمان', en: 'Rasman Technical Lead' },
+      note: {
+        fa: 'بر اساس پرسشنامه پروژه در صف برنامه‌ریزی فنی قرار گرفت.',
+        en: 'Queued in technical schedule based on project brief.',
+      },
+    };
   });
 }
 
 /* ============================================================================
    WORKSPACE INTERACTION MUTATIONS (ALL 6 ROLE DASHBOARDS)
    ============================================================================ */
+
+export interface NewClientProjectInput {
+  readonly projectTitle?: string;
+  readonly projectTypes: readonly ClientProjectTypeId[];
+  readonly projectCountry: string;
+  readonly projectProvince: string;
+  readonly projectCity: string;
+  readonly projectDistrict: string;
+  readonly siteStatus: ClientSiteStatusId;
+  readonly landAreaSqm: string;
+  readonly targetFloorAreaSqm?: string;
+  readonly targetFloors?: string;
+  readonly propertyState: ClientPropertyStateId;
+  readonly projectStage: ClientProjectStageId;
+  readonly servicesNeeded: readonly ClientServiceId[];
+  readonly startTimeline: ClientStartTimeId;
+  readonly collaborationMode: ClientCollaborationId;
+  readonly budgetRange: ClientBudgetId;
+  readonly hasPriorArchOrder?: YesNoId;
+  readonly hasCurrentTeam?: YesNoId;
+  readonly documentsStatus?: DocsStatusId;
+  readonly additionalNotes?: string;
+}
+
+export function addClientProject(input: NewClientProjectInput): string {
+  const id = `prj-${Date.now()}`;
+  const code = `RSM-PRJ-${Math.floor(410 + Math.random() * 580)}`;
+  const cityLabel = input.projectCity.trim() || 'تهران';
+  const districtLabel = input.projectDistrict.trim();
+  const customTitle = input.projectTitle?.trim();
+  const fallbackFa = districtLabel
+    ? `پروژه جدید — ${cityLabel} (${districtLabel})`
+    : `پروژه جدید — ${cityLabel}`;
+  const fallbackEn = districtLabel
+    ? `New Project — ${cityLabel} (${districtLabel})`
+    : `New Project — ${cityLabel}`;
+  const loc = [
+    input.projectCountry.trim(),
+    input.projectProvince.trim(),
+    cityLabel,
+    districtLabel,
+  ]
+    .filter(Boolean)
+    .join('، ');
+
+  const nextProject: ClientProjectRecord = {
+    id,
+    code,
+    title: {
+      fa: customTitle || fallbackFa,
+      en: customTitle || fallbackEn,
+    },
+    location: { fa: loc, en: loc },
+    createdAt: '1404/09/14',
+    status: 'under_review',
+    progressPercent: 18,
+    projectTypes: input.projectTypes,
+    projectCountry: input.projectCountry,
+    projectProvince: input.projectProvince,
+    projectCity: input.projectCity,
+    projectDistrict: input.projectDistrict,
+    siteStatus: input.siteStatus,
+    landAreaSqm: input.landAreaSqm,
+    targetFloorAreaSqm: input.targetFloorAreaSqm,
+    targetFloors: input.targetFloors,
+    propertyState: input.propertyState,
+    projectStage: input.projectStage,
+    servicesNeeded: input.servicesNeeded,
+    startTimeline: input.startTimeline,
+    collaborationMode: input.collaborationMode,
+    budgetRange: input.budgetRange,
+    hasPriorArchOrder: input.hasPriorArchOrder ?? 'no',
+    hasCurrentTeam: input.hasCurrentTeam ?? 'no',
+    documentsStatus: input.documentsStatus ?? 'no',
+    additionalNotes: input.additionalNotes,
+    milestones: MOCK_CLIENT_MILESTONES.map((m, idx) => ({
+      ...m,
+      status: idx === 0 ? 'done' : idx === 1 ? 'current' : 'upcoming',
+      dateLabel: idx === 0 ? '1404/09/14' : '—',
+    })),
+    serviceTasks: buildTasksForServices(input.servicesNeeded),
+    deliverables: MOCK_CLIENT_DELIVERABLES.slice(0, 1),
+    virtualTourScenes: MOCK_VIRTUAL_TOUR_SCENES,
+  };
+
+  persistState({
+    ...currentState,
+    clientProjects: [nextProject, ...currentState.clientProjects],
+  });
+  return id;
+}
+
+export function updateClientProject(
+  projectId: string,
+  input: NewClientProjectInput
+): void {
+  const cityLabel = input.projectCity.trim() || 'تهران';
+  const districtLabel = input.projectDistrict.trim();
+  const customTitle = input.projectTitle?.trim();
+  const loc = [
+    input.projectCountry.trim(),
+    input.projectProvince.trim(),
+    cityLabel,
+    districtLabel,
+  ]
+    .filter(Boolean)
+    .join('، ');
+
+  const nextProjects = currentState.clientProjects.map((project) => {
+    if (project.id !== projectId) return project;
+    return {
+      ...project,
+      title: customTitle
+        ? { fa: customTitle, en: customTitle }
+        : project.title,
+      location: { fa: loc, en: loc },
+      projectTypes: input.projectTypes,
+      projectCountry: input.projectCountry,
+      projectProvince: input.projectProvince,
+      projectCity: input.projectCity,
+      projectDistrict: input.projectDistrict,
+      siteStatus: input.siteStatus,
+      landAreaSqm: input.landAreaSqm,
+      targetFloorAreaSqm: input.targetFloorAreaSqm,
+      targetFloors: input.targetFloors,
+      propertyState: input.propertyState,
+      projectStage: input.projectStage,
+      servicesNeeded: input.servicesNeeded,
+      startTimeline: input.startTimeline,
+      collaborationMode: input.collaborationMode,
+      budgetRange: input.budgetRange,
+      hasPriorArchOrder: input.hasPriorArchOrder ?? project.hasPriorArchOrder ?? 'no',
+      hasCurrentTeam: input.hasCurrentTeam ?? project.hasCurrentTeam ?? 'no',
+      documentsStatus: input.documentsStatus ?? project.documentsStatus ?? 'no',
+      additionalNotes: input.additionalNotes,
+      serviceTasks: buildTasksForServices(input.servicesNeeded),
+    };
+  });
+
+  const nextRoleData: RoleSubmittedData = { ...currentState.roleData };
+  if (projectId === 'prj-user-primary' && nextRoleData.client) {
+    nextRoleData.client = {
+      ...nextRoleData.client,
+      projectTypes: [...input.projectTypes],
+      projectCountry: input.projectCountry,
+      projectProvince: input.projectProvince,
+      projectCity: input.projectCity,
+      projectDistrict: input.projectDistrict,
+      siteStatus: input.siteStatus,
+      landAreaSqm: input.landAreaSqm,
+      targetFloorAreaSqm: input.targetFloorAreaSqm ?? '',
+      targetFloors: input.targetFloors ?? '',
+      propertyState: input.propertyState,
+      projectStage: input.projectStage,
+      servicesNeeded: [...input.servicesNeeded],
+      startTimeline: input.startTimeline,
+      collaborationMode: input.collaborationMode,
+      budgetRange: input.budgetRange,
+      hasPriorArchOrder: input.hasPriorArchOrder ?? nextRoleData.client.hasPriorArchOrder,
+      hasCurrentTeam: input.hasCurrentTeam ?? nextRoleData.client.hasCurrentTeam,
+      documentsStatus: input.documentsStatus ?? nextRoleData.client.documentsStatus,
+      additionalNotes: input.additionalNotes ?? '',
+    };
+  }
+
+  persistState({
+    ...currentState,
+    clientProjects: nextProjects,
+    roleData: nextRoleData,
+  });
+}
 
 export function bookPanelMeeting(meeting: Omit<PanelMeetingItem, 'id' | 'status'>): void {
   const newItem: PanelMeetingItem = {
@@ -503,21 +825,47 @@ export function cancelPanelMeeting(id: string): void {
   });
 }
 
+export function bookInvestorMeeting(
+  meeting: Omit<PanelMeetingItem, 'id' | 'status'>
+): void {
+  const newItem: PanelMeetingItem = {
+    ...meeting,
+    id: `inv-mtg-${Date.now()}`,
+    status: 'pending',
+  };
+  persistState({
+    ...currentState,
+    investorMeetings: [newItem, ...currentState.investorMeetings],
+  });
+}
+
+export function cancelInvestorMeeting(id: string): void {
+  persistState({
+    ...currentState,
+    investorMeetings: currentState.investorMeetings.map((m) =>
+      m.id === id ? { ...m, status: 'cancelled' } : m
+    ),
+  });
+}
+
 export function saveLandownerLegalDossier(data: LandownerLegalDossierData): void {
   persistState({
     ...currentState,
     landownerLegalDossier: data,
     legalDossierSubmitted: true,
     landownerProperties: currentState.landownerProperties.map((prop, index) =>
-      index === 0 ? { ...prop, legalCompleted: true } : prop
+      index === 0 ? { ...prop, legalCompleted: true, legalDossier: data } : prop
     ),
   });
 }
 
-export function addLandownerProperty(input: {
+export interface LandownerPropertyPayload {
   readonly title: string;
   readonly location: string;
   readonly areaSqm: string;
+  readonly province?: string;
+  readonly city?: string;
+  readonly district?: string;
   readonly propertyType?: string;
   readonly currentLandUse?: string;
   readonly currentState?: string;
@@ -527,19 +875,35 @@ export function addLandownerProperty(input: {
   readonly existingBuiltAreaSqm?: string;
   readonly existingFloors?: string;
   readonly notes?: string;
-}): void {
+  readonly legalDossier?: LandownerLegalDossierData;
+}
+
+export function addLandownerProperty(input: LandownerPropertyPayload): string {
+  const id = `prop-${Date.now()}`;
+  const hasCompleteLegal = Boolean(
+    input.legalDossier?.exactAddress?.trim() &&
+      input.legalDossier?.postalCode?.trim().length === 10
+  );
   const nextRecord: LandownerPropertyRecord = {
-    id: `prop-${Date.now()}`,
+    id,
     code: `RSM-LND-${Math.floor(510 + Math.random() * 480)}`,
     title: { fa: input.title, en: input.title },
     location: { fa: input.location, en: input.location },
+    province: input.province,
+    city: input.city,
+    district: input.district,
     areaSqm: input.areaSqm,
-    appraisalStatus: {
-      fa: 'ثبت اولیه شد — در صف کارشناسی فنی',
-      en: 'Registered — queued for technical appraisal',
-    },
+    appraisalStatus: hasCompleteLegal
+      ? {
+          fa: 'پرونده کامل ثبت شد — در صف کارشناسی فنی',
+          en: 'Full dossier submitted — queued for technical appraisal',
+        }
+      : {
+          fa: 'ثبت اولیه شد — در انتظار تکمیل پرونده حقوقی',
+          en: 'Registered — awaiting legal dossier completion',
+        },
     visitSchedule: '1404/09/28 · 11:30',
-    legalCompleted: false,
+    legalCompleted: hasCompleteLegal,
     propertyType: input.propertyType,
     currentLandUse: input.currentLandUse,
     currentState: input.currentState,
@@ -549,10 +913,48 @@ export function addLandownerProperty(input: {
     existingBuiltAreaSqm: input.existingBuiltAreaSqm,
     existingFloors: input.existingFloors,
     notes: input.notes,
+    legalDossier: input.legalDossier,
   };
   persistState({
     ...currentState,
     landownerProperties: [nextRecord, ...currentState.landownerProperties],
+  });
+  return id;
+}
+
+export function updateLandownerProperty(
+  propertyId: string,
+  input: LandownerPropertyPayload
+): void {
+  const hasCompleteLegal = Boolean(
+    input.legalDossier?.exactAddress?.trim() &&
+      input.legalDossier?.postalCode?.trim().length === 10
+  );
+  persistState({
+    ...currentState,
+    landownerProperties: currentState.landownerProperties.map((prop) => {
+      if (prop.id !== propertyId) return prop;
+      return {
+        ...prop,
+        title: { fa: input.title, en: input.title },
+        location: { fa: input.location, en: input.location },
+        province: input.province,
+        city: input.city,
+        district: input.district,
+        areaSqm: input.areaSqm,
+        propertyType: input.propertyType,
+        currentLandUse: input.currentLandUse,
+        currentState: input.currentState,
+        accessType: input.accessType,
+        ownershipStatus: input.ownershipStatus,
+        estimatedValue: input.estimatedValue,
+        existingBuiltAreaSqm: input.existingBuiltAreaSqm,
+        existingFloors: input.existingFloors,
+        notes: input.notes,
+        legalDossier: input.legalDossier ?? prop.legalDossier,
+        legalCompleted: hasCompleteLegal ? true : prop.legalCompleted,
+      };
+    }),
   });
 }
 
@@ -566,6 +968,15 @@ export function respondToLandownerProposal(
       ...currentState.proposalStatuses,
       [proposalId]: status,
     },
+  });
+}
+
+export function cancelLandownerProposalNegotiation(proposalId: string): void {
+  const nextStatuses = { ...currentState.proposalStatuses };
+  delete nextStatuses[proposalId];
+  persistState({
+    ...currentState,
+    proposalStatuses: nextStatuses,
   });
 }
 

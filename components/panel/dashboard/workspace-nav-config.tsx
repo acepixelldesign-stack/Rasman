@@ -8,12 +8,9 @@ import {
   Building2,
   Calendar,
   CalendarDays,
-  Clock,
   Compass,
   Eye,
-  FileBarChart2,
-  FileCheck2,
-  FileText,
+  FolderKanban,
   GraduationCap,
   Handshake,
   Landmark,
@@ -80,9 +77,7 @@ export function getRoleNavItems(
     case 'client':
       return [
         accountEntry,
-        { id: 'timeline', label: nav.timeline, icon: Clock },
-        { id: 'deliverables', label: nav.deliverables, icon: FileText },
-        { id: 'virtualTour', label: nav.virtualTour, icon: Eye },
+        { id: 'projects', label: nav.projects, icon: FolderKanban },
         { id: 'meetings', label: nav.meetings, icon: Calendar },
         notificationsEntry,
       ];
@@ -90,7 +85,6 @@ export function getRoleNavItems(
       return [
         accountEntry,
         { id: 'properties', label: nav.properties, icon: Building2 },
-        { id: 'legalDossier', label: nav.legalDossier, icon: FileCheck2 },
         { id: 'proposals', label: nav.proposals, icon: Handshake },
         notificationsEntry,
       ];
@@ -99,7 +93,7 @@ export function getRoleNavItems(
         accountEntry,
         { id: 'profile', label: nav.profile, icon: TrendingUp },
         { id: 'opportunities', label: nav.opportunities, icon: Compass },
-        { id: 'feasibility', label: nav.feasibility, icon: FileBarChart2 },
+        { id: 'feasibility', label: nav.feasibility, icon: Calendar },
         notificationsEntry,
       ];
     case 'designer':

@@ -491,9 +491,6 @@ export function PanelWorkspaceShell() {
               dict={dict}
               state={state}
               activeSection={activeSection as ClientSectionId}
-              onNavigateSection={(sec) => {
-                if (sec !== 'overview') setActiveWorkspaceSection(sec);
-              }}
             />
           ) : activeRole === 'landowner' ? (
             <LandownerDashboard

@@ -81,7 +81,7 @@ export default function RootLayout({
       dir="ltr"
       suppressHydrationWarning
     >
-      <head>
+      <head suppressHydrationWarning>
         <script
           id="rasman-theme-init"
           dangerouslySetInnerHTML={{ __html: themeInitScript }}

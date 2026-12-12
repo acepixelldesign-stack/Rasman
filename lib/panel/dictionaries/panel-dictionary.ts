@@ -322,13 +322,10 @@ export interface PanelDictionary {
       readonly overview: string;
       readonly notifications: string;
       // Client
-      readonly timeline: string;
-      readonly deliverables: string;
-      readonly virtualTour: string;
+      readonly projects: string;
       readonly meetings: string;
       // Landowner
       readonly properties: string;
-      readonly legalDossier: string;
       readonly proposals: string;
       // Investor
       readonly profile: string;
@@ -348,6 +345,7 @@ export interface PanelDictionary {
     };
     readonly accountInfo: {
       readonly title: string;
+      readonly editTitle: string;
       readonly subtitle: string;
       readonly avatarHeading: string;
       readonly avatarHint: string;
@@ -356,7 +354,7 @@ export interface PanelDictionary {
       readonly changeAvatarCta: string;
       readonly removeAvatarCta: string;
       readonly identityHeading: string;
-      readonly roleDetailsHeading: string;
+      readonly legalInfoHeading: string;
       readonly editCta: string;
       readonly savedToast: string;
       readonly noRoleData: string;
@@ -364,6 +362,25 @@ export interface PanelDictionary {
       readonly noOtherRolesHint: string;
     };
     readonly client: {
+      readonly projectsTitle: string;
+      readonly projectsSubtitle: string;
+      readonly registerProjectCta: string;
+      readonly editProjectCta: string;
+      readonly backToProjectsCta: string;
+      readonly projectWizardStep1Title: string;
+      readonly projectWizardStep2Title: string;
+      readonly projectTitleLabel: string;
+      readonly projectTitlePlaceholder: string;
+      readonly projectCodeLabel: string;
+      readonly projectProgressLabel: string;
+      readonly projectSpecsHeading: string;
+      readonly projectCreatedToast: string;
+      readonly projectUpdatedToast: string;
+      readonly projectStatuses: {
+        readonly in_progress: string;
+        readonly under_review: string;
+        readonly approved: string;
+      };
       readonly dossierTimelineTitle: string;
       readonly dossierTimelineSubtitle: string;
       readonly milestones: Record<ClientMilestoneId, string>;
@@ -402,6 +419,16 @@ export interface PanelDictionary {
       readonly propertiesTitle: string;
       readonly propertiesSubtitle: string;
       readonly addPropertyCta: string;
+      readonly backToPropertiesCta: string;
+      readonly editPropertyCta: string;
+      readonly propertyDetailTitle: string;
+      readonly wizardStep1Title: string;
+      readonly wizardStep2Title: string;
+      readonly locationSpecsHeading: string;
+      readonly legalSpecsHeading: string;
+      readonly legalCompletedLabel: string;
+      readonly legalPendingLabel: string;
+      readonly propertySavedToast: string;
       readonly legalDossierTitle: string;
       readonly legalDossierSubtitle: string;
       readonly mapPickerTitle: string;
@@ -427,6 +454,10 @@ export interface PanelDictionary {
       readonly proposalsSubtitle: string;
       readonly acceptProposalCta: string;
       readonly negotiateProposalCta: string;
+      readonly cancelNegotiationCta: string;
+      readonly confirmProposalTitle: string;
+      readonly confirmProposalMessage: string;
+      readonly confirmProposalCta: string;
       readonly proposalAcceptedLabel: string;
       readonly proposalNegotiatingLabel: string;
     };
@@ -434,12 +465,19 @@ export interface PanelDictionary {
       readonly profileTitle: string;
       readonly profileSubtitle: string;
       readonly editProfileCta: string;
+      readonly goalCardEyebrow: string;
+      readonly mandateCardEyebrow: string;
+      readonly sectorsCardTitle: string;
+      readonly servicesCardTitle: string;
       readonly opportunitiesTitle: string;
       readonly opportunitiesSubtitle: string;
       readonly expressInterestCta: string;
       readonly interestRecordedLabel: string;
       readonly feasibilityTitle: string;
       readonly feasibilitySubtitle: string;
+      readonly meetingsHeading: string;
+      readonly bookMeetingTitle: string;
+      readonly upcomingSessionsTitle: string;
       readonly requestMeetingCta: string;
       readonly roiLabel: string;
       readonly capitalRequiredLabel: string;
@@ -452,6 +490,8 @@ export interface PanelDictionary {
       readonly verificationStatusPending: string;
       readonly matrixTitle: string;
       readonly matrixSubtitle: string;
+      readonly editSkillsCta: string;
+      readonly specialtiesHeading: string;
       readonly portfolioHeading: string;
       readonly portfolioSaveCta: string;
       readonly callsTitle: string;
@@ -464,6 +504,9 @@ export interface PanelDictionary {
     readonly student: {
       readonly pathTitle: string;
       readonly pathSubtitle: string;
+      readonly editPathCta: string;
+      readonly academicProfileHeading: string;
+      readonly softwaresHeading: string;
       readonly interestsHeading: string;
       readonly visitsTitle: string;
       readonly visitsSubtitle: string;
@@ -479,6 +522,8 @@ export interface PanelDictionary {
       readonly restoreSampleCta: string;
       readonly eventsTitle: string;
       readonly eventsSubtitle: string;
+      readonly editInterestsCta: string;
+      readonly profileSummaryHeading: string;
       readonly rsvpCta: string;
       readonly rsvpedLabel: string;
       readonly matchedInterestsLabel: string;
@@ -1221,17 +1266,14 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
     nav: {
       overview: 'نمای کلی',
       notifications: 'اعلان‌ها',
-      timeline: 'تایم‌لاین و خدمات',
-      deliverables: 'مدارک و فایل‌ها',
-      virtualTour: 'تور مجازی ۳۶۰°',
+      projects: 'پروژه‌ها',
       meetings: 'جلسات و مشاوره',
-      properties: 'املاک ثبت‌شده',
-      legalDossier: 'پرونده حقوقی و نقشه',
+      properties: 'املاک و پرونده حقوقی',
       proposals: 'کارشناسی و پیشنهادها',
       profile: 'پروفایل سرمایه‌گذاری',
       opportunities: 'فرصت‌های سرمایه‌گذاری',
-      feasibility: 'امکان‌سنجی و جلسات',
-      skillsMatrix: 'پروفایل و ماتریس مهارت',
+      feasibility: 'جلسات و مشاوره',
+      skillsMatrix: 'مهارت‌ها',
       calls: 'فراخوان‌های همکاری',
       learningPath: 'مسیر ارتقای مهارت',
       scientificVisits: 'بازدیدهای علمی و کمپ‌ها',
@@ -1241,8 +1283,9 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
     },
     accountInfo: {
       title: 'اطلاعات کاربری و مشخصات ثبت‌نام',
+      editTitle: 'ویرایش اطلاعات کاربری',
       subtitle:
-        'مشاهده و ویرایش جامع اطلاعات هویتی، تصویر پروفایل و جزئیات پرسشنامه نقش فعال شما',
+        'مشاهده و ویرایش اطلاعات هویتی، تصویر پروفایل و اطلاعات حقوقی (در صورت ثبت)',
       avatarHeading: 'تصویر پروفایل',
       avatarHint: 'فرمت‌های JPG، PNG یا WebP تا حداکثر ۵ مگابایت',
       uploadAvatarCta: 'افزودن عکس پروفایل',
@@ -1250,7 +1293,7 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
       changeAvatarCta: 'تغییر عکس',
       removeAvatarCta: 'حذف عکس',
       identityHeading: 'اطلاعات هویتی و تماس',
-      roleDetailsHeading: 'جزئیات ثبت‌شده در پرسشنامه نقش فعال',
+      legalInfoHeading: 'اطلاعات حقوقی',
       editCta: 'ویرایش اطلاعات',
       savedToast: 'تغییرات اطلاعات کاربری با موفقیت ذخیره شد.',
       noRoleData: 'هنوز اطلاعاتی برای این نقش ثبت نشده است.',
@@ -1258,6 +1301,26 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
       noOtherRolesHint: 'نقش دیگری ثبت نکرده‌اید',
     },
     client: {
+      projectsTitle: 'پروژه‌های معماری شما',
+      projectsSubtitle:
+        'ثبت پروژه جدید و پیگیری تایم‌لاین، مدارک تحویلی و تور مجازی ۳۶۰° هر پروژه',
+      registerProjectCta: 'ثبت پروژه',
+      editProjectCta: 'ویرایش پروژه',
+      backToProjectsCta: 'بازگشت به لیست پروژه‌ها',
+      projectWizardStep1Title: 'اطلاعات مکانی و مشخصات پروژه',
+      projectWizardStep2Title: 'خدمات موردنیاز، بودجه و شرایط',
+      projectTitleLabel: 'عنوان پروژه',
+      projectTitlePlaceholder: 'مثلاً ویلای حیاط‌محور لواسان',
+      projectCodeLabel: 'کد پرونده',
+      projectProgressLabel: 'پیشرفت کل پرونده',
+      projectSpecsHeading: 'مشخصات ثبت‌شده پروژه',
+      projectCreatedToast: 'پروژه جدید شما با موفقیت ثبت شد و در حال بررسی فنی است.',
+      projectUpdatedToast: 'تغییرات مشخصات پروژه با موفقیت ذخیره شد.',
+      projectStatuses: {
+        in_progress: 'در حال اجرا',
+        under_review: 'در حال بررسی',
+        approved: 'تایید نهایی',
+      },
       dossierTimelineTitle: 'تایم‌لاین ۶ مرحله‌ای وضعیت پرونده',
       dossierTimelineSubtitle:
         'پیگیری شفاف پیشرفت پرونده از ثبت اولیه تا تثبیت قرارداد',
@@ -1312,10 +1375,20 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
       },
     },
     landowner: {
-      propertiesTitle: 'املاک و زمین‌های ثبت‌شده',
+      propertiesTitle: 'املاک ثبت‌شده و پرونده‌های حقوقی',
       propertiesSubtitle:
-        'مدیریت املاک، وضعیت کارشناسی فنی و پیگیری پیشنهادهای مشارکت',
-      addPropertyCta: '+ ثبت ملک جدید',
+        'مدیریت املاک، تکمیل پرونده حقوقی و مکانی و پیگیری کارشناسی فنی هر ملک',
+      addPropertyCta: 'ثبت ملک جدید',
+      backToPropertiesCta: 'بازگشت به لیست املاک',
+      editPropertyCta: 'ویرایش اطلاعات ملک',
+      propertyDetailTitle: 'پرونده کامل ملک',
+      wizardStep1Title: 'مرحله اول: مشخصات فنی و موقعیت زمین',
+      wizardStep2Title: 'مرحله دوم: پرونده حقوقی، نقشه و مدارک',
+      locationSpecsHeading: 'مشخصات کالبدی و مکانی',
+      legalSpecsHeading: 'وضعیت حقوقی، نقشه و انشعابات',
+      legalCompletedLabel: 'پرونده حقوقی تکمیل شده',
+      legalPendingLabel: 'نیازمند تکمیل حقوقی',
+      propertySavedToast: 'اطلاعات ملک و پرونده حقوقی با موفقیت ذخیره شد.',
       legalDossierTitle: 'تکمیل پرونده حقوقی و مکانی (مرحله دوم)',
       legalDossierSubtitle:
         'تعیین مختصات دقیق روی نقشه، کدپستی، اطلاعات سند، انشعابات و بارگذاری مستندات',
@@ -1334,7 +1407,7 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
       archPlanDocLabel: 'نقشه معماری (در صورت وجود)',
       uploadFileCta: 'انتخاب فایل',
       fileAttachedLabel: 'فایل پیوست شد',
-      saveLegalCta: 'ثبت پرونده حقوقی و مکانی',
+      saveLegalCta: 'ثبت ملک و پرونده حقوقی',
       legalSavedNotice: 'اطلاعات حقوقی و مکانی با موفقیت ذخیره و برای کارشناسی ارسال شد.',
       appraisalTitle: 'وضعیت کارشناسی زمین',
       siteVisitTitle: 'زمان‌بندی بازدید حضوری کارشناسان',
@@ -1342,22 +1415,33 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
       proposalsSubtitle: 'بررسی شرایط پیشنهادی و اعلام آمادگی برای مذاکره',
       acceptProposalCta: 'تایید اولیه',
       negotiateProposalCta: 'درخواست مذاکره',
+      cancelNegotiationCta: 'لغو درخواست مذاکره',
+      confirmProposalTitle: 'تایید نهایی موافقت اولیه',
+      confirmProposalMessage:
+        'پس از تایید اولیه، این پیشنهاد برای هماهنگی حقوقی و قرارداد به تیم رسمان ارجاع می‌شود و گزینه‌های تغییر لغو خواهند شد. آیا مطمئن هستید؟',
+      confirmProposalCta: 'بله، تایید اولیه ثبت شود',
       proposalAcceptedLabel: 'تایید اولیه ثبت شد',
       proposalNegotiatingLabel: 'در حال مذاکره',
     },
     investor: {
       profileTitle: 'پروفایل و ترجیحات سرمایه‌گذاری',
-      profileSubtitle: 'خلاصه حوزه‌های هدف، بازه سرمایه و افق زمانی شما',
+      profileSubtitle: 'خلاصه اهداف سرمایه‌گذاری، بازه سرمایه، نقش و افق زمانی شما',
       editProfileCta: 'ویرایش ترجیحات',
+      goalCardEyebrow: 'هدف سرمایه‌گذاری',
+      mandateCardEyebrow: 'الگوی مالی و نقش',
+      sectorsCardTitle: 'حوزه‌های هدف سرمایه‌گذاری',
+      servicesCardTitle: 'خدمات انتخاب‌شده از رسمان',
       opportunitiesTitle: 'کارتابل فرصت‌های سرمایه‌گذاری کارشناسی‌شده',
       opportunitiesSubtitle:
         'پروژه‌های منتخب متناسب با ترجیحات و ظرفیت سرمایه‌گذاری شما',
       expressInterestCta: 'اعلام علاقه‌مندی و دریافت جزییات',
       interestRecordedLabel: 'در لیست بررسی شما ثبت شد',
-      feasibilityTitle: 'گزارش‌های امکان‌سنجی اقتصادی',
-      feasibilitySubtitle:
-        'تحلیل بازدهی، برآورد هزینه ساخت و سناریوهای بهره‌برداری',
-      requestMeetingCta: 'رزرو جلسه بررسی با تیم رسمان',
+      feasibilityTitle: 'جلسات و مشاوره',
+      feasibilitySubtitle: 'هماهنگی جلسات حضوری در دفتر رسمان یا مشاوره آنلاین سرمایه‌گذاری',
+      meetingsHeading: 'جلسات بررسی و مشاوره سرمایه‌گذاری',
+      bookMeetingTitle: 'رزرو جلسه جدید',
+      upcomingSessionsTitle: 'جلسات',
+      requestMeetingCta: 'درخواست جلسه',
       roiLabel: 'بازده سالانه برآوردی',
       capitalRequiredLabel: 'سرمایه موردنیاز',
       horizonLabel: 'افق اجرا',
@@ -1370,6 +1454,8 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
       matrixTitle: 'ماتریس مهارت‌های نرم‌افزاری و تخصص‌ها',
       matrixSubtitle:
         'بر اساس اطلاعات ثبت‌شده در پرسشنامه حرفه‌ای شما',
+      editSkillsCta: 'ویرایش مهارت‌ها',
+      specialtiesHeading: 'زمینه‌های تخصصی فعالیت',
       portfolioHeading: 'لینک پورتفولیو و وب‌سایت',
       portfolioSaveCta: 'به‌روزرسانی لینک‌ها',
       callsTitle: 'فراخوان‌های همکاری و پروژه‌های برون‌سپاری‌شده',
@@ -1382,6 +1468,9 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
     student: {
       pathTitle: 'مسیرهای پیشنهادی ارتقای مهارت',
       pathSubtitle: 'برنامه‌های آموزشی پیشنهادی متناسب با علایق و نیازهای شما',
+      editPathCta: 'ویرایش مسیر و مهارت‌ها',
+      academicProfileHeading: 'اطلاعات تحصیلی و دانشگاهی',
+      softwaresHeading: 'نرم‌افزارها و سطح تسلط',
       interestsHeading: 'علایق تخصصی و مهارت‌های انتخاب‌شده',
       visitsTitle: 'بازدیدهای علمی و کمپ‌های آموزشی پیش‌رو',
       visitsSubtitle: 'رویدادهای میدانی متناسب با شهر و حوزه‌های موردعلاقه شما',
@@ -1397,6 +1486,8 @@ const FA_PANEL_DICTIONARY: PanelDictionary = {
       restoreSampleCta: 'بازیابی آیتم‌های پیشنهادی',
       eventsTitle: 'تقویم رویدادها و نمایشگاه‌های معماری',
       eventsSubtitle: 'مرتبط با ۵ حوزه علاقه‌مندی انتخاب‌شده شما',
+      editInterestsCta: 'ویرایش علاقه‌مندی‌ها',
+      profileSummaryHeading: 'اطلاعات عمومی و انگیزه',
       rsvpCta: 'ثبت یادآور حضور',
       rsvpedLabel: 'در تقویم شما ثبت شد',
       matchedInterestsLabel: 'علایق انتخاب‌شده شما',
@@ -2146,17 +2237,14 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
     nav: {
       overview: 'Overview',
       notifications: 'Notifications',
-      timeline: 'Timeline & Services',
-      deliverables: 'Deliverables',
-      virtualTour: '360° Virtual Tour',
+      projects: 'Projects',
       meetings: 'Meetings',
-      properties: 'Registered Properties',
-      legalDossier: 'Legal & Map Dossier',
+      properties: 'Properties & Legal Dossier',
       proposals: 'Appraisal & Offers',
       profile: 'Investment Profile',
       opportunities: 'Opportunities',
-      feasibility: 'Feasibility & Meetings',
-      skillsMatrix: 'Profile & Skills Matrix',
+      feasibility: 'Meetings & Consultation',
+      skillsMatrix: 'Skills',
       calls: 'Collaboration Calls',
       learningPath: 'Skill Tracks',
       scientificVisits: 'Site Visits & Camps',
@@ -2166,8 +2254,9 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
     },
     accountInfo: {
       title: 'Account & Registration Profile',
+      editTitle: 'Edit Account Information',
       subtitle:
-        'View and edit your personal details, profile photo, and full questionnaire record for your active role',
+        'View and edit your identity details, profile photo, and legal entity information (if provided)',
       avatarHeading: 'Profile Photo',
       avatarHint: 'JPG, PNG or WebP up to 5 MB',
       uploadAvatarCta: 'Upload Profile Photo',
@@ -2175,7 +2264,7 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
       changeAvatarCta: 'Change Photo',
       removeAvatarCta: 'Remove Photo',
       identityHeading: 'Identity & Contact Information',
-      roleDetailsHeading: 'Submitted Active Role Questionnaire',
+      legalInfoHeading: 'Legal Entity Information',
       editCta: 'Edit Details',
       savedToast: 'Your account details have been updated.',
       noRoleData: 'No questionnaire data has been recorded for this role yet.',
@@ -2183,6 +2272,27 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
       noOtherRolesHint: 'No additional roles registered yet',
     },
     client: {
+      projectsTitle: 'Your Architectural Projects',
+      projectsSubtitle:
+        'Register a new project and track milestones, deliverables, and 360° tours per dossier',
+      registerProjectCta: 'Register Project',
+      editProjectCta: 'Edit Project',
+      backToProjectsCta: 'Back to Projects',
+      projectWizardStep1Title: 'Location & Architectural Brief',
+      projectWizardStep2Title: 'Services, Budget & Conditions',
+      projectTitleLabel: 'Project Title',
+      projectTitlePlaceholder: 'e.g. Lavasan Courtyard Villa',
+      projectCodeLabel: 'Dossier Code',
+      projectProgressLabel: 'Overall Dossier Progress',
+      projectSpecsHeading: 'Registered Project Specifications',
+      projectCreatedToast:
+        'Your new project has been registered and queued for review.',
+      projectUpdatedToast: 'Project specifications have been updated.',
+      projectStatuses: {
+        in_progress: 'In Progress',
+        under_review: 'Under Review',
+        approved: 'Approved',
+      },
       dossierTimelineTitle: '6-Stage Project Dossier Timeline',
       dossierTimelineSubtitle:
         'Transparent tracking from initial brief through contract finalization',
@@ -2237,10 +2347,20 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
       },
     },
     landowner: {
-      propertiesTitle: 'Registered Land & Properties',
+      propertiesTitle: 'Registered Properties & Legal Dossiers',
       propertiesSubtitle:
-        'Manage listed sites, technical appraisals, and joint-venture proposals',
-      addPropertyCta: '+ Register Another Property',
+        'Manage properties, complete Stage-2 legal & map dossiers, and track site appraisals',
+      addPropertyCta: 'Register Property',
+      backToPropertiesCta: 'Back to Properties',
+      editPropertyCta: 'Edit Property Details',
+      propertyDetailTitle: 'Full Property Dossier',
+      wizardStep1Title: 'Step 1: Site & Technical Specifications',
+      wizardStep2Title: 'Step 2: Legal Dossier, Map & Scans',
+      locationSpecsHeading: 'Physical & Site Specifications',
+      legalSpecsHeading: 'Legal Status, Location & Utilities',
+      legalCompletedLabel: 'Legal Dossier Complete',
+      legalPendingLabel: 'Legal Dossier Pending',
+      propertySavedToast: 'Property and legal dossier details saved successfully.',
       legalDossierTitle: 'Stage-2 Legal & Location Dossier',
       legalDossierSubtitle:
         'Pin exact map coordinates, postal code, deed status, utilities, and legal scans',
@@ -2259,7 +2379,7 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
       archPlanDocLabel: 'Architectural Drawings (if any)',
       uploadFileCta: 'Attach File',
       fileAttachedLabel: 'Attached',
-      saveLegalCta: 'Submit Legal & Map Dossier',
+      saveLegalCta: 'Save Property & Legal Dossier',
       legalSavedNotice:
         'Legal & location dossier saved and queued for technical verification.',
       appraisalTitle: 'Technical Land Appraisal',
@@ -2268,22 +2388,33 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
       proposalsSubtitle: 'Review vetted joint-venture and acquisition offers',
       acceptProposalCta: 'Preliminary Accept',
       negotiateProposalCta: 'Request Negotiation',
+      cancelNegotiationCta: 'Cancel Negotiation',
+      confirmProposalTitle: 'Confirm Preliminary Acceptance',
+      confirmProposalMessage:
+        'Confirming locks your preliminary acceptance and forwards this offer to Rasman legal team. Action buttons for this offer will be removed. Continue?',
+      confirmProposalCta: 'Confirm Preliminary Accept',
       proposalAcceptedLabel: 'Preliminary Acceptance Sent',
       proposalNegotiatingLabel: 'In Negotiation',
     },
     investor: {
       profileTitle: 'Investment Mandate & Preferences',
-      profileSubtitle: 'Summary of your target sectors, capital bracket, and horizon',
+      profileSubtitle: 'Summary of your investment goals, capital bracket, role, and horizon',
       editProfileCta: 'Edit Mandate',
+      goalCardEyebrow: 'Investment Objective',
+      mandateCardEyebrow: 'Capital & Mandate',
+      sectorsCardTitle: 'Target Investment Sectors',
+      servicesCardTitle: 'Commissioned Rasman Services',
       opportunitiesTitle: 'Curated Vetted Investment Opportunities',
       opportunitiesSubtitle:
         'Architecturally vetted projects aligned with your investment criteria',
       expressInterestCta: 'Express Interest & Unlock Brief',
       interestRecordedLabel: 'Shortlisted in Your Pipeline',
-      feasibilityTitle: 'Economic Feasibility Reports',
-      feasibilitySubtitle:
-        'Yield modeling, construction CAPEX breakdowns, and operating scenarios',
-      requestMeetingCta: 'Book Review Session with Rasman',
+      feasibilityTitle: 'Meetings & Consultation',
+      feasibilitySubtitle: 'Schedule in-person studio consultations or online investment review sessions',
+      meetingsHeading: 'Investment Review Sessions',
+      bookMeetingTitle: 'Book a New Session',
+      upcomingSessionsTitle: 'Sessions',
+      requestMeetingCta: 'Request Meeting',
       roiLabel: 'Projected Annual ROI',
       capitalRequiredLabel: 'Required Capital',
       horizonLabel: 'Delivery Horizon',
@@ -2295,6 +2426,8 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
       verificationStatusPending: 'Portfolio Under Review by Rasman Technical Jury',
       matrixTitle: 'Software Proficiency Matrix & Specialties',
       matrixSubtitle: 'Synced from your professional onboarding profile',
+      editSkillsCta: 'Edit Skills',
+      specialtiesHeading: 'Areas of Specialization',
       portfolioHeading: 'Portfolio & Professional Links',
       portfolioSaveCta: 'Update Links',
       callsTitle: 'Open Collaboration Calls & Outsourced Briefs',
@@ -2307,6 +2440,9 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
     student: {
       pathTitle: 'Recommended Skill Upgrade Tracks',
       pathSubtitle: 'Curated architectural learning modules aligned to your needs',
+      editPathCta: 'Edit Roadmap & Skills',
+      academicProfileHeading: 'Academic Profile',
+      softwaresHeading: 'Software Proficiency',
       interestsHeading: 'Selected Specialties & Skill Goals',
       visitsTitle: 'Upcoming Scientific Site Visits & Camps',
       visitsSubtitle: 'Field visits matched to your city and architectural interests',
@@ -2322,6 +2458,8 @@ const EN_PANEL_DICTIONARY: PanelDictionary = {
       restoreSampleCta: 'Restore Curated Picks',
       eventsTitle: 'Architecture Events & Exhibitions Calendar',
       eventsSubtitle: 'Curated around your 5 selected areas of architectural interest',
+      editInterestsCta: 'Edit Interests',
+      profileSummaryHeading: 'Background & Motivations',
       rsvpCta: 'Save to Calendar',
       rsvpedLabel: 'Saved to Calendar',
       matchedInterestsLabel: 'Your Selected Interests',

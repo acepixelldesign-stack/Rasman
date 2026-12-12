@@ -141,8 +141,8 @@ export function PodcastSidebar({
         </button>
       </div>
 
-      {/* Vertical Sliding Body: Categories List OR Podcasts List (24px side padding) */}
-      <SmoothVerticalPane className="flex-1 overflow-y-auto px-6 pb-4">
+      {/* Vertical Sliding Body: Categories List OR Podcasts List (24px padding on all sides) */}
+      <SmoothVerticalPane className="flex-1 overflow-y-auto p-6">
         <AnimatePresence mode="wait" initial={false}>
           {isCategoryOpen ? (
             <motion.div
@@ -171,7 +171,7 @@ export function PodcastSidebar({
                 initial="hidden"
                 animate="visible"
                 exit="exit"
-                className="flex flex-col items-start gap-3 pt-1 pb-2"
+                className="flex flex-col items-start gap-3"
               >
                 {PODCAST_CATEGORIES.map((category) => {
                   const isActive = category.id === activeCategory;
@@ -233,7 +233,7 @@ export function PodcastSidebar({
                   },
                 },
               }}
-              className="flex flex-col overflow-hidden pt-4"
+              className="flex flex-col overflow-hidden"
             >
               <ul className="flex flex-col divide-y divide-[var(--grid-line)]">
                 {podcasts.map((podcast) => {
@@ -244,7 +244,7 @@ export function PodcastSidebar({
                     <li
                       key={podcast.id}
                       data-podcast-anim="sidebar-item"
-                      className="py-3.5 first:pt-1"
+                      className="py-4 first:pt-0 last:pb-0"
                     >
                       <button
                         type="button"

@@ -492,7 +492,6 @@ export function NavigationDrawer({
                       src={MENU_EMBLEM_SRC}
                       alt={dictionary.brand.logotype}
                       fill
-                      priority
                       sizes="(max-width: 768px) 164px, 480px"
                       referrerPolicy="no-referrer"
                       className="rasman-emblem-invert object-contain object-center select-none dark:invert"
