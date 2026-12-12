@@ -60,6 +60,9 @@ export function NavigationDrawer({
     useAppContext();
   const { state: panelState } = usePanelStore();
   const isSignedIn = Boolean(userProfile) || panelState.isAuthenticated;
+  const isPanelRoute =
+    pathname === PANEL_ROUTES.root || pathname.startsWith(`${PANEL_ROUTES.root}/`);
+  const showPanelSidebar = isSignedIn && isPanelRoute;
   const panelDict = useMemo(() => getPanelDictionary(locale), [locale]);
   const prefersReducedMotion = useReducedMotion();
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
@@ -117,7 +120,7 @@ export function NavigationDrawer({
 
   // Measure desktop height from top of Home to bottom of Contact ONLY while Projects dropdown is collapsed
   useEffect(() => {
-    if (!isOpen || isSignedIn || typeof window === 'undefined') return;
+    if (!isOpen || showPanelSidebar || typeof window === 'undefined') return;
 
     const desktopMq = window.matchMedia(
       '(min-width: 768px) and (min-height: 520px) and (orientation: landscape)'
@@ -139,7 +142,7 @@ export function NavigationDrawer({
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', measureCollapsedMenuHeight);
     };
-  }, [isOpen, isSignedIn]);
+  }, [isOpen, showPanelSidebar]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -197,7 +200,7 @@ export function NavigationDrawer({
           ref={drawerRef}
           id={id}
           aria-label={
-            isSignedIn
+            showPanelSidebar
               ? panelDict.workspace.sidebarTitle
               : dictionary.navigation.navAriaLabel
           }
@@ -207,15 +210,18 @@ export function NavigationDrawer({
             opacity: 1,
             transition: prefersReducedMotion
               ? { duration: 0.01 }
-              : { duration: isSignedIn ? 0.28 : 0.48, ease: MOTION_EASE.silk },
+              : {
+                  duration: showPanelSidebar ? 0.28 : 0.48,
+                  ease: MOTION_EASE.silk,
+                },
           }}
           exit={{
             opacity: 0,
             transition: prefersReducedMotion
               ? { duration: 0.01 }
               : {
-                  delay: isSignedIn ? 0 : 0.46,
-                  duration: isSignedIn ? 0.22 : 0.54,
+                  delay: showPanelSidebar ? 0 : 0.46,
+                  duration: showPanelSidebar ? 0.22 : 0.54,
                   ease: MOTION_EASE.calm,
                 },
           }}
@@ -224,10 +230,10 @@ export function NavigationDrawer({
             'top-[var(--grid-header)] bottom-[var(--grid-bottom)]',
             'start-[var(--grid-rail)] end-[var(--grid-rail)]',
             'bg-[var(--bg-header-glass)] backdrop-blur-xl backdrop-saturate-150 [transform:translateZ(0)]',
-            isSignedIn && 'desktop:hidden'
+            showPanelSidebar && 'desktop:hidden'
           )}
         >
-          {isSignedIn ? (
+          {showPanelSidebar ? (
             /* SIGNED-IN MOBILE DRAWER: User Profile + Inline Role Switcher + Dashboard Menu List */
             <div
               data-scroll-lock-allow=""
@@ -718,67 +724,75 @@ export function NavigationDrawer({
               transition: prefersReducedMotion
                 ? { duration: 0.01 }
                 : {
-                    delay: isSignedIn ? 0.08 : 1.28,
-                    duration: isSignedIn ? 0.3 : 0.72,
-                    ease: MOTION_EASE.silk,
-                  },
-            }}
-            exit={
-              prefersReducedMotion
-                ? { opacity: 0, transition: { duration: 0.01 } }
-                : {
-                    opacity: 0,
-                    y: 8,
-                    transition: { duration: 0.25, ease: MOTION_EASE.calm },
-                  }
-            }
-            className="relative shrink-0 border-t border-[var(--grid-line)] bg-[var(--bg-header-glass)] backdrop-blur-xl desktop:hidden"
+                  delay: showPanelSidebar ? 0.08 : 1.28,
+                  duration: showPanelSidebar ? 0.3 : 0.72,
+                  ease: MOTION_EASE.silk,
+                },
+          }}
+          exit={
+            prefersReducedMotion
+              ? { opacity: 0, transition: { duration: 0.01 } }
+              : {
+                  opacity: 0,
+                  y: 8,
+                  transition: { duration: 0.25, ease: MOTION_EASE.calm },
+                }
+          }
+          className="relative shrink-0 border-t border-[var(--grid-line)] bg-[var(--bg-header-glass)] backdrop-blur-xl desktop:hidden"
+        >
+          {/* Top-Start & Top-End Frame Rail Intersection '+' Crosshairs */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-[7px] -start-[7px] z-[40] block h-[13px] w-[13px]"
           >
-            {/* Top-Start & Top-End Frame Rail Intersection '+' Crosshairs */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-[7px] -start-[7px] z-[40] block h-[13px] w-[13px]"
-            >
-              <span className="absolute inset-y-0 start-[6px] block w-px bg-[var(--grid-crosshair)] transition-colors duration-200" />
-              <span className="absolute inset-x-0 top-[6px] block h-px bg-[var(--grid-crosshair)] transition-colors duration-200" />
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-[7px] -end-[7px] z-[40] block h-[13px] w-[13px]"
-            >
-              <span className="absolute inset-y-0 start-[6px] block w-px bg-[var(--grid-crosshair)] transition-colors duration-200" />
-              <span className="absolute inset-x-0 top-[6px] block h-px bg-[var(--grid-crosshair)] transition-colors duration-200" />
-            </span>
+            <span className="absolute inset-y-0 start-[6px] block w-px bg-[var(--grid-crosshair)] transition-colors duration-200" />
+            <span className="absolute inset-x-0 top-[6px] block h-px bg-[var(--grid-crosshair)] transition-colors duration-200" />
+          </span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-[7px] -end-[7px] z-[40] block h-[13px] w-[13px]"
+          >
+            <span className="absolute inset-y-0 start-[6px] block w-px bg-[var(--grid-crosshair)] transition-colors duration-200" />
+            <span className="absolute inset-x-0 top-[6px] block h-px bg-[var(--grid-crosshair)] transition-colors duration-200" />
+          </span>
 
-            <div className="px-4 pt-3 pb-1">
-              {isSignedIn ? (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className={cn(
-                    'flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-[var(--grid-line)]',
-                    'bg-transparent text-[13px] font-medium leading-none text-[var(--ink-secondary)]',
-                    'transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]'
-                  )}
-                >
-                  <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{panelDict.workspace.signOutCta}</span>
-                </button>
-              ) : (
-                <Link
-                  href={SITE_CONFIG.routes.panel}
-                  prefetch={true}
-                  onClick={onNavigate}
-                  className={cn(
-                    'flex h-[40px] w-full items-center justify-center rounded-[4px]',
-                    'bg-[var(--btn-start-bg)] text-[14px] font-medium leading-none text-[var(--btn-start-ink)]',
-                    'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
-                  )}
-                >
-                  {dictionary.header.panelAuthLabel}
-                </Link>
-              )}
-            </div>
+          <div className="px-4 pt-3 pb-1">
+            {showPanelSidebar ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className={cn(
+                  'flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-[var(--grid-line)]',
+                  'bg-transparent text-[13px] font-medium leading-none text-[var(--ink-secondary)]',
+                  'transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]'
+                )}
+              >
+                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{panelDict.workspace.signOutCta}</span>
+              </button>
+            ) : (
+              <Link
+                href={
+                  isSignedIn
+                    ? panelState.completedRoles.length > 0
+                      ? PANEL_ROUTES.dashboard
+                      : PANEL_ROUTES.roleSelect
+                    : SITE_CONFIG.routes.panel
+                }
+                prefetch={true}
+                onClick={onNavigate}
+                className={cn(
+                  'flex h-[40px] w-full items-center justify-center rounded-[4px]',
+                  'bg-[var(--btn-start-bg)] text-[14px] font-medium leading-none text-[var(--btn-start-ink)]',
+                  'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
+                )}
+              >
+                {isSignedIn
+                  ? dictionary.header.viewPanelLabel
+                  : dictionary.header.panelAuthLabel}
+              </Link>
+            )}
+          </div>
 
             {/* Mobile Drag-Up Handle to Dismiss Drawer */}
             <div

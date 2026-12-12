@@ -27,6 +27,7 @@ export interface Dictionary {
     readonly themeToggleToLightLabel: string;
     readonly startProjectLabel: string;
     readonly userPanelLabel: string;
+    readonly viewPanelLabel: string;
     readonly panelAuthLabel: string;
     readonly searchLabel: string;
     readonly closeSearchLabel: string;
@@ -334,6 +335,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       themeToggleToLightLabel: 'Switch to light mode',
       startProjectLabel: 'Start Project',
       userPanelLabel: 'User Panel',
+      viewPanelLabel: 'View Panel',
       panelAuthLabel: 'Start Project',
       searchLabel: 'Search archive',
       closeSearchLabel: 'Close search',
@@ -736,6 +738,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       themeToggleToLightLabel: 'تغییر به حالت روشن',
       startProjectLabel: 'شروع پروژه',
       userPanelLabel: 'پنل کاربری',
+      viewPanelLabel: 'مشاهده پنل',
       panelAuthLabel: 'شروع پروژه',
       searchLabel: 'جستجو در آرشیو',
       closeSearchLabel: 'بستن جستجو',
@@ -1138,6 +1141,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       themeToggleToLightLabel: 'التبديل إلى الوضع الفاتح',
       startProjectLabel: 'ابدأ مشروعك',
       userPanelLabel: 'لوحة المستخدم',
+      viewPanelLabel: 'عرض اللوحة',
       panelAuthLabel: 'ابدأ مشروعك',
       searchLabel: 'البحث في الأرشيف',
       closeSearchLabel: 'إغلاق البحث',

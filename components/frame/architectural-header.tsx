@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import { SITE_CONFIG } from '@/lib/config/site';
+import { PANEL_ROUTES } from '@/lib/panel/config/roles';
 import { useAppContext } from '@/components/providers/app-provider';
 import { usePanelStore } from '@/lib/panel/store/panel-store';
 import { RasmanWordmark } from '@/components/brand/rasman-wordmark';
@@ -20,9 +22,8 @@ interface ArchitecturalHeaderProps {
 
 /**
  * 48px (desktop) / 40px (mobile) glassmorphic architectural top header.
- * - Borderless 2-line hamburger icon matched optically to RASMAN wordmark height (12px mobile / 14px desktop)
- * - Short vertical hairline divider separating hamburger from wordmark
- * - Square Language & Theme cells and flush User Panel / Sign In CTA at logical end
+ * - On website pages: always shows hamburger menu, search, language, theme, and "Start Project" (or "View Panel" when signed in)
+ * - Inside `/panel` while signed in: hides desktop hamburger, mobile search, and CTA button; keeps mobile hamburger to open panel sidebar
  */
 export function ArchitecturalHeader({
   isMenuOpen,
@@ -31,9 +32,22 @@ export function ArchitecturalHeader({
   isSearchOpen,
   onToggleSearch,
 }: ArchitecturalHeaderProps) {
+  const pathname = usePathname();
   const { dictionary, userProfile } = useAppContext();
   const { state: panelState } = usePanelStore();
   const isSignedIn = Boolean(userProfile) || panelState.isAuthenticated;
+  const isPanelRoute =
+    pathname === PANEL_ROUTES.root || pathname.startsWith(`${PANEL_ROUTES.root}/`);
+  const isPanelWorkspaceHeader = isSignedIn && isPanelRoute;
+
+  const ctaLabel = isSignedIn
+    ? dictionary.header.viewPanelLabel
+    : dictionary.header.panelAuthLabel;
+  const ctaHref = isSignedIn
+    ? panelState.completedRoles.length > 0
+      ? PANEL_ROUTES.dashboard
+      : PANEL_ROUTES.roleSelect
+    : SITE_CONFIG.routes.panel;
 
   const menuAriaLabel = isMenuOpen
     ? dictionary.header.closeMenuLabel
@@ -91,7 +105,7 @@ export function ArchitecturalHeader({
                 className={cn(
                   'group inline-flex h-full shrink-0 cursor-pointer items-center justify-center',
                   'ps-3.5 pe-3 desktop:ps-4 desktop:pe-3.5',
-                  isSignedIn && 'desktop:hidden'
+                  isPanelWorkspaceHeader && 'desktop:hidden'
                 )}
               >
                 <span className="relative block h-[12px] w-[20px] desktop:h-[14px]">
@@ -124,7 +138,7 @@ export function ArchitecturalHeader({
                 aria-hidden="true"
                 className={cn(
                   'h-3.5 w-px shrink-0 bg-[var(--grid-line)] desktop:h-4',
-                  isSignedIn && 'desktop:hidden'
+                  isPanelWorkspaceHeader && 'desktop:hidden'
                 )}
               />
 
@@ -140,12 +154,12 @@ export function ArchitecturalHeader({
               </Link>
             </div>
 
-            {/* Logical End Zone: Square Search Cell + Square Language Cell + Square Theme Cell + Flush Auth CTA (Hidden When Signed In) */}
+            {/* Logical End Zone: Square Search Cell + Square Language Cell + Square Theme Cell + Flush Auth / View Panel CTA */}
             <div className="flex h-full items-stretch">
               <div
                 className={cn(
                   'h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]',
-                  isSignedIn ? 'hidden desktop:flex' : 'flex'
+                  isPanelWorkspaceHeader ? 'hidden desktop:flex' : 'flex'
                 )}
               >
                 <button
@@ -167,16 +181,16 @@ export function ArchitecturalHeader({
               <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
                 <ThemeToggle />
               </div>
-              {!isSignedIn ? (
+              {!isPanelWorkspaceHeader ? (
                 <Link
-                  href={SITE_CONFIG.routes.panel}
+                  href={ctaHref}
                   className={cn(
                     'rasman-panel-cta hidden desktop:inline-flex h-full min-w-[var(--header-cta-width)] shrink-0 items-center justify-center rounded-none border-s border-[var(--grid-line)] px-4',
                     'bg-[var(--btn-start-bg)] text-[12px] font-semibold leading-none whitespace-nowrap text-[var(--btn-start-ink)]',
                     'transition-colors duration-200 active:bg-[var(--btn-start-active)]'
                   )}
                 >
-                  {dictionary.header.panelAuthLabel}
+                  {ctaLabel}
                 </Link>
               ) : null}
             </div>
