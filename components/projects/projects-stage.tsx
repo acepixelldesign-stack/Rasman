@@ -664,13 +664,13 @@ export function ProjectsStage({
           className="h-4 w-px shrink-0 self-center bg-[var(--grid-line)]"
         />
 
-        {/* Block 2 (Center Stretched): Mobile Direct Mode Toggle | Desktop Centered White Mode Switch with Flanking Small White Buttons */}
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 desktop:px-3">
+        {/* Block 2 (Center Stretched): Mobile Direct Mode Toggle | Desktop Centered White Mode Switch with Flanking Translucent-White Buttons */}
+        <div className="flex h-full min-w-0 flex-1 items-center justify-between gap-2 transition-colors duration-250 hover:bg-[var(--surface-hover)] desktop:px-3 desktop:hover:bg-white/10">
           <button
             type="button"
             onClick={() => handleModeChange(nextToggleMode)}
             aria-label={`${dictionary.projects.modeToggleAriaLabel}: ${dictionary.projects.modes[nextToggleMode]}`}
-            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/15 desktop:inline-flex"
+            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white desktop:inline-flex"
           >
             {isRtl ? (
               <MdChevronRight size={17} aria-hidden="true" />
@@ -684,7 +684,7 @@ export function ProjectsStage({
             onClick={() => handleModeChange(nextToggleMode)}
             aria-label={`${dictionary.projects.modeToggleAriaLabel}: ${dictionary.projects.modes[activeMode]}`}
             className={cn(
-              'flex h-full min-w-0 flex-1 cursor-pointer items-center justify-between gap-2.5 px-3.5 text-start transition-colors duration-250 hover:bg-[var(--surface-hover)] desktop:justify-center desktop:px-4 desktop:text-center desktop:text-white desktop:hover:bg-white/10',
+              'flex h-full min-w-0 flex-1 cursor-pointer items-center justify-between gap-2.5 px-3.5 text-start desktop:justify-center desktop:px-4 desktop:text-center desktop:text-white',
               activeMode === 'sustainable'
                 ? 'text-[var(--brand-text-hover)]'
                 : 'text-[var(--accent-khaki)]'
@@ -722,7 +722,7 @@ export function ProjectsStage({
             type="button"
             onClick={() => handleModeChange(nextToggleMode)}
             aria-label={`${dictionary.projects.modeToggleAriaLabel}: ${dictionary.projects.modes[nextToggleMode]}`}
-            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-colors duration-200 hover:bg-white/15 desktop:inline-flex"
+            className="hidden h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/15 text-white desktop:inline-flex"
           >
             {isRtl ? (
               <MdChevronLeft size={17} aria-hidden="true" />

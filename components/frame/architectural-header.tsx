@@ -90,7 +90,8 @@ export function ArchitecturalHeader({
                 aria-label={menuAriaLabel}
                 className={cn(
                   'group inline-flex h-full shrink-0 cursor-pointer items-center justify-center',
-                  'ps-3.5 pe-3 desktop:ps-4 desktop:pe-3.5'
+                  'ps-3.5 pe-3 desktop:ps-4 desktop:pe-3.5',
+                  isSignedIn && 'desktop:hidden'
                 )}
               >
                 <span className="relative block h-[12px] w-[20px] desktop:h-[14px]">
@@ -121,7 +122,10 @@ export function ArchitecturalHeader({
 
               <span
                 aria-hidden="true"
-                className="h-3.5 w-px shrink-0 bg-[var(--grid-line)] desktop:h-4"
+                className={cn(
+                  'h-3.5 w-px shrink-0 bg-[var(--grid-line)] desktop:h-4',
+                  isSignedIn && 'desktop:hidden'
+                )}
               />
 
               <Link
@@ -136,9 +140,14 @@ export function ArchitecturalHeader({
               </Link>
             </div>
 
-            {/* Logical End Zone: Square Search Cell + Square Language Cell + Square Theme Cell + Flush User Panel CTA */}
+            {/* Logical End Zone: Square Search Cell + Square Language Cell + Square Theme Cell + Flush Auth CTA (Hidden When Signed In) */}
             <div className="flex h-full items-stretch">
-              <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
+              <div
+                className={cn(
+                  'h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]',
+                  isSignedIn ? 'hidden desktop:flex' : 'flex'
+                )}
+              >
                 <button
                   type="button"
                   onClick={onToggleSearch}
@@ -158,18 +167,18 @@ export function ArchitecturalHeader({
               <div className="flex h-full w-[var(--grid-cell)] shrink-0 items-center justify-center border-s border-[var(--grid-line)]">
                 <ThemeToggle />
               </div>
-              <Link
-                href={SITE_CONFIG.routes.panel}
-                className={cn(
-                  'rasman-panel-cta hidden desktop:inline-flex h-full min-w-[var(--header-cta-width)] shrink-0 items-center justify-center rounded-none border-s border-[var(--grid-line)] px-4',
-                  'bg-[var(--btn-start-bg)] text-[12px] font-semibold leading-none whitespace-nowrap text-[var(--btn-start-ink)]',
-                  'transition-colors duration-200 active:bg-[var(--btn-start-active)]'
-                )}
-              >
-                {isSignedIn
-                  ? dictionary.header.userPanelLabel
-                  : dictionary.header.panelAuthLabel}
-              </Link>
+              {!isSignedIn ? (
+                <Link
+                  href={SITE_CONFIG.routes.panel}
+                  className={cn(
+                    'rasman-panel-cta hidden desktop:inline-flex h-full min-w-[var(--header-cta-width)] shrink-0 items-center justify-center rounded-none border-s border-[var(--grid-line)] px-4',
+                    'bg-[var(--btn-start-bg)] text-[12px] font-semibold leading-none whitespace-nowrap text-[var(--btn-start-ink)]',
+                    'transition-colors duration-200 active:bg-[var(--btn-start-active)]'
+                  )}
+                >
+                  {dictionary.header.panelAuthLabel}
+                </Link>
+              ) : null}
             </div>
           </>
         )}

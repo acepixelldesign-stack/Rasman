@@ -49,7 +49,9 @@ import {
   type PanelAccountState,
 } from '@/lib/panel/store/panel-store';
 import {
+  PANEL_CARD_HOVER_CLASS,
   PANEL_INPUT_CLASS,
+  PANEL_MOBILE_STICKY_ACTION_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
   PANEL_TEXTAREA_CLASS,
@@ -247,6 +249,7 @@ export function LandownerDashboard({
       {showAll || activeSection === 'properties' ? (
         <div>
           <PanelTabHeader
+            stickyId="panel-landowner-properties"
             title={ld.propertiesTitle}
             action={
               <button
@@ -267,6 +270,26 @@ export function LandownerDashboard({
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>{ld.addPropertyCta}</span>
                   </>
+                )}
+              </button>
+            }
+            mobileAction={
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAddForm((v) => !v);
+                  setAddPropErrors({});
+                }}
+                aria-label={showAddForm ? dict.common.cancel : ld.addPropertyCta}
+                className={cn(
+                  PANEL_MOBILE_STICKY_ACTION_CLASS,
+                  !showAddForm && 'text-[var(--brand-primary)]'
+                )}
+              >
+                {showAddForm ? (
+                  <X className="h-[18px] w-[18px]" aria-hidden="true" />
+                ) : (
+                  <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
                 )}
               </button>
             }
@@ -599,7 +622,10 @@ export function LandownerDashboard({
             {state.landownerProperties.map((prop) => (
               <article
                 key={prop.id}
-                className="flex flex-col justify-between gap-5 bg-[var(--bg-canvas)] p-5 text-start"
+                className={cn(
+                  'flex flex-col justify-between gap-5 bg-[var(--bg-canvas)] p-5 text-start',
+                  PANEL_CARD_HOVER_CLASS
+                )}
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--ink-muted)]">
@@ -610,7 +636,7 @@ export function LandownerDashboard({
                       {prop.areaSqm} {dict.common.sqmUnit}
                     </span>
                   </div>
-                  <h3 className="flex items-center gap-2 text-[15px] font-medium text-[var(--ink-primary)]">
+                  <h3 className="flex items-center gap-2 text-[clamp(0.9375rem,2.2vw,1rem)] font-medium text-[var(--ink-primary)]">
                     <Building2
                       className="h-4 w-4 shrink-0 text-[var(--ink-secondary)]"
                       aria-hidden="true"
@@ -649,7 +675,10 @@ export function LandownerDashboard({
       {/* 2) STAGE-2 LEGAL, LOCATION & DOCUMENTS DOSSIER */}
       {showAll || activeSection === 'legalDossier' ? (
         <div>
-          <PanelTabHeader title={ld.legalDossierTitle} />
+          <PanelTabHeader
+            stickyId="panel-landowner-legal"
+            title={ld.legalDossierTitle}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <p className="mb-6 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
               {ld.legalDossierSubtitle}
@@ -926,7 +955,10 @@ export function LandownerDashboard({
                   return (
                     <label
                       key={doc.field}
-                      className="flex cursor-pointer flex-col justify-between gap-3 rounded-[4px] border border-[var(--grid-line)] p-4 transition-colors hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)]"
+                      className={cn(
+                        'flex cursor-pointer flex-col justify-between gap-3 rounded-[4px] border border-[var(--grid-line)] p-4 hover:border-[var(--ink-primary)]',
+                        PANEL_CARD_HOVER_CLASS
+                      )}
                     >
                       <span className="text-[13px] font-medium text-[var(--ink-primary)]">
                         {doc.label}
@@ -976,7 +1008,10 @@ export function LandownerDashboard({
       {/* 3) INCOMING INVESTMENT & JOINT-VENTURE PROPOSALS */}
       {showAll || activeSection === 'proposals' ? (
         <div>
-          <PanelTabHeader title={ld.proposalsTitle} />
+          <PanelTabHeader
+            stickyId="panel-landowner-proposals"
+            title={ld.proposalsTitle}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <p className="mb-5 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
               {ld.proposalsSubtitle}
@@ -988,11 +1023,14 @@ export function LandownerDashboard({
               return (
                 <div
                   key={proposal.id}
-                  className="flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center"
+                  className={cn(
+                    'flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center',
+                    PANEL_CARD_HOVER_CLASS
+                  )}
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
+                      <h3 className="text-[clamp(0.9375rem,2.2vw,1rem)] font-medium text-[var(--ink-primary)]">
                         {pickText(proposal.senderTitle, locale)}
                       </h3>
                       <span aria-hidden="true" className="text-[var(--ink-muted)]">

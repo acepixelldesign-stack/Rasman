@@ -3,12 +3,29 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { MdKeyboardArrowDown } from 'react-icons/md';
+import { Check, ChevronDown, LogOut, Plus, User } from 'lucide-react';
 import { SITE_CONFIG } from '@/lib/config/site';
 import { MOTION_EASE } from '@/lib/motion/system';
 import { useAppContext } from '@/components/providers/app-provider';
-import { usePanelStore } from '@/lib/panel/store/panel-store';
+import {
+  PANEL_ROUTES,
+  type PanelRoleId,
+} from '@/lib/panel/config/roles';
+import { getPanelDictionary } from '@/lib/panel/dictionaries/panel-dictionary';
+import {
+  getDefaultSectionForRole,
+  setActivePanelRole,
+  setActiveWorkspaceSection,
+  signOutPanel,
+  usePanelStore,
+  type WorkspaceSectionId,
+} from '@/lib/panel/store/panel-store';
+import {
+  RoleSwitchIcon,
+  getRoleNavItems,
+} from '@/components/panel/dashboard/workspace-nav-config';
 import {
   SUBMENU_LIST_VARIANTS,
   createSubmenuItemVariants,
@@ -28,10 +45,8 @@ const MENU_EMBLEM_SRC = '/assets/rasman-sketch-emblem.png';
 
 /**
  * Minimalist architectural navigation overlay framed cleanly inside the 4-sided grid:
- * - Opening choreography: 2.00s total (backdrop fade -> sequential line-drawing dividers -> text reveal -> slow emblem blur-to-clear dissolve)
- * - Closing choreography: 1.00s total (emblem & text dissolve + dividers retract + backdrop exits cleanly)
- * - Mobile: 24px top/bottom padding, top hairline divider above Home
- * - Desktop: dividers strictly between items, full-height transparent emblem at logical end
+ * - Guest state: 2.00s opening choreography with animated line-drawing dividers and Rasman sketch emblem
+ * - Signed-in state (mobile): User Profile + Inline Role Switcher + Dashboard Menu List + Sign Out
  */
 export function NavigationDrawer({
   id,
@@ -39,11 +54,16 @@ export function NavigationDrawer({
   onClose,
   onNavigate,
 }: NavigationDrawerProps) {
-  const { dictionary, isRtl, userProfile } = useAppContext();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { dictionary, locale, isRtl, userProfile, signOut: clearAppSession } =
+    useAppContext();
   const { state: panelState } = usePanelStore();
   const isSignedIn = Boolean(userProfile) || panelState.isAuthenticated;
+  const panelDict = useMemo(() => getPanelDictionary(locale), [locale]);
   const prefersReducedMotion = useReducedMotion();
   const [isProjectsOpen, setIsProjectsOpen] = useState(false);
+  const [roleAccordionOpen, setRoleAccordionOpen] = useState(false);
   const [lockedDesktopLogoHeight, setLockedDesktopLogoHeight] = useState<
     number | null
   >(null);
@@ -64,10 +84,40 @@ export function NavigationDrawer({
     [isRtl]
   );
 
+  const availableRoles = useMemo<readonly PanelRoleId[]>(() => {
+    const draftRoleIds = Object.keys(panelState.drafts) as PanelRoleId[];
+    return Array.from(new Set([...panelState.completedRoles, ...draftRoleIds]));
+  }, [panelState.completedRoles, panelState.drafts]);
+
+  const activeRole: PanelRoleId =
+    panelState.activeRole && availableRoles.includes(panelState.activeRole)
+      ? panelState.activeRole
+      : availableRoles[0] ?? 'client';
+
+  const dashboardNavItems = useMemo(
+    () => getRoleNavItems(activeRole, panelDict.workspace.nav),
+    [activeRole, panelDict.workspace.nav]
+  );
+
+  const activeSection: WorkspaceSectionId =
+    panelState.activeWorkspaceSection &&
+    dashboardNavItems.some(
+      (item) => item.id === panelState.activeWorkspaceSection
+    )
+      ? panelState.activeWorkspaceSection
+      : getDefaultSectionForRole(activeRole);
+
+  const unreadCount = useMemo(
+    () =>
+      panelState.notifications.filter(
+        (n) => (n.role === 'all' || n.role === activeRole) && !n.read
+      ).length,
+    [panelState.notifications, activeRole]
+  );
+
   // Measure desktop height from top of Home to bottom of Contact ONLY while Projects dropdown is collapsed
-  // so the logo height matches that exact span and NEVER resizes when Projects expands/collapses.
   useEffect(() => {
-    if (!isOpen || typeof window === 'undefined') return;
+    if (!isOpen || isSignedIn || typeof window === 'undefined') return;
 
     const desktopMq = window.matchMedia(
       '(min-width: 768px) and (min-height: 520px) and (orientation: landscape)'
@@ -89,7 +139,7 @@ export function NavigationDrawer({
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', measureCollapsedMenuHeight);
     };
-  }, [isOpen]);
+  }, [isOpen, isSignedIn]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -106,9 +156,39 @@ export function NavigationDrawer({
     };
   }, [isOpen, onClose]);
 
+  const handleSelectDashboardSection = (section: WorkspaceSectionId) => {
+    setActiveWorkspaceSection(section);
+    setRoleAccordionOpen(false);
+    if (pathname !== PANEL_ROUTES.dashboard) {
+      router.push(PANEL_ROUTES.dashboard);
+    }
+    onNavigate();
+  };
+
+  const handleSwitchRole = (role: PanelRoleId) => {
+    setActivePanelRole(role);
+    setRoleAccordionOpen(false);
+    if (pathname !== PANEL_ROUTES.dashboard) {
+      router.push(PANEL_ROUTES.dashboard);
+    }
+    onNavigate();
+  };
+
+  const handleSignOut = () => {
+    setRoleAccordionOpen(false);
+    signOutPanel();
+    clearAppSession();
+    onNavigate();
+    router.replace(PANEL_ROUTES.auth);
+  };
+
   const navItems = SITE_CONFIG.navigation;
   const itemCount = navItems.length;
   const lineOrigin = isRtl ? 'right center' : 'left center';
+  const activeRoleTitle =
+    availableRoles.length > 0
+      ? panelDict.roleSelect.roles[activeRole].title
+      : panelDict.roleSelect.title;
 
   return (
     <AnimatePresence>
@@ -116,307 +196,518 @@ export function NavigationDrawer({
         <motion.nav
           ref={drawerRef}
           id={id}
-          aria-label={dictionary.navigation.navAriaLabel}
+          aria-label={
+            isSignedIn
+              ? panelDict.workspace.sidebarTitle
+              : dictionary.navigation.navAriaLabel
+          }
           data-smooth-prevent=""
           initial={{ opacity: 0 }}
           animate={{
             opacity: 1,
             transition: prefersReducedMotion
               ? { duration: 0.01 }
-              : { duration: 0.48, ease: MOTION_EASE.silk },
+              : { duration: isSignedIn ? 0.28 : 0.48, ease: MOTION_EASE.silk },
           }}
           exit={{
             opacity: 0,
             transition: prefersReducedMotion
               ? { duration: 0.01 }
-              : { delay: 0.46, duration: 0.54, ease: MOTION_EASE.calm },
+              : {
+                  delay: isSignedIn ? 0 : 0.46,
+                  duration: isSignedIn ? 0.22 : 0.54,
+                  ease: MOTION_EASE.calm,
+                },
           }}
           className={cn(
             'fixed z-[39] flex flex-col',
             'top-[var(--grid-header)] bottom-[var(--grid-bottom)]',
             'start-[var(--grid-rail)] end-[var(--grid-rail)]',
-            'bg-[var(--bg-header-glass)] backdrop-blur-xl backdrop-saturate-150 [transform:translateZ(0)]'
+            'bg-[var(--bg-header-glass)] backdrop-blur-xl backdrop-saturate-150 [transform:translateZ(0)]',
+            isSignedIn && 'desktop:hidden'
           )}
         >
-          {/* Scrollable Split Body */}
-          <div
-            data-scroll-lock-allow=""
-            className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-6 desktop:px-10 desktop:py-8"
-          >
-            <div className="flex w-full flex-col desktop:my-auto desktop:flex-row desktop:items-center desktop:justify-between desktop:gap-12">
-              {/* Rasman Hand-Sketch Emblem: Locked to Collapsed First-to-Last Divider Height on Desktop */}
-              <motion.div
-                initial={
-                  prefersReducedMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, scale: 0.96, filter: 'blur(10px)' }
-                }
-                animate={{
-                  opacity: 1,
-                  scale: 1,
-                  filter: 'blur(0px)',
-                  transition: prefersReducedMotion
-                    ? { duration: 0.01 }
-                    : {
-                        delay: 0.35,
-                        duration: 1.65,
-                        ease: MOTION_EASE.silk,
-                      },
-                }}
-                exit={
-                  prefersReducedMotion
-                    ? { opacity: 0, transition: { duration: 0.01 } }
-                    : {
-                        opacity: 0,
-                        scale: 0.98,
-                        filter: 'blur(8px)',
-                        transition: { duration: 0.55, ease: MOTION_EASE.calm },
-                      }
-                }
-                className="order-1 flex shrink-0 items-center justify-center pb-6 desktop:order-2 desktop:flex-1 desktop:pb-0"
-              >
-                <div
-                  style={
-                    lockedDesktopLogoHeight
-                      ? ({
-                          '--drawer-logo-desktop-h': `${lockedDesktopLogoHeight}px`,
-                        } as CSSProperties)
-                      : undefined
-                  }
-                  className="relative h-[144px] aspect-[949/1024] shrink-0 sm:h-[164px] desktop:h-[var(--drawer-logo-desktop-h,416px)] desktop:w-auto"
-                >
-                  <Image
-                    src={MENU_EMBLEM_SRC}
-                    alt={dictionary.brand.logotype}
-                    fill
-                    priority
-                    sizes="(max-width: 768px) 164px, 480px"
-                    referrerPolicy="no-referrer"
-                    className="rasman-emblem-invert object-contain object-center select-none dark:invert"
-                  />
+          {isSignedIn ? (
+            /* SIGNED-IN MOBILE DRAWER: User Profile + Inline Role Switcher + Dashboard Menu List */
+            <div
+              data-scroll-lock-allow=""
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+            >
+              {/* User Profile & Collapsible Role Switcher */}
+              <div className="border-b border-[var(--grid-line)] px-4 py-4 text-start">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      availableRoles.length > 0
+                        ? handleSelectDashboardSection('accountInfo')
+                        : (onNavigate(), router.push(PANEL_ROUTES.roleSelect))
+                    }
+                    aria-label={panelDict.workspace.accountInfo.avatarHeading}
+                    className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[var(--grid-line)] bg-[var(--surface-hover)] text-[var(--ink-primary)]"
+                  >
+                    {panelState.avatarUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={panelState.avatarUrl}
+                        alt={
+                          panelState.fullName ||
+                          panelDict.workspace.sidebarTitle
+                        }
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <User className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setRoleAccordionOpen((prev) => !prev)}
+                    aria-expanded={roleAccordionOpen}
+                    aria-label={panelDict.workspace.accountInfo.roleSwitcherAria}
+                    className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 py-1 text-start"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14px] font-medium text-[var(--ink-primary)]">
+                        {panelState.fullName ||
+                          panelState.phone ||
+                          panelState.email ||
+                          panelDict.workspace.sidebarTitle}
+                      </p>
+                      <p className="truncate text-[12px] text-[var(--ink-muted)]">
+                        {activeRoleTitle}
+                      </p>
+                    </div>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={cn(
+                        'h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200',
+                        roleAccordionOpen && 'rotate-180'
+                      )}
+                    />
+                  </button>
                 </div>
-              </motion.div>
 
-              {/* Divided Navigation Links With Animated Line-Drawing Hairlines & Sequential Text Reveal (2.00s Open / 1.00s Close) */}
-              <ul
-                ref={navListRef}
-                className="order-2 flex w-full flex-col desktop:order-1 desktop:max-w-[560px] desktop:flex-1"
-              >
-                {navItems.map((item, idx) => {
-                  const hasChildren = Boolean(
-                    item.children && item.children.length > 0
-                  );
-                  const label = dictionary.navigation.items[item.id];
-                  const isFirst = idx === 0;
-                  const isLast = idx === itemCount - 1;
-
-                  // Spread line draws across 0.16s -> 1.55s and text reveals across 0.30s -> 2.00s
-                  const ratio = itemCount > 1 ? idx / (itemCount - 1) : 0;
-                  const reverseRatio = 1 - ratio;
-                  const lineOpenDelay = 0.16 + ratio * 0.78;
-                  const textOpenDelay = 0.32 + ratio * 0.88;
-                  const exitDelay = reverseRatio * 0.24;
-
-                  return (
-                    <li
-                      key={item.id}
-                      className="relative w-full py-2.5 last:pb-0 desktop:py-3.5 desktop:first:pt-0 desktop:last:pb-0"
+                <AnimatePresence initial={false}>
+                  {roleAccordionOpen ? (
+                    <motion.div
+                      key="mobile-drawer-role-accordion"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
                     >
-                      {/* Mobile-only top hairline above Home */}
-                      {isFirst && (
-                        <motion.span
-                          aria-hidden="true"
-                          style={{ transformOrigin: lineOrigin }}
+                      <div
+                        role="menu"
+                        className="mt-3 space-y-1 border-t border-[var(--grid-line)] pt-3"
+                      >
+                        {availableRoles.map((roleId) => {
+                          const isActive = roleId === activeRole;
+                          const isDraftOnly =
+                            Boolean(panelState.drafts[roleId]) &&
+                            !panelState.completedRoles.includes(roleId);
+                          return (
+                            <button
+                              key={roleId}
+                              type="button"
+                              role="menuitem"
+                              onClick={() => handleSwitchRole(roleId)}
+                              className={cn(
+                                'flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[4px] px-3 text-start text-[13px] transition-colors',
+                                isActive
+                                  ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-medium text-[var(--brand-primary)]'
+                                  : 'text-[var(--ink-secondary)] hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]'
+                              )}
+                            >
+                              <span className="flex min-w-0 items-center gap-2.5">
+                                <RoleSwitchIcon
+                                  role={roleId}
+                                  className={
+                                    isActive
+                                      ? 'text-[var(--brand-primary)]'
+                                      : 'text-[var(--ink-muted)]'
+                                  }
+                                />
+                                <span className="truncate">
+                                  {panelDict.roleSelect.roles[roleId].title}
+                                </span>
+                              </span>
+                              {isActive ? (
+                                <Check
+                                  className="h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]"
+                                  aria-hidden="true"
+                                />
+                              ) : isDraftOnly ? (
+                                <span className="shrink-0 text-[10px] font-medium text-[var(--brand-primary)]">
+                                  {panelDict.roleSelect.draftBadge}
+                                </span>
+                              ) : null}
+                            </button>
+                          );
+                        })}
+
+                        <div className="border-t border-[var(--grid-line)] pt-1.5">
+                          <Link
+                            href={PANEL_ROUTES.roleSelect}
+                            role="menuitem"
+                            onClick={() => {
+                              setRoleAccordionOpen(false);
+                              onNavigate();
+                            }}
+                            className="flex h-10 w-full items-center gap-2.5 rounded-[4px] px-3 text-start text-[13px] font-medium text-[var(--ink-primary)] transition-colors hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)]"
+                          >
+                            <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                            <span className="truncate">
+                              {panelDict.workspace.addNewRoleCta}
+                            </span>
+                          </Link>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+
+              {/* Dashboard Section Menu List */}
+              <div className="flex flex-1 flex-col gap-1 p-4">
+                {availableRoles.length > 0 ? (
+                  dashboardNavItems.map((item) => {
+                    const active =
+                      pathname === PANEL_ROUTES.dashboard &&
+                      activeSection === item.id;
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleSelectDashboardSection(item.id)}
+                        className={cn(
+                          'flex h-11 w-full shrink-0 cursor-pointer items-center justify-between gap-2.5 rounded-[4px] px-3 text-start text-[14px] transition-colors',
+                          active
+                            ? 'bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)] font-medium text-[var(--brand-primary)]'
+                            : 'text-[var(--ink-secondary)] hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]'
+                        )}
+                      >
+                        <span className="flex min-w-0 items-center gap-3">
+                          <Icon
+                            className={cn(
+                              'h-4 w-4 shrink-0',
+                              active
+                                ? 'text-[var(--brand-primary)]'
+                                : 'text-[var(--ink-muted)]'
+                            )}
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        {item.id === 'notifications' && unreadCount > 0 ? (
+                          <span
+                            dir="ltr"
+                            className={cn(
+                              'bidi-isolate shrink-0 text-[12px] font-medium tabular-nums',
+                              active
+                                ? 'text-[var(--brand-primary)]'
+                                : 'text-[var(--ink-primary)]'
+                            )}
+                          >
+                            {unreadCount}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })
+                ) : (
+                  <Link
+                    href={PANEL_ROUTES.roleSelect}
+                    onClick={onNavigate}
+                    className="flex h-11 w-full items-center gap-3 rounded-[4px] px-3 text-start text-[14px] font-medium text-[var(--brand-primary)] bg-[color-mix(in_srgb,var(--brand-primary)_12%,transparent)]"
+                  >
+                    <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{panelDict.roleSelect.title}</span>
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : (
+            /* GUEST SCROLLABLE SPLIT BODY */
+            <div
+              data-scroll-lock-allow=""
+              className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-6 desktop:px-10 desktop:py-8"
+            >
+              <div className="flex w-full flex-col desktop:my-auto desktop:flex-row desktop:items-center desktop:justify-between desktop:gap-12">
+                {/* Rasman Hand-Sketch Emblem */}
+                <motion.div
+                  initial={
+                    prefersReducedMotion
+                      ? { opacity: 1 }
+                      : { opacity: 0, scale: 0.96, filter: 'blur(10px)' }
+                  }
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                    filter: 'blur(0px)',
+                    transition: prefersReducedMotion
+                      ? { duration: 0.01 }
+                      : {
+                          delay: 0.35,
+                          duration: 1.65,
+                          ease: MOTION_EASE.silk,
+                        },
+                  }}
+                  exit={
+                    prefersReducedMotion
+                      ? { opacity: 0, transition: { duration: 0.01 } }
+                      : {
+                          opacity: 0,
+                          scale: 0.98,
+                          filter: 'blur(8px)',
+                          transition: { duration: 0.55, ease: MOTION_EASE.calm },
+                        }
+                  }
+                  className="order-1 flex shrink-0 items-center justify-center pb-6 desktop:order-2 desktop:flex-1 desktop:pb-0"
+                >
+                  <div
+                    style={
+                      lockedDesktopLogoHeight
+                        ? ({
+                            '--drawer-logo-desktop-h': `${lockedDesktopLogoHeight}px`,
+                          } as CSSProperties)
+                        : undefined
+                    }
+                    className="relative h-[144px] aspect-[949/1024] shrink-0 sm:h-[164px] desktop:h-[var(--drawer-logo-desktop-h,416px)] desktop:w-auto"
+                  >
+                    <Image
+                      src={MENU_EMBLEM_SRC}
+                      alt={dictionary.brand.logotype}
+                      fill
+                      priority
+                      sizes="(max-width: 768px) 164px, 480px"
+                      referrerPolicy="no-referrer"
+                      className="rasman-emblem-invert object-contain object-center select-none dark:invert"
+                    />
+                  </div>
+                </motion.div>
+
+                {/* Divided Navigation Links */}
+                <ul
+                  ref={navListRef}
+                  className="order-2 flex w-full flex-col desktop:order-1 desktop:max-w-[560px] desktop:flex-1"
+                >
+                  {navItems.map((item, idx) => {
+                    const hasChildren = Boolean(
+                      item.children && item.children.length > 0
+                    );
+                    const label = dictionary.navigation.items[item.id];
+                    const isFirst = idx === 0;
+                    const isLast = idx === itemCount - 1;
+
+                    const ratio = itemCount > 1 ? idx / (itemCount - 1) : 0;
+                    const reverseRatio = 1 - ratio;
+                    const lineOpenDelay = 0.16 + ratio * 0.78;
+                    const textOpenDelay = 0.32 + ratio * 0.88;
+                    const exitDelay = reverseRatio * 0.24;
+
+                    return (
+                      <li
+                        key={item.id}
+                        className="relative w-full py-2.5 last:pb-0 desktop:py-3.5 desktop:first:pt-0 desktop:last:pb-0"
+                      >
+                        {isFirst && (
+                          <motion.span
+                            aria-hidden="true"
+                            style={{ transformOrigin: lineOrigin }}
+                            initial={
+                              prefersReducedMotion
+                                ? { scaleX: 1 }
+                                : { scaleX: 0 }
+                            }
+                            animate={{
+                              scaleX: 1,
+                              transition: prefersReducedMotion
+                                ? { duration: 0.01 }
+                                : {
+                                    delay: 0.12,
+                                    duration: 0.68,
+                                    ease: MOTION_EASE.silk,
+                                  },
+                            }}
+                            exit={{
+                              scaleX: 0,
+                              transition: prefersReducedMotion
+                                ? { duration: 0.01 }
+                                : {
+                                    delay: 0.24,
+                                    duration: 0.42,
+                                    ease: MOTION_EASE.calm,
+                                  },
+                            }}
+                            className="pointer-events-none absolute inset-x-0 top-0 block h-px bg-[var(--grid-line)] desktop:hidden"
+                          />
+                        )}
+
+                        <motion.div
                           initial={
                             prefersReducedMotion
-                              ? { scaleX: 1 }
-                              : { scaleX: 0 }
+                              ? { opacity: 1 }
+                              : { opacity: 0, y: -12 }
                           }
                           animate={{
-                            scaleX: 1,
+                            opacity: 1,
+                            y: 0,
                             transition: prefersReducedMotion
                               ? { duration: 0.01 }
                               : {
-                                  delay: 0.12,
-                                  duration: 0.68,
+                                  delay: textOpenDelay,
+                                  duration: 0.8,
                                   ease: MOTION_EASE.silk,
                                 },
                           }}
-                          exit={{
-                            scaleX: 0,
-                            transition: prefersReducedMotion
-                              ? { duration: 0.01 }
+                          exit={
+                            prefersReducedMotion
+                              ? { opacity: 0, transition: { duration: 0.01 } }
                               : {
-                                  delay: 0.24,
-                                  duration: 0.42,
-                                  ease: MOTION_EASE.calm,
-                                },
-                          }}
-                          className="pointer-events-none absolute inset-x-0 top-0 block h-px bg-[var(--grid-line)] desktop:hidden"
-                        />
-                      )}
+                                  opacity: 0,
+                                  y: -8,
+                                  transition: {
+                                    delay: exitDelay,
+                                    duration: 0.42,
+                                    ease: MOTION_EASE.calm,
+                                  },
+                                }
+                          }
+                        >
+                          {hasChildren && item.children ? (
+                            <div className="flex flex-col items-start">
+                              <button
+                                type="button"
+                                aria-expanded={isProjectsOpen}
+                                aria-controls={projectsPanelId}
+                                onClick={() => setIsProjectsOpen((prev) => !prev)}
+                                className={cn(
+                                  'group inline-flex w-full cursor-pointer items-center justify-between gap-2.5 text-start',
+                                  'text-[clamp(1.4rem,2.7vw,2.35rem)] font-light leading-[1.22] tracking-[-0.02em]',
+                                  'rtl:leading-[1.4] rtl:tracking-normal',
+                                  'text-[var(--ink-primary)] transition-colors duration-300',
+                                  'hover:text-[var(--brand-text-hover)] focus-visible:text-[var(--brand-text-hover)]',
+                                  isProjectsOpen && 'text-[var(--brand-text-hover)]'
+                                )}
+                              >
+                                <span>{label}</span>
+                                <span
+                                  aria-hidden="true"
+                                  className={cn(
+                                    'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
+                                    'text-[var(--ink-muted)] transition-transform duration-400',
+                                    isProjectsOpen && 'rotate-180'
+                                  )}
+                                >
+                                  <ChevronDown className="h-6 w-6" aria-hidden="true" />
+                                </span>
+                              </button>
 
-                      <motion.div
-                        initial={
-                          prefersReducedMotion
-                            ? { opacity: 1 }
-                            : { opacity: 0, y: -12 }
-                        }
-                        animate={{
-                          opacity: 1,
-                          y: 0,
-                          transition: prefersReducedMotion
-                            ? { duration: 0.01 }
-                            : {
-                                delay: textOpenDelay,
-                                duration: 0.8,
-                                ease: MOTION_EASE.silk,
-                              },
-                        }}
-                        exit={
-                          prefersReducedMotion
-                            ? { opacity: 0, transition: { duration: 0.01 } }
-                            : {
-                                opacity: 0,
-                                y: -8,
-                                transition: {
-                                  delay: exitDelay,
-                                  duration: 0.42,
-                                  ease: MOTION_EASE.calm,
-                                },
-                              }
-                        }
-                      >
-                        {hasChildren && item.children ? (
-                          <div className="flex flex-col items-start">
-                            <button
-                              type="button"
-                              aria-expanded={isProjectsOpen}
-                              aria-controls={projectsPanelId}
-                              onClick={() => setIsProjectsOpen((prev) => !prev)}
+                              <AnimatePresence initial={false}>
+                                {isProjectsOpen && (
+                                  <motion.div
+                                    id={projectsPanelId}
+                                    variants={SUBMENU_LIST_VARIANTS}
+                                    initial="hidden"
+                                    animate="visible"
+                                    exit="exit"
+                                    className="w-full overflow-hidden"
+                                  >
+                                    <ul className="mt-2 flex flex-col">
+                                      {item.children.map((subItem) => (
+                                        <motion.li
+                                          key={subItem.id}
+                                          variants={subItemVariants}
+                                          className="py-1.5 desktop:py-2"
+                                        >
+                                          <Link
+                                            href={subItem.href}
+                                            prefetch={true}
+                                            onClick={onNavigate}
+                                            className={cn(
+                                              'block w-full text-start',
+                                              'text-[clamp(1.1rem,1.9vw,1.65rem)] font-light leading-[1.25] tracking-[-0.015em]',
+                                              'rtl:leading-[1.45] rtl:tracking-normal',
+                                              'text-[var(--ink-secondary)] transition-colors duration-300',
+                                              'hover:text-[var(--brand-text-hover)] focus-visible:text-[var(--brand-text-hover)]'
+                                            )}
+                                          >
+                                            {
+                                              dictionary.navigation.subItems[
+                                                subItem.id
+                                              ]
+                                            }
+                                          </Link>
+                                        </motion.li>
+                                      ))}
+                                    </ul>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          ) : (
+                            <Link
+                              href={item.href ?? '#'}
+                              prefetch={true}
+                              onClick={onNavigate}
                               className={cn(
-                                'group inline-flex w-full cursor-pointer items-center justify-between gap-2.5 text-start',
+                                'block w-full text-start',
                                 'text-[clamp(1.4rem,2.7vw,2.35rem)] font-light leading-[1.22] tracking-[-0.02em]',
                                 'rtl:leading-[1.4] rtl:tracking-normal',
                                 'text-[var(--ink-primary)] transition-colors duration-300',
-                                'hover:text-[var(--brand-text-hover)] focus-visible:text-[var(--brand-text-hover)]',
-                                isProjectsOpen && 'text-[var(--brand-text-hover)]'
+                                'hover:text-[var(--brand-text-hover)] focus-visible:text-[var(--brand-text-hover)]'
                               )}
                             >
-                              <span>{label}</span>
-                              <span
-                                aria-hidden="true"
-                                className={cn(
-                                  'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full',
-                                  'text-[var(--ink-muted)] transition-transform duration-400',
-                                  isProjectsOpen && 'rotate-180'
-                                )}
-                              >
-                                <MdKeyboardArrowDown size={24} />
-                              </span>
-                            </button>
+                              {label}
+                            </Link>
+                          )}
+                        </motion.div>
 
-                            <AnimatePresence initial={false}>
-                              {isProjectsOpen && (
-                                <motion.div
-                                  id={projectsPanelId}
-                                  variants={SUBMENU_LIST_VARIANTS}
-                                  initial="hidden"
-                                  animate="visible"
-                                  exit="exit"
-                                  className="w-full overflow-hidden"
-                                >
-                                  <ul className="mt-2 flex flex-col">
-                                    {item.children.map((subItem) => (
-                                      <motion.li
-                                        key={subItem.id}
-                                        variants={subItemVariants}
-                                        className="py-1.5 desktop:py-2"
-                                      >
-                                        <Link
-                                          href={subItem.href}
-                                          prefetch={true}
-                                          onClick={onNavigate}
-                                          className={cn(
-                                            'block w-full text-start',
-                                            'text-[clamp(1.1rem,1.9vw,1.65rem)] font-light leading-[1.25] tracking-[-0.015em]',
-                                            'rtl:leading-[1.45] rtl:tracking-normal',
-                                            'text-[var(--ink-secondary)] transition-colors duration-300',
-                                            'hover:text-[var(--brand-text-hover)] focus-visible:text-[var(--brand-text-hover)]'
-                                          )}
-                                        >
-                                          {
-                                            dictionary.navigation.subItems[
-                                              subItem.id
-                                            ]
-                                          }
-                                        </Link>
-                                      </motion.li>
-                                    ))}
-                                  </ul>
-                                </motion.div>
-                              )}
-                            </AnimatePresence>
-                          </div>
-                        ) : (
-                          <Link
-                            href={item.href ?? '#'}
-                            prefetch={true}
-                            onClick={onNavigate}
-                            className={cn(
-                              'block w-full text-start',
-                              'text-[clamp(1.4rem,2.7vw,2.35rem)] font-light leading-[1.22] tracking-[-0.02em]',
-                              'rtl:leading-[1.4] rtl:tracking-normal',
-                              'text-[var(--ink-primary)] transition-colors duration-300',
-                              'hover:text-[var(--brand-text-hover)] focus-visible:text-[var(--brand-text-hover)]'
-                            )}
-                          >
-                            {label}
-                          </Link>
+                        {!isLast && (
+                          <motion.span
+                            aria-hidden="true"
+                            style={{ transformOrigin: lineOrigin }}
+                            initial={
+                              prefersReducedMotion
+                                ? { scaleX: 1 }
+                                : { scaleX: 0 }
+                            }
+                            animate={{
+                              scaleX: 1,
+                              transition: prefersReducedMotion
+                                ? { duration: 0.01 }
+                                : {
+                                    delay: lineOpenDelay,
+                                    duration: 0.72,
+                                    ease: MOTION_EASE.silk,
+                                  },
+                            }}
+                            exit={{
+                              scaleX: 0,
+                              transition: prefersReducedMotion
+                                ? { duration: 0.01 }
+                                : {
+                                    delay: exitDelay,
+                                    duration: 0.44,
+                                    ease: MOTION_EASE.calm,
+                                  },
+                            }}
+                            className="pointer-events-none absolute inset-x-0 bottom-0 block h-px bg-[var(--grid-line)]"
+                          />
                         )}
-                      </motion.div>
-
-                      {/* Animated Hairline Divider Between Menu Items (Drawing Start -> End) */}
-                      {!isLast && (
-                        <motion.span
-                          aria-hidden="true"
-                          style={{ transformOrigin: lineOrigin }}
-                          initial={
-                            prefersReducedMotion
-                              ? { scaleX: 1 }
-                              : { scaleX: 0 }
-                          }
-                          animate={{
-                            scaleX: 1,
-                            transition: prefersReducedMotion
-                              ? { duration: 0.01 }
-                              : {
-                                  delay: lineOpenDelay,
-                                  duration: 0.72,
-                                  ease: MOTION_EASE.silk,
-                                },
-                          }}
-                          exit={{
-                            scaleX: 0,
-                            transition: prefersReducedMotion
-                              ? { duration: 0.01 }
-                              : {
-                                  delay: exitDelay,
-                                  duration: 0.44,
-                                  ease: MOTION_EASE.calm,
-                                },
-                          }}
-                          className="pointer-events-none absolute inset-x-0 bottom-0 block h-px bg-[var(--grid-line)]"
-                        />
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Mobile-Only Bottom Docked Sticky CTA Bar With '+' Crosshair Intersections */}
+          {/* Mobile-Only Bottom Docked Sticky Bar With '+' Crosshair Intersections */}
           <motion.div
             initial={
               prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }
@@ -427,8 +718,8 @@ export function NavigationDrawer({
               transition: prefersReducedMotion
                 ? { duration: 0.01 }
                 : {
-                    delay: 1.28,
-                    duration: 0.72,
+                    delay: isSignedIn ? 0.08 : 1.28,
+                    duration: isSignedIn ? 0.3 : 0.72,
                     ease: MOTION_EASE.silk,
                   },
             }}
@@ -438,7 +729,7 @@ export function NavigationDrawer({
                 : {
                     opacity: 0,
                     y: 8,
-                    transition: { duration: 0.42, ease: MOTION_EASE.calm },
+                    transition: { duration: 0.25, ease: MOTION_EASE.calm },
                   }
             }
             className="relative shrink-0 border-t border-[var(--grid-line)] bg-[var(--bg-header-glass)] backdrop-blur-xl desktop:hidden"
@@ -460,20 +751,33 @@ export function NavigationDrawer({
             </span>
 
             <div className="px-4 pt-3 pb-1">
-              <Link
-                href={SITE_CONFIG.routes.panel}
-                prefetch={true}
-                onClick={onNavigate}
-                className={cn(
-                  'flex h-[40px] w-full items-center justify-center rounded-[4px]',
-                  'bg-[var(--btn-start-bg)] text-[14px] font-medium leading-none text-[var(--btn-start-ink)]',
-                  'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
-                )}
-              >
-                {isSignedIn
-                  ? dictionary.header.userPanelLabel
-                  : dictionary.header.panelAuthLabel}
-              </Link>
+              {isSignedIn ? (
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className={cn(
+                    'flex h-[40px] w-full cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-[var(--grid-line)]',
+                    'bg-transparent text-[13px] font-medium leading-none text-[var(--ink-secondary)]',
+                    'transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]'
+                  )}
+                >
+                  <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{panelDict.workspace.signOutCta}</span>
+                </button>
+              ) : (
+                <Link
+                  href={SITE_CONFIG.routes.panel}
+                  prefetch={true}
+                  onClick={onNavigate}
+                  className={cn(
+                    'flex h-[40px] w-full items-center justify-center rounded-[4px]',
+                    'bg-[var(--btn-start-bg)] text-[14px] font-medium leading-none text-[var(--btn-start-ink)]',
+                    'transition-colors duration-200 hover:bg-[var(--btn-start-hover)] active:bg-[var(--btn-start-active)]'
+                  )}
+                >
+                  {dictionary.header.panelAuthLabel}
+                </Link>
+              )}
             </div>
 
             {/* Mobile Drag-Up Handle to Dismiss Drawer */}
@@ -490,3 +794,4 @@ export function NavigationDrawer({
     </AnimatePresence>
   );
 }
+

@@ -264,6 +264,9 @@ export interface Dictionary {
         readonly closeAriaLabel: string;
         readonly prevAriaLabel: string;
         readonly nextAriaLabel: string;
+        readonly zoomInAriaLabel: string;
+        readonly zoomOutAriaLabel: string;
+        readonly resetZoomAriaLabel: string;
         readonly tabs: Record<ProjectMediaCategoryId, string>;
       };
     };
@@ -659,6 +662,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
           closeAriaLabel: 'Close lightbox',
           prevAriaLabel: 'Previous item',
           nextAriaLabel: 'Next item',
+          zoomInAriaLabel: 'Zoom in',
+          zoomOutAriaLabel: 'Zoom out',
+          resetZoomAriaLabel: 'Reset zoom',
           tabs: {
             all: 'All',
             exterior: 'Exterior',
@@ -1058,6 +1064,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
           closeAriaLabel: 'بستن پیش‌نمایش',
           prevAriaLabel: 'مورد قبلی',
           nextAriaLabel: 'مورد بعدی',
+          zoomInAriaLabel: 'بزرگ‌نمایی تصویر',
+          zoomOutAriaLabel: 'کوچک‌نمایی تصویر',
+          resetZoomAriaLabel: 'بازنشانی بزرگ‌نمایی',
           tabs: {
             all: 'همه',
             exterior: 'نمای بیرونی',
@@ -1457,6 +1466,9 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
           closeAriaLabel: 'إغلاق المعرض',
           prevAriaLabel: 'العنصر السابق',
           nextAriaLabel: 'العنصر التالي',
+          zoomInAriaLabel: 'تكبير الصورة',
+          zoomOutAriaLabel: 'تصغير الصورة',
+          resetZoomAriaLabel: 'إعادة ضبط التكبير',
           tabs: {
             all: 'الكل',
             exterior: 'الخارجي',

@@ -49,7 +49,9 @@ import {
 } from '@/lib/panel/store/panel-store';
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock';
 import {
+  PANEL_CARD_HOVER_CLASS,
   PANEL_INPUT_CLASS,
+  PANEL_MOBILE_STICKY_ACTION_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
   PanelEmptyBlock,
@@ -243,12 +245,15 @@ export function ClientDashboard({
       {/* 1) DOSSIER MILESTONE TRACKER & TECHNICAL TIMELINE */}
       {showAll || activeSection === 'timeline' ? (
         <>
-          <PanelTabHeader title={dict.workspace.nav.timeline} />
+          <PanelTabHeader
+            stickyId="panel-client-timeline"
+            title={dict.workspace.nav.timeline}
+          />
 
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <div className="mb-6 flex flex-col justify-between gap-3 desktop:flex-row desktop:items-end">
               <div className="space-y-1 text-start">
-                <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+                <h2 className="text-[clamp(1rem,2.4vw,1.125rem)] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
                   {cd.dossierTimelineTitle}
                 </h2>
                 <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
@@ -280,8 +285,10 @@ export function ClientDashboard({
                   <li
                     key={milestoneId}
                     className={cn(
-                      'flex flex-col justify-between gap-4 bg-[var(--bg-canvas)] p-4 text-start transition-colors',
-                      isCurrent && 'bg-[var(--surface-hover)]'
+                      'flex flex-col justify-between gap-4 bg-[var(--bg-canvas)] p-4 text-start',
+                      PANEL_CARD_HOVER_CLASS,
+                      isCurrent &&
+                        'bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)]'
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -329,7 +336,7 @@ export function ClientDashboard({
 
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <div className="mb-5 space-y-1 text-start">
-              <h2 className="text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
+              <h2 className="text-[clamp(1rem,2.4vw,1.125rem)] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
                 {cd.technicalTimelineTitle}
               </h2>
               <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
@@ -348,7 +355,10 @@ export function ClientDashboard({
                 return (
                   <div
                     key={task.id}
-                    className="flex flex-col justify-between gap-3 p-4 text-start desktop:flex-row desktop:items-center"
+                    className={cn(
+                      'flex flex-col justify-between gap-3 p-4 text-start desktop:flex-row desktop:items-center',
+                      PANEL_CARD_HOVER_CLASS
+                    )}
                   >
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -393,6 +403,7 @@ export function ClientDashboard({
       {showAll || activeSection === 'deliverables' ? (
         <div>
           <PanelTabHeader
+            stickyId="panel-client-deliverables"
             title={cd.deliverablesTitle}
             action={
               showAll ? (
@@ -415,7 +426,10 @@ export function ClientDashboard({
               {MOCK_CLIENT_DELIVERABLES.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col justify-between gap-4 p-4 text-start sm:flex-row sm:items-center"
+                  className={cn(
+                    'flex flex-col justify-between gap-4 p-4 text-start sm:flex-row sm:items-center',
+                    PANEL_CARD_HOVER_CLASS
+                  )}
                 >
                   <div className="flex min-w-0 items-start gap-3">
                     <FileText
@@ -462,7 +476,10 @@ export function ClientDashboard({
       {/* 4) INTERACTIVE 360 VIRTUAL TOUR VIEWER */}
       {showAll || activeSection === 'virtualTour' ? (
         <div>
-          <PanelTabHeader title={cd.virtualTourTitle} />
+          <PanelTabHeader
+            stickyId="panel-client-tour"
+            title={cd.virtualTourTitle}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <div className="mb-5 flex flex-col justify-between gap-4 desktop:flex-row desktop:items-center">
               <p className="text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
@@ -709,6 +726,7 @@ export function ClientDashboard({
       {showAll || activeSection === 'meetings' ? (
         <section className="flex flex-col">
           <PanelTabHeader
+            stickyId="panel-client-meetings"
             title={cd.meetingsTitle}
             action={
               <button
@@ -722,6 +740,23 @@ export function ClientDashboard({
               >
                 <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{cd.requestMeetingCta}</span>
+              </button>
+            }
+            mobileAction={
+              <button
+                type="button"
+                onClick={() => {
+                  setMeetingErrors({});
+                  setMeetingBookedNotice(false);
+                  setIsBookingModalOpen(true);
+                }}
+                aria-label={cd.requestMeetingCta}
+                className={cn(
+                  PANEL_MOBILE_STICKY_ACTION_CLASS,
+                  'text-[var(--brand-primary)]'
+                )}
+              >
+                <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>
             }
           />
@@ -750,11 +785,14 @@ export function ClientDashboard({
                   return (
                     <article
                       key={mtg.id}
-                      className="flex flex-col justify-between gap-3 py-4 text-start sm:flex-row sm:items-center desktop:py-5"
+                      className={cn(
+                        'flex flex-col justify-between gap-3 px-3 py-4 text-start sm:flex-row sm:items-center desktop:px-4 desktop:py-5',
+                        PANEL_CARD_HOVER_CLASS
+                      )}
                     >
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-3">
-                          <h2 className="text-[14px] font-medium text-[var(--ink-primary)] desktop:text-[15px]">
+                          <h2 className="text-[clamp(0.875rem,2vw,0.9375rem)] font-medium text-[var(--ink-primary)]">
                             {typeof mtg.topic === 'string'
                               ? mtg.topic
                               : pickText(mtg.topic, locale)}

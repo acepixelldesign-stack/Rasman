@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { AlertCircle, Check, ChevronDown, Info, RefreshCw } from 'lucide-react';
+import { useStickySubBar } from '@/components/frame/sticky-sub-bar-context';
 import type { PanelDictionary } from '@/lib/panel/dictionaries/panel-dictionary';
 import type { ValidationErrorKey } from '@/lib/panel/schemas/panel-schemas';
 import { cn } from '@/lib/utils';
@@ -106,7 +107,17 @@ export const PANEL_PRIMARY_BTN_CLASS = cn(
 export const PANEL_SECONDARY_BTN_CLASS = cn(
   'inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[4px] border border-[var(--grid-line)] px-4',
   'bg-transparent text-[13px] font-medium leading-none whitespace-nowrap text-[var(--ink-primary)]',
-  'transition-colors duration-200 hover:bg-[var(--surface-hover)]',
+  'transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)]',
+  'disabled:cursor-not-allowed disabled:opacity-50'
+);
+
+export const PANEL_CARD_HOVER_CLASS =
+  'transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)]';
+
+export const PANEL_MOBILE_STICKY_ACTION_CLASS = cn(
+  'inline-flex h-[var(--grid-subbar)] w-[var(--grid-cell)] shrink-0 cursor-pointer items-center justify-center',
+  'border-s border-[var(--grid-line)] text-[var(--ink-primary)] transition-colors duration-200',
+  'hover:bg-[color-mix(in_srgb,var(--brand-primary)_10%,transparent)]',
   'disabled:cursor-not-allowed disabled:opacity-50'
 );
 
@@ -203,7 +214,7 @@ export function PanelRadioGroup<T extends string>({
               'flex min-h-[42px] cursor-pointer items-center justify-between gap-2 rounded-[4px] border px-3.5 py-2.5 text-start text-[13px] leading-[1.4] transition-colors duration-200',
               selected
                 ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]'
+                : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]'
             )}
           >
             <span className="min-w-0 flex-1">{opt.label}</span>
@@ -284,7 +295,7 @@ export function PanelMultiSelect<T extends string>({
                 'flex min-h-[42px] cursor-pointer items-center justify-between gap-2 rounded-[4px] border px-3.5 py-2 text-start text-[13px] leading-[1.4] transition-colors duration-200',
                 isSelected
                   ? 'border-[var(--ink-primary)] bg-[var(--btn-start-bg)] font-medium text-[var(--btn-start-ink)]'
-                  : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]',
+                  : 'border-[var(--grid-line)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:bg-[color-mix(in_srgb,var(--brand-primary)_7%,transparent)] hover:text-[var(--ink-primary)]',
                 isDisabled && 'cursor-not-allowed opacity-40 hover:bg-transparent'
               )}
             >
@@ -507,26 +518,47 @@ export function PanelErrorBlock({
 
 /**
  * Standardized Panel Tab Page Header:
- * Fixed 84px height on desktop so its bottom hairline divider aligns pixel-for-pixel
- * with the sidebar user profile bottom divider across every sidebar tab.
+ * - Mobile: Renders inside the glassmorphic sticky subbar (`mobileOnly: true`) with square flush action icon(s) matching landing pages.
+ * - Desktop: Fixed 84px height in-flow header whose bottom hairline aligns pixel-for-pixel with the sidebar profile divider.
  */
 export function PanelTabHeader({
   title,
   action,
+  mobileAction,
+  stickyId,
   className,
 }: {
   readonly title: string;
   readonly action?: ReactNode;
+  readonly mobileAction?: ReactNode;
+  readonly stickyId?: string;
   readonly className?: string;
 }) {
+  useStickySubBar({
+    id: stickyId ?? `panel-tab-${title}`,
+    depth: 1,
+    mobileOnly: true,
+    ariaLabel: title,
+    content: (
+      <div className="flex h-[var(--grid-subbar)] w-full items-stretch justify-between">
+        <h1 className="flex min-w-0 flex-1 items-center truncate px-4 text-start text-[clamp(0.9375rem,3.6vw,1.0625rem)] font-medium text-[var(--ink-primary)]">
+          {title}
+        </h1>
+        {mobileAction ? (
+          <div className="flex h-full shrink-0 items-stretch">{mobileAction}</div>
+        ) : null}
+      </div>
+    ),
+  });
+
   return (
     <header
       className={cn(
-        'flex min-h-[64px] items-center justify-between gap-3 border-b border-[var(--grid-line)] bg-[var(--bg-canvas)] px-4 py-3 desktop:h-[84px] desktop:px-8 desktop:py-0',
+        'hidden desktop:flex h-[84px] items-center justify-between gap-3 border-b border-[var(--grid-line)] bg-[var(--bg-canvas)] px-8',
         className
       )}
     >
-      <h1 className="min-w-0 truncate text-start text-[18px] font-medium tracking-[-0.01em] text-[var(--ink-primary)] desktop:text-[20px]">
+      <h1 className="min-w-0 truncate text-start text-[clamp(1.125rem,1.6vw,1.25rem)] font-medium tracking-[-0.01em] text-[var(--ink-primary)]">
         {title}
       </h1>
       {action ? (

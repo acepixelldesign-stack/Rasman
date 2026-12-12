@@ -23,7 +23,9 @@ import {
   type PanelAccountState,
 } from '@/lib/panel/store/panel-store';
 import {
+  PANEL_CARD_HOVER_CLASS,
   PANEL_INPUT_CLASS,
+  PANEL_MOBILE_STICKY_ACTION_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
   PANEL_TEXTAREA_CLASS,
@@ -289,8 +291,9 @@ export function AccountInfoView({
 
   return (
     <div className="flex flex-col divide-y divide-[var(--grid-line)]">
-      {/* Aligned 84px Header Matching Sidebar Profile Divider */}
+      {/* Mobile Sticky Subbar & Desktop 84px Header */}
       <PanelTabHeader
+        stickyId="panel-account-info"
         title={ai.title}
         action={
           !isEditing ? (
@@ -301,6 +304,18 @@ export function AccountInfoView({
             >
               <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{ai.editCta}</span>
+            </button>
+          ) : undefined
+        }
+        mobileAction={
+          !isEditing ? (
+            <button
+              type="button"
+              onClick={startEditing}
+              aria-label={ai.editCta}
+              className={PANEL_MOBILE_STICKY_ACTION_CLASS}
+            >
+              <PencilLine className="h-[17px] w-[17px]" aria-hidden="true" />
             </button>
           ) : undefined
         }
@@ -316,7 +331,12 @@ export function AccountInfoView({
         ) : null}
 
         {/* Profile Avatar Card */}
-        <div className="flex flex-col items-start justify-between gap-5 rounded-[4px] border border-[var(--grid-line)] p-5 sm:flex-row sm:items-center">
+        <div
+          className={cn(
+            'flex flex-col items-start justify-between gap-5 rounded-[4px] border border-[var(--grid-line)] p-5 sm:flex-row sm:items-center',
+            PANEL_CARD_HOVER_CLASS
+          )}
+        >
           <div className="flex items-center gap-4">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-[var(--grid-line)] bg-[var(--surface-hover)]">
               {state.avatarUrl ? (
@@ -381,7 +401,7 @@ export function AccountInfoView({
       <form onSubmit={handleSave} className="flex flex-col divide-y divide-[var(--grid-line)]">
         {/* Identity Section */}
         <section className="px-4 py-6 desktop:px-8 desktop:py-8">
-          <h2 className="mb-5 text-start text-[15px] font-medium text-[var(--ink-primary)]">
+          <h2 className="mb-5 text-start text-[clamp(0.9375rem,2.4vw,1rem)] font-medium text-[var(--ink-primary)]">
             {ai.identityHeading}
           </h2>
 
@@ -434,7 +454,7 @@ export function AccountInfoView({
             </div>
           ) : (
             <dl className="grid grid-cols-1 gap-px border border-[var(--grid-line)] bg-[var(--grid-line)] sm:grid-cols-2 desktop:grid-cols-4">
-              <div className="bg-[var(--bg-canvas)] p-4 text-start">
+              <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
                 <dt className="text-[11px] text-[var(--ink-muted)]">
                   {dict.fields.fullName}
                 </dt>
@@ -442,7 +462,7 @@ export function AccountInfoView({
                   {state.fullName || '—'}
                 </dd>
               </div>
-              <div className="bg-[var(--bg-canvas)] p-4 text-start">
+              <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
                 <dt className="text-[11px] text-[var(--ink-muted)]">
                   {dict.workspace.activeRoleLabel}
                 </dt>
@@ -450,7 +470,7 @@ export function AccountInfoView({
                   {dict.roleSelect.roles[activeRole].title}
                 </dd>
               </div>
-              <div className="bg-[var(--bg-canvas)] p-4 text-start">
+              <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
                 <dt className="text-[11px] text-[var(--ink-muted)]">
                   {dict.fields.phone}
                 </dt>
@@ -461,7 +481,7 @@ export function AccountInfoView({
                   {state.phone || '—'}
                 </dd>
               </div>
-              <div className="bg-[var(--bg-canvas)] p-4 text-start">
+              <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
                 <dt className="text-[11px] text-[var(--ink-muted)]">
                   {dict.fields.email}
                 </dt>
@@ -479,7 +499,7 @@ export function AccountInfoView({
         {/* Role Questionnaire Record */}
         <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-2 text-start">
-            <h2 className="text-[15px] font-medium text-[var(--ink-primary)]">
+            <h2 className="text-[clamp(0.9375rem,2.4vw,1rem)] font-medium text-[var(--ink-primary)]">
               {ai.roleDetailsHeading} — {dict.roleSelect.roles[activeRole].title}
             </h2>
           </div>
@@ -544,6 +564,7 @@ export function AccountInfoView({
                   key={row.key}
                   className={cn(
                     'bg-[var(--bg-canvas)] p-4 text-start',
+                    PANEL_CARD_HOVER_CLASS,
                     row.multiline && 'sm:col-span-2'
                   )}
                 >

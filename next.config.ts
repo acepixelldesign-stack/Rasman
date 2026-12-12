@@ -28,7 +28,14 @@ const nextConfig: NextConfig = {
   },
   transpilePackages: ['motion'],
   experimental: {
-    optimizePackageImports: ['react-icons', 'lucide-react', 'motion'],
+    optimizePackageImports: [
+      'react-icons',
+      'react-icons/md',
+      'react-icons/fa6',
+      'lucide-react',
+      'motion',
+      'framer-motion',
+    ],
     webpackMemoryOptimizations: true,
   },
   webpack: (config, {dev}) => {

@@ -33,7 +33,9 @@ import {
   type PanelAccountState,
 } from '@/lib/panel/store/panel-store';
 import {
+  PANEL_CARD_HOVER_CLASS,
   PANEL_INPUT_CLASS,
+  PANEL_MOBILE_STICKY_ACTION_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
   PanelEmptyBlock,
@@ -154,6 +156,7 @@ export function InvestorDashboard({
       {showAll || activeSection === 'profile' ? (
         <div>
           <PanelTabHeader
+            stickyId="panel-investor-profile"
             title={idict.profileTitle}
             action={
               <Link
@@ -164,6 +167,15 @@ export function InvestorDashboard({
                 <span>{idict.editProfileCta}</span>
               </Link>
             }
+            mobileAction={
+              <Link
+                href={getOnboardingStepPath('investor', 2)}
+                aria-label={idict.editProfileCta}
+                className={PANEL_MOBILE_STICKY_ACTION_CLASS}
+              >
+                <PencilLine className="h-[17px] w-[17px]" aria-hidden="true" />
+              </Link>
+            }
           />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <p className="mb-6 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
@@ -171,7 +183,7 @@ export function InvestorDashboard({
             </p>
 
           <dl className="grid grid-cols-1 gap-px border border-[var(--grid-line)] bg-[var(--grid-line)] sm:grid-cols-2 desktop:grid-cols-4">
-            <div className="bg-[var(--bg-canvas)] p-4 text-start">
+            <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
               <dt className="text-[11px] text-[var(--ink-muted)]">
                 {dict.fields.capitalRange}
               </dt>
@@ -179,7 +191,7 @@ export function InvestorDashboard({
                 {dict.options.investorCapitalRanges[investorData.capitalRange]}
               </dd>
             </div>
-            <div className="bg-[var(--bg-canvas)] p-4 text-start">
+            <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
               <dt className="text-[11px] text-[var(--ink-muted)]">
                 {dict.fields.capitalType}
               </dt>
@@ -187,7 +199,7 @@ export function InvestorDashboard({
                 {dict.options.investorCapitalTypes[investorData.capitalType]}
               </dd>
             </div>
-            <div className="bg-[var(--bg-canvas)] p-4 text-start">
+            <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
               <dt className="text-[11px] text-[var(--ink-muted)]">
                 {dict.fields.timeHorizon}
               </dt>
@@ -195,7 +207,7 @@ export function InvestorDashboard({
                 {dict.options.investorHorizons[investorData.timeHorizon]}
               </dd>
             </div>
-            <div className="bg-[var(--bg-canvas)] p-4 text-start">
+            <div className={cn('bg-[var(--bg-canvas)] p-4 text-start', PANEL_CARD_HOVER_CLASS)}>
               <dt className="text-[11px] text-[var(--ink-muted)]">
                 {dict.fields.investorDesiredRole}
               </dt>
@@ -225,7 +237,10 @@ export function InvestorDashboard({
       {/* 2) CURATED INVESTMENT OPPORTUNITIES */}
       {showAll || activeSection === 'opportunities' ? (
         <div>
-          <PanelTabHeader title={idict.opportunitiesTitle} />
+          <PanelTabHeader
+            stickyId="panel-investor-opportunities"
+            title={idict.opportunitiesTitle}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <div className="mb-5 flex flex-col justify-between gap-4 desktop:flex-row desktop:items-end">
               <p className="text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
@@ -295,7 +310,10 @@ export function InvestorDashboard({
                 return (
                   <article
                     key={opp.id}
-                    className="flex flex-col justify-between gap-5 p-5 text-start desktop:flex-row desktop:items-center"
+                    className={cn(
+                      'flex flex-col justify-between gap-5 p-5 text-start desktop:flex-row desktop:items-center',
+                      PANEL_CARD_HOVER_CLASS
+                    )}
                   >
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
@@ -308,7 +326,7 @@ export function InvestorDashboard({
                         <span>{pickText(opp.location, locale)}</span>
                       </div>
 
-                      <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
+                      <h3 className="text-[clamp(0.9375rem,2.2vw,1rem)] font-medium text-[var(--ink-primary)]">
                         {pickText(opp.title, locale)}
                       </h3>
 
@@ -374,7 +392,10 @@ export function InvestorDashboard({
       {/* 3) FEASIBILITY REPORTS & REVIEW SESSION BOOKING */}
       {showAll || activeSection === 'feasibility' ? (
         <div>
-          <PanelTabHeader title={idict.feasibilityTitle} />
+          <PanelTabHeader
+            stickyId="panel-investor-feasibility"
+            title={idict.feasibilityTitle}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <p className="mb-6 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
               {idict.feasibilitySubtitle}
@@ -385,7 +406,10 @@ export function InvestorDashboard({
               {MOCK_FEASIBILITY_REPORTS.map((rep) => (
                 <div
                   key={rep.id}
-                  className="flex flex-col justify-between gap-4 p-4 text-start sm:flex-row sm:items-center"
+                  className={cn(
+                    'flex flex-col justify-between gap-4 p-4 text-start sm:flex-row sm:items-center',
+                    PANEL_CARD_HOVER_CLASS
+                  )}
                 >
                   <div className="flex items-start gap-3">
                     <FileBarChart2

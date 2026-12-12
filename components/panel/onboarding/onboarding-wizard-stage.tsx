@@ -294,7 +294,7 @@ export function OnboardingWizardStage({
       className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full flex-col pt-[var(--grid-subbar)]"
     >
       {/* Step Header Strip */}
-      <header className="flex flex-col gap-3 border-b border-[var(--grid-line)] px-4 py-6 text-start desktop:flex-row desktop:items-end desktop:justify-between desktop:px-12 desktop:py-8">
+      <header className="flex flex-col gap-2.5 border-b border-[var(--grid-line)] px-4 py-4 text-start desktop:flex-row desktop:items-end desktop:justify-between desktop:px-12 desktop:py-8">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 text-[12px] text-[var(--ink-muted)] tabular-nums">
             <span>{roleCopy.title}</span>
@@ -303,7 +303,7 @@ export function OnboardingWizardStage({
               {dict.common.stepOf} {stepNumber} / {totalSteps}
             </span>
           </div>
-          <h1 className="text-[clamp(1.4rem,2.4vw,2rem)] font-light leading-[1.25] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.45] rtl:tracking-normal">
+          <h1 className="text-[clamp(1.125rem,4vw,2rem)] font-light leading-[1.25] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.45] rtl:tracking-normal">
             {currentStepTitle}
           </h1>
         </div>

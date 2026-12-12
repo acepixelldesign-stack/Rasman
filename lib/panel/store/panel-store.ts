@@ -29,6 +29,43 @@ import type {
 
 export type AuthMethod = 'phone' | 'email';
 
+export type WorkspaceSectionId =
+  | 'timeline'
+  | 'deliverables'
+  | 'virtualTour'
+  | 'meetings'
+  | 'properties'
+  | 'legalDossier'
+  | 'proposals'
+  | 'profile'
+  | 'opportunities'
+  | 'feasibility'
+  | 'skillsMatrix'
+  | 'calls'
+  | 'learningPath'
+  | 'scientificVisits'
+  | 'savedLibrary'
+  | 'eventsCalendar'
+  | 'accountInfo'
+  | 'notifications';
+
+export function getDefaultSectionForRole(role: PanelRoleId): WorkspaceSectionId {
+  switch (role) {
+    case 'client':
+      return 'timeline';
+    case 'landowner':
+      return 'properties';
+    case 'investor':
+      return 'profile';
+    case 'designer':
+      return 'skillsMatrix';
+    case 'student':
+      return 'learningPath';
+    case 'visitor':
+      return 'savedLibrary';
+  }
+}
+
 export interface RoleDrafts {
   student?: Partial<StudentFormData>;
   designer?: Partial<DesignerFormData>;
@@ -56,6 +93,7 @@ export interface PanelAccountState {
   readonly fullName: string;
   readonly avatarUrl: string;
   readonly activeRole: PanelRoleId | null;
+  readonly activeWorkspaceSection: WorkspaceSectionId | null;
   readonly completedRoles: readonly PanelRoleId[];
   readonly drafts: RoleDrafts;
   readonly draftLastSavedAt: Partial<Record<PanelRoleId, string>>;
@@ -85,6 +123,7 @@ const DEFAULT_PANEL_STATE: PanelAccountState = {
   fullName: '',
   avatarUrl: '',
   activeRole: null,
+  activeWorkspaceSection: null,
   completedRoles: [],
   drafts: {},
   draftLastSavedAt: {},
@@ -282,6 +321,7 @@ export function signOutPanel(): void {
   persistState({
     ...currentState,
     isAuthenticated: false,
+    activeWorkspaceSection: null,
   });
 }
 
@@ -289,6 +329,14 @@ export function setActivePanelRole(role: PanelRoleId): void {
   persistState({
     ...currentState,
     activeRole: role,
+    activeWorkspaceSection: getDefaultSectionForRole(role),
+  });
+}
+
+export function setActiveWorkspaceSection(section: WorkspaceSectionId): void {
+  persistState({
+    ...currentState,
+    activeWorkspaceSection: section,
   });
 }
 

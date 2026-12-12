@@ -41,6 +41,7 @@ import {
   type PanelAccountState,
 } from '@/lib/panel/store/panel-store';
 import {
+  PANEL_CARD_HOVER_CLASS,
   PANEL_INPUT_CLASS,
   PANEL_PRIMARY_BTN_CLASS,
   PANEL_SECONDARY_BTN_CLASS,
@@ -106,14 +107,17 @@ export function DesignerDashboard({
       {/* Verification & Portfolio Summary */}
       {showAll || activeSection === 'skillsMatrix' ? (
         <div>
-          <PanelTabHeader title={dict.workspace.nav.skillsMatrix} />
+          <PanelTabHeader
+            stickyId="panel-designer-skills"
+            title={dict.workspace.nav.skillsMatrix}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
           <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[var(--grid-line)] pb-6 desktop:flex-row desktop:items-center">
             <div className="space-y-1 text-start">
               <p className="text-[11px] font-medium text-[var(--ink-muted)]">
                 {dd.verificationTitle}
               </p>
-              <h2 className="flex items-center gap-2 text-[18px] font-medium text-[var(--ink-primary)]">
+              <h2 className="flex items-center gap-2 text-[clamp(1rem,2.4vw,1.125rem)] font-medium text-[var(--ink-primary)]">
                 <ShieldCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span>
                   {isVerified
@@ -170,7 +174,10 @@ export function DesignerDashboard({
                   return (
                     <div
                       key={sw}
-                      className="flex items-center justify-between gap-4 px-4 py-3"
+                      className={cn(
+                        'flex items-center justify-between gap-4 px-4 py-3',
+                        PANEL_CARD_HOVER_CLASS
+                      )}
                     >
                       <span
                         dir="ltr"
@@ -280,7 +287,10 @@ export function DesignerDashboard({
       {/* Open Project Collaboration Calls */}
       {showAll || activeSection === 'calls' ? (
         <div>
-          <PanelTabHeader title={dd.callsTitle} />
+          <PanelTabHeader
+            stickyId="panel-designer-calls"
+            title={dd.callsTitle}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <p className="mb-5 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
               {dd.callsSubtitle}
@@ -292,7 +302,10 @@ export function DesignerDashboard({
               return (
                 <article
                   key={call.id}
-                  className="flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center"
+                  className={cn(
+                    'flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center',
+                    PANEL_CARD_HOVER_CLASS
+                  )}
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
@@ -304,7 +317,7 @@ export function DesignerDashboard({
                         {call.requiredTools.join(' / ')}
                       </span>
                     </div>
-                    <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
+                    <h3 className="text-[clamp(0.9375rem,2.2vw,1rem)] font-medium text-[var(--ink-primary)]">
                       {pickText(call.title, locale)}
                     </h3>
                     <p className="text-[13px] text-[var(--ink-secondary)]">
@@ -395,7 +408,10 @@ export function StudentDashboard({
       {/* Learning Path & Skill Upgrade */}
       {showAll || activeSection === 'learningPath' ? (
         <div>
-          <PanelTabHeader title={sd.pathTitle} />
+          <PanelTabHeader
+            stickyId="panel-student-path"
+            title={sd.pathTitle}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <div className="mb-6 flex flex-col justify-between gap-3 desktop:flex-row desktop:items-end">
               <p className="text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
@@ -425,13 +441,16 @@ export function StudentDashboard({
             {MOCK_STUDENT_TRACKS.map((track) => (
               <article
                 key={track.id}
-                className="flex flex-col justify-between gap-4 bg-[var(--bg-canvas)] p-5 text-start"
+                className={cn(
+                  'flex flex-col justify-between gap-4 bg-[var(--bg-canvas)] p-5 text-start',
+                  PANEL_CARD_HOVER_CLASS
+                )}
               >
                 <div className="space-y-2">
                   <p className="text-[11px] font-medium text-[var(--ink-muted)]">
                     {pickText(track.level, locale)}
                   </p>
-                  <h3 className="text-[15px] font-medium leading-[1.45] text-[var(--ink-primary)]">
+                  <h3 className="text-[clamp(0.9375rem,2.2vw,1rem)] font-medium leading-[1.45] text-[var(--ink-primary)]">
                     {pickText(track.title, locale)}
                   </h3>
                 </div>
@@ -448,7 +467,10 @@ export function StudentDashboard({
       {/* Scientific Visits & Architecture Camps */}
       {showAll || activeSection === 'scientificVisits' ? (
         <div>
-          <PanelTabHeader title={sd.visitsTitle} />
+          <PanelTabHeader
+            stickyId="panel-student-visits"
+            title={sd.visitsTitle}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <p className="text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
@@ -506,7 +528,10 @@ export function StudentDashboard({
                 return (
                   <article
                     key={visit.id}
-                    className="flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center"
+                    className={cn(
+                      'flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center',
+                      PANEL_CARD_HOVER_CLASS
+                    )}
                   >
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--ink-muted)]">
@@ -522,7 +547,7 @@ export function StudentDashboard({
                         <span>{pickText(visit.topic, locale)}</span>
                       </div>
 
-                      <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
+                      <h3 className="text-[clamp(0.9375rem,2.2vw,1rem)] font-medium text-[var(--ink-primary)]">
                         {pickText(visit.title, locale)}
                       </h3>
 
@@ -612,7 +637,10 @@ export function VisitorDashboard({
       {/* Personal Saved Library */}
       {showAll || activeSection === 'savedLibrary' ? (
         <div>
-          <PanelTabHeader title={vd.libraryTitle} />
+          <PanelTabHeader
+            stickyId="panel-visitor-library"
+            title={vd.libraryTitle}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <p className="mb-5 text-start text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
               {vd.librarySubtitle}
@@ -630,7 +658,10 @@ export function VisitorDashboard({
               {savedItems.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col justify-between gap-4 p-4 text-start sm:flex-row sm:items-center"
+                  className={cn(
+                    'flex flex-col justify-between gap-4 p-4 text-start sm:flex-row sm:items-center',
+                    PANEL_CARD_HOVER_CLASS
+                  )}
                 >
                   <div className="flex items-start gap-3">
                     <Bookmark
@@ -684,7 +715,10 @@ export function VisitorDashboard({
       {/* Architecture Events & Exhibitions Calendar */}
       {showAll || activeSection === 'eventsCalendar' ? (
         <div>
-          <PanelTabHeader title={vd.eventsTitle} />
+          <PanelTabHeader
+            stickyId="panel-visitor-events"
+            title={vd.eventsTitle}
+          />
           <section className="px-4 py-6 desktop:px-8 desktop:py-8">
             <div className="mb-5 space-y-2 text-start">
               <p className="text-[13px] leading-[1.6] text-[var(--ink-secondary)]">
@@ -711,13 +745,16 @@ export function VisitorDashboard({
               return (
                 <article
                   key={ev.id}
-                  className="flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center"
+                  className={cn(
+                    'flex flex-col justify-between gap-4 p-5 text-start desktop:flex-row desktop:items-center',
+                    PANEL_CARD_HOVER_CLASS
+                  )}
                 >
                   <div className="space-y-1.5">
                     <p className="text-[11px] font-medium text-[var(--ink-muted)]">
                       {pickText(ev.interestTag, locale)}
                     </p>
-                    <h3 className="text-[15px] font-medium text-[var(--ink-primary)]">
+                    <h3 className="text-[clamp(0.9375rem,2.2vw,1rem)] font-medium text-[var(--ink-primary)]">
                       {pickText(ev.title, locale)}
                     </h3>
                     <p className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-secondary)]">

@@ -30,6 +30,7 @@ import {
   PANEL_SECONDARY_BTN_CLASS,
   PanelField,
 } from '@/components/panel/panel-ui';
+import { RasmanAnimatedSketchLogo } from '@/components/motion/rasman-animated-sketch-logo';
 import { cn } from '@/lib/utils';
 
 type AuthPhase = 'contact' | 'otp';
@@ -151,18 +152,31 @@ export function PanelAuthStage() {
   return (
     <div
       data-panel-surface=""
-      className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full items-center justify-center px-4 py-10 desktop:px-12 desktop:py-16"
+      className="flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full flex-col px-4 py-6 desktop:px-10 desktop:py-8"
     >
-      <div className="w-full max-w-[440px] space-y-8">
-        {/* Title & Subtitle stacked cleanly above the login form */}
-        <header className="space-y-2.5 text-start">
-          <h1 className="text-[clamp(1.65rem,2.6vw,2.15rem)] font-light leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.4] rtl:tracking-normal">
-            {dict.auth.title}
-          </h1>
-          <p className="text-[14px] leading-[1.7] text-[var(--ink-secondary)]">
-            {dict.auth.subtitle}
-          </p>
-        </header>
+      <div className="flex w-full flex-col desktop:my-auto desktop:flex-row desktop:items-center desktop:justify-between desktop:gap-12">
+        {/* Animated Architectural Sketch Logo — Exact Hamburger Menu Placement & Sizing (Left in Persian RTL, Right in English LTR) */}
+        <div className="order-1 flex shrink-0 items-center justify-center pb-6 desktop:order-2 desktop:flex-1 desktop:pb-0">
+          <div className="relative flex h-[144px] aspect-[949/1024] shrink-0 items-center justify-center sm:h-[164px] desktop:h-[416px] desktop:w-auto">
+            <RasmanAnimatedSketchLogo
+              showProgress={false}
+              durationMs={3400}
+              className="h-full w-auto"
+            />
+          </div>
+        </div>
+
+        {/* Auth Form Column (Logical Start: Right in Persian RTL, Left in English LTR) */}
+        <div className="order-2 w-full space-y-7 desktop:order-1 desktop:max-w-[460px] desktop:flex-1 desktop:space-y-8">
+          {/* Title & Subtitle stacked cleanly above the login form */}
+          <header className="space-y-2.5 text-start">
+            <h1 className="text-[clamp(1.375rem,4.2vw,2.15rem)] font-light leading-[1.2] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.4] rtl:tracking-normal">
+              {dict.auth.title}
+            </h1>
+            <p className="text-[13px] leading-[1.7] text-[var(--ink-secondary)] desktop:text-[14px]">
+              {dict.auth.subtitle}
+            </p>
+          </header>
 
         {/* Clean Borderless Form Stage */}
         <div className="space-y-6">
@@ -405,6 +419,7 @@ export function PanelAuthStage() {
             </form>
           )}
         </div>
+      </div>
       </div>
     </div>
   );

@@ -7,15 +7,23 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { SITE_CONFIG } from '@/lib/config/site';
 import { useAppContext } from '@/components/providers/app-provider';
 import { ArchitecturalHeader } from '@/components/frame/architectural-header';
 import { CrosshairMark } from '@/components/frame/crosshair-mark';
 import { NavigationDrawer } from '@/components/frame/navigation-drawer';
-import { SwissSearchOverlay } from '@/components/frame/swiss-search-overlay';
 import { StickySubBarHost } from '@/components/frame/sticky-sub-bar-context';
 import { cn } from '@/lib/utils';
+
+const SwissSearchOverlay = dynamic(
+  () =>
+    import('@/components/frame/swiss-search-overlay').then(
+      (mod) => mod.SwissSearchOverlay
+    ),
+  { ssr: false }
+);
 
 interface PersistentShellProps {
   readonly children: ReactNode;
@@ -25,7 +33,7 @@ interface PersistentShellProps {
  * Persistent 4-sided architectural perimeter frame mounted once across route navigations:
  * - Prevents remounting the header, rails, crosshairs, and drawer when switching pages
  * - Derives drawer open state per pathname to close automatically on navigation without effect setState
- * - Prefetches primary studio routes immediately on mount for instant navigation
+ * - Prefetches primary studio routes in production without triggering simultaneous dev compilations
  */
 export function PersistentShell({ children }: PersistentShellProps) {
   const { dictionary, announce } = useAppContext();
@@ -33,12 +41,14 @@ export function PersistentShell({ children }: PersistentShellProps) {
   const pathname = usePathname();
   const [openPathname, setOpenPathname] = useState<string | null>(null);
   const [searchPathname, setSearchPathname] = useState<string | null>(null);
+  const [hasOpenedSearch, setHasOpenedSearch] = useState<boolean>(false);
   const menuId = useId();
   const isMenuOpen = openPathname === pathname;
   const isSearchOpen = searchPathname === pathname;
 
-  // Warm route cache once after initial mount without competing with menu clicks
+  // Warm route cache only in production builds (avoids compiling 10 routes at once in next dev)
   useEffect(() => {
+    if (process.env.NODE_ENV !== 'production') return;
     const timer = window.setTimeout(() => {
       SITE_CONFIG.routes.prefetch.forEach((route) => {
         router.prefetch(route);
@@ -77,8 +87,11 @@ export function PersistentShell({ children }: PersistentShellProps) {
 
   const handleToggleSearch = useCallback(() => {
     const nextOpen = !isSearchOpen;
+    if (nextOpen) {
+      setHasOpenedSearch(true);
+      setOpenPathname(null);
+    }
     setSearchPathname(nextOpen ? pathname : null);
-    if (nextOpen) setOpenPathname(null);
   }, [isSearchOpen, pathname]);
 
   const handleCloseSearch = useCallback(() => {
@@ -159,11 +172,13 @@ export function PersistentShell({ children }: PersistentShellProps) {
         onNavigate={handleNavigateClose}
       />
 
-      {/* Full-Frame Animated Swiss Archive Search Overlay */}
-      <SwissSearchOverlay
-        isOpen={isSearchOpen}
-        onClose={handleCloseSearch}
-      />
+      {/* Full-Frame Animated Swiss Archive Search Overlay (Lazy-loaded on first activation) */}
+      {hasOpenedSearch || isSearchOpen ? (
+        <SwissSearchOverlay
+          isOpen={isSearchOpen}
+          onClose={handleCloseSearch}
+        />
+      ) : null}
 
       {/* Persistent Central Single-Section Architectural Canvas */}
       <main
