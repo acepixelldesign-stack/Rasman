@@ -131,6 +131,33 @@ export function HomeStage() {
     copy.daylight.hourCaptions[9] ??
     '';
 
+  const heroTitleWords = useMemo(
+    () => copy.hero.title.trim().split(/\s+/).filter(Boolean),
+    [copy.hero.title]
+  );
+
+  const heroSubtitleTokens = useMemo(() => {
+    const splitSegment = (
+      text: string,
+      tone: 'default' | 'nature' | 'urban'
+    ) =>
+      text
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word) => ({ word, tone }));
+
+    return [
+      ...splitSegment(copy.hero.subtitlePrefix, 'default'),
+      ...splitSegment(copy.hero.subtitleNature, 'nature'),
+      ...splitSegment(copy.hero.subtitleConnector, 'default'),
+      ...splitSegment(copy.hero.subtitleUrban, 'urban'),
+      ...splitSegment(copy.hero.subtitleSuffix, 'default'),
+    ];
+  }, [copy.hero]);
+
+  const subtitleStartDelay = heroTitleWords.length * 0.075 + 0.1;
+
   return (
     <div className="w-full bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       {/* =====================================================================
@@ -138,32 +165,84 @@ export function HomeStage() {
           ===================================================================== */}
       <section
         id="top"
-        className="relative flex min-h-[64dvh] w-full flex-col justify-between overflow-hidden border-b border-[var(--grid-line)] bg-[var(--bg-canvas)] desktop:min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))]"
+        className="relative flex h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] min-h-[560px] w-full flex-col justify-between overflow-hidden border-b border-[var(--grid-line)] bg-[var(--bg-canvas)] md:h-auto md:min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))]"
       >
-        <div className="relative z-10 mx-auto flex w-full max-w-[960px] flex-col items-center px-6 pt-12 text-center md:px-10 md:pt-16 desktop:pt-20">
-          <h1 className="text-balance text-[clamp(1.75rem,4vw,3.15rem)] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.45] rtl:tracking-normal">
-            {copy.hero.title}
+        <div className="relative z-10 mx-auto flex w-full max-w-[960px] shrink-0 flex-col items-center px-4 pt-10 text-center sm:px-6 md:px-10 md:pt-16 desktop:pt-20">
+          <h1 className="text-balance text-[clamp(1.5rem,5.4vw,3.15rem)] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.45] rtl:tracking-normal">
+            {heroTitleWords.map((word, idx) => (
+              <span key={`${locale}-hero-title-${idx}`}>
+                <motion.span
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { opacity: 0, y: 10, filter: 'blur(6px)' }
+                  }
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.44,
+                    delay: prefersReducedMotion ? 0 : idx * 0.075,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="inline-block will-change-[opacity,transform,filter]"
+                >
+                  {word}
+                </motion.span>
+                {idx < heroTitleWords.length - 1 ? ' ' : ''}
+              </span>
+            ))}
           </h1>
-          <p className="mt-4 max-w-2xl text-balance text-[clamp(0.95rem,1.45vw,1.2rem)] font-medium leading-[1.7] text-[var(--ink-secondary)]">
-            <span>{copy.hero.subtitlePrefix}</span>
-            <span className="font-semibold text-[#62763a] dark:text-[#98af63]">
-              {copy.hero.subtitleNature}
-            </span>
-            <span>{copy.hero.subtitleConnector}</span>
-            <span className="font-semibold text-[#9c7349] dark:text-[#c89d70]">
-              {copy.hero.subtitleUrban}
-            </span>
-            <span>{copy.hero.subtitleSuffix}</span>
+
+          <p className="mt-3 max-w-full whitespace-nowrap text-[clamp(0.64rem,2.65vw,1.15rem)] font-medium leading-[1.7] text-[var(--ink-secondary)] rtl:text-[clamp(0.76rem,3.4vw,1.2rem)]">
+            {heroSubtitleTokens.map((token, idx) => (
+              <span key={`${locale}-hero-sub-${idx}`}>
+                <motion.span
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { opacity: 0, y: 6, filter: 'blur(5px)' }
+                  }
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.38,
+                    delay: prefersReducedMotion
+                      ? 0
+                      : subtitleStartDelay + idx * 0.06,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className={
+                    token.tone === 'nature'
+                      ? 'inline-block font-semibold text-[#62763a] will-change-[opacity,transform,filter] dark:text-[#98af63]'
+                      : token.tone === 'urban'
+                        ? 'inline-block font-semibold text-[#9c7349] will-change-[opacity,transform,filter] dark:text-[#c89d70]'
+                        : 'inline-block will-change-[opacity,transform,filter]'
+                  }
+                >
+                  {token.word}
+                </motion.span>
+                {idx < heroSubtitleTokens.length - 1 ? ' ' : ''}
+              </span>
+            ))}
           </p>
         </div>
 
-        <div className="pointer-events-none relative z-0 mt-6 w-full select-none overflow-hidden mix-blend-multiply dark:mix-blend-screen md:-mt-4 desktop:-mt-10">
+        <motion.div
+          initial={
+            prefersReducedMotion ? false : { opacity: 0, scale: 1.02 }
+          }
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.9,
+            delay: prefersReducedMotion ? 0 : 0.12,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="pointer-events-none relative z-0 -mt-2 flex min-h-0 w-full flex-1 items-end overflow-hidden select-none mix-blend-multiply dark:mix-blend-screen md:-mt-4 md:flex-none desktop:-mt-10"
+        >
           <StageImage
             src="/assets/aistudio/Vector_sketch_of_mountain_archit__64edda9a_2K_8785c68e.jpg"
             alt={copy.hero.imageAlt}
-            className="block h-auto max-h-[65dvh] w-full object-contain object-bottom contrast-[1.04] dark:invert dark:hue-rotate-180 dark:contrast-[1.06]"
+            className="block h-full w-full object-cover object-[15%_100%] contrast-[1.04] dark:invert dark:hue-rotate-180 dark:contrast-[1.06] md:h-auto md:max-h-[65dvh] md:object-contain md:object-bottom"
           />
-        </div>
+        </motion.div>
       </section>
 
       {/* =====================================================================
