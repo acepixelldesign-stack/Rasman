@@ -54,16 +54,13 @@ export interface HomeFaqItem {
 
 export interface HomeDictionary {
   readonly hero: {
-    readonly coordinates: string;
-    readonly founded: string;
-    readonly leftWord: string;
-    readonly rightWord: string;
-    readonly revealLine: string;
-    readonly intro: string;
-    readonly primaryCta: string;
-    readonly secondaryCta: string;
-    readonly captions: readonly [string, string, string];
-    readonly scrollLabel: string;
+    readonly title: string;
+    readonly subtitlePrefix: string;
+    readonly subtitleNature: string;
+    readonly subtitleConnector: string;
+    readonly subtitleUrban: string;
+    readonly subtitleSuffix: string;
+    readonly imageAlt: string;
   };
   readonly manifesto: {
     readonly index: string;
@@ -181,21 +178,13 @@ export interface HomeDictionary {
 
 const HOME_FA: HomeDictionary = {
   hero: {
-    coordinates: 'N 35.72° · E 51.39°',
-    founded: 'تأسیس ۱۳۹۷ · تهران — زوریخ',
-    leftWord: 'فضای',
-    rightWord: 'خاموش.',
-    revealLine: 'حقیقتِ آشکار.',
-    intro:
-      'رسمان فضاهایی می‌آفریند که از نور، اقلیم و صداقت مصالح شکل می‌گیرند؛ معماری بی‌ادعا برای زیستِ ماندگار.',
-    primaryCta: 'مشاهده آثار برگزیده',
-    secondaryCta: 'شروع پروژه',
-    captions: [
-      '۰۱ / معماری اقلیمی و پایدار',
-      '۰۲ / طراحی داخلی و جزئیات تکتونیک',
-      '۰۳ / راهبرد فضایی و امکان‌سنجی',
-    ],
-    scrollLabel: 'پیمایش',
+    title: 'معماری در ترازِ اقلیم، بوم و آینده شهر',
+    subtitlePrefix: 'خلقِ فضاهای ماندگار در پیوندِ ',
+    subtitleNature: 'طبیعت',
+    subtitleConnector: ' و ',
+    subtitleUrban: 'شهرسازی',
+    subtitleSuffix: '',
+    imageAlt: 'اسکیس معماری و طبیعت کوهستانی استودیو رسمان',
   },
   manifesto: {
     index: '۰۲ / مانیفست استودیو',
@@ -542,21 +531,13 @@ const HOME_FA: HomeDictionary = {
 
 const HOME_EN: HomeDictionary = {
   hero: {
-    coordinates: 'N 35.72° · E 51.39°',
-    founded: 'Est. 2018 · Tehran — Zurich',
-    leftWord: 'Silent',
-    rightWord: 'space.',
-    revealLine: 'Bold truth.',
-    intro:
-      'Rasman shapes quiet architecture grounded in climate, honest local material, and enduring spatial clarity.',
-    primaryCta: 'See selected work',
-    secondaryCta: 'Start a project',
-    captions: [
-      '01 / Climate-Responsive Architecture',
-      '02 / Interior & Tectonic Craft',
-      '03 / Spatial Strategy & Feasibility',
-    ],
-    scrollLabel: 'Scroll',
+    title: 'Architecture aligned with climate, context, and urban future',
+    subtitlePrefix: 'Crafting enduring spaces where ',
+    subtitleNature: 'nature',
+    subtitleConnector: ' and ',
+    subtitleUrban: 'urbanism',
+    subtitleSuffix: ' converge',
+    imageAlt: 'Rasman architectural landscape and mountain nature sketch',
   },
   manifesto: {
     index: '02 / Studio Manifesto',

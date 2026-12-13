@@ -1,10 +1,14 @@
 'use client';
 
 import {
+  Children,
+  cloneElement,
   createContext,
+  isValidElement,
   useContext,
   useId,
   useState,
+  type ReactElement,
   type ReactNode,
 } from 'react';
 import {
@@ -54,6 +58,78 @@ export function PanelAccordionGroup({
   );
 }
 
+type FloatingControlKind = 'input' | 'textarea' | 'select';
+
+interface InspectedControl {
+  readonly kind: FloatingControlKind | null;
+  readonly element: ReactElement<Record<string, unknown>> | null;
+  readonly hasValue: boolean;
+  readonly hasSelectPlaceholder: boolean;
+}
+
+const NON_FLOATING_INPUT_TYPES = new Set([
+  'range',
+  'file',
+  'checkbox',
+  'radio',
+  'hidden',
+]);
+
+function inspectPanelControl(children: ReactNode): InspectedControl {
+  const items = Children.toArray(children);
+  if (items.length !== 1 || !isValidElement(items[0])) {
+    return {
+      kind: null,
+      element: null,
+      hasValue: false,
+      hasSelectPlaceholder: false,
+    };
+  }
+
+  const el = items[0] as ReactElement<Record<string, unknown>>;
+  const props = el.props;
+  let kind: FloatingControlKind | null = null;
+
+  if (el.type === 'input') {
+    const inputType =
+      typeof props.type === 'string' ? props.type.toLowerCase() : 'text';
+    if (!NON_FLOATING_INPUT_TYPES.has(inputType)) {
+      kind = 'input';
+    }
+  } else if (el.type === 'textarea') {
+    kind = 'textarea';
+  } else if (el.type === PanelSelect) {
+    kind = 'select';
+  }
+
+  if (!kind) {
+    return {
+      kind: null,
+      element: el,
+      hasValue: false,
+      hasSelectPlaceholder: false,
+    };
+  }
+
+  const rawValue = props.value ?? props.defaultValue ?? '';
+  const hasValue =
+    typeof rawValue === 'string'
+      ? rawValue.length > 0
+      : typeof rawValue === 'number'
+        ? !Number.isNaN(rawValue)
+        : false;
+
+  const hasSelectPlaceholder =
+    kind === 'select' && Boolean(props.placeholder);
+
+  return {
+    kind,
+    element: el,
+    hasValue,
+    hasSelectPlaceholder,
+  };
+}
+
 export interface PanelFieldProps {
   readonly id?: string;
   readonly label: string;
@@ -79,36 +155,146 @@ export function PanelField({
   children,
   className,
 }: PanelFieldProps) {
-  return (
-    <div className={cn('flex flex-col gap-2 text-start', className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <label
-          htmlFor={id}
-          className="text-[13px] font-medium leading-[1.4] text-[var(--ink-primary)]"
-        >
-          {label}
-          {required ? (
-            <span className="ms-1 text-[var(--brand-primary)]" aria-hidden="true">
-              *
-            </span>
-          ) : optionalLabel ? (
-            <span className="ms-1.5 text-[11px] font-normal text-[var(--ink-muted)]">
-              ({optionalLabel})
+  const fallbackId = useId();
+  const [isFocused, setIsFocused] = useState(false);
+
+  const { kind, element, hasValue, hasSelectPlaceholder } =
+    inspectPanelControl(children);
+
+  if (!kind || !element) {
+    return (
+      <div className={cn('flex flex-col gap-2 text-start', className)}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label
+            htmlFor={id}
+            className="text-[13px] font-medium leading-[1.4] text-[var(--ink-primary)]"
+          >
+            {label}
+            {required ? (
+              <span className="ms-1 text-[var(--brand-primary)]" aria-hidden="true">
+                *
+              </span>
+            ) : optionalLabel ? (
+              <span className="ms-1.5 text-[11px] font-normal text-[var(--ink-muted)]">
+                ({optionalLabel})
+              </span>
+            ) : null}
+          </label>
+          {badge ? (
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--brand-text-hover)]">
+              <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{badge}</span>
             </span>
           ) : null}
-        </label>
-        {badge ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--brand-text-hover)]">
-            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{badge}</span>
-          </span>
+        </div>
+
+        {children}
+
+        {helperText && !errorKey ? (
+          <p className="text-[12px] leading-[1.6] text-[var(--ink-muted)]">
+            {helperText}
+          </p>
+        ) : null}
+
+        {errorKey ? (
+          <p
+            role="alert"
+            className="flex items-center gap-1.5 text-[12px] leading-[1.5] text-red-600 dark:text-red-400"
+          >
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{validationDict[errorKey]}</span>
+          </p>
         ) : null}
       </div>
+    );
+  }
 
-      {children}
+  const resolvedId =
+    id ??
+    (typeof element.props.id === 'string' ? element.props.id : undefined) ??
+    fallbackId;
+
+  const isSelectWithoutPlaceholder =
+    kind === 'select' && !hasSelectPlaceholder;
+  const isFloating = isFocused || hasValue || isSelectWithoutPlaceholder;
+
+  const clonedControl =
+    kind === 'select'
+      ? cloneElement(element, {
+          id: resolvedId,
+          hidePlaceholderText: !isFloating,
+          hasError: Boolean(errorKey),
+        })
+      : cloneElement(element, {
+          id: resolvedId,
+          className: cn(
+            typeof element.props.className === 'string'
+              ? element.props.className
+              : undefined,
+            'placeholder:opacity-0 placeholder:transition-opacity placeholder:duration-150 focus:placeholder:opacity-100',
+            errorKey &&
+              'border-b-red-600 focus:border-b-red-600 dark:border-b-red-400 dark:focus:border-b-red-400'
+          ),
+        });
+
+  return (
+    <div
+      onFocusCapture={() => setIsFocused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setIsFocused(false);
+        }
+      }}
+      className={cn('relative flex flex-col pt-4 text-start', className)}
+    >
+      <label
+        htmlFor={resolvedId}
+        className={cn(
+          'pointer-events-none absolute start-0 max-w-full truncate leading-[1.4] transition-all duration-200 ease-out',
+          isFloating
+            ? 'top-0 text-[11px] font-medium'
+            : kind === 'textarea'
+              ? 'top-[26px] text-[14px] font-normal'
+              : 'top-[27px] text-[14px] font-normal',
+          kind === 'select' && !isFloating && 'pe-7',
+          badge && isFloating && 'pe-16',
+          errorKey
+            ? 'text-red-600 dark:text-red-400'
+            : isFocused
+              ? 'text-[var(--ink-primary)]'
+              : isFloating
+                ? 'text-[var(--ink-secondary)]'
+                : 'text-[var(--ink-muted)]'
+        )}
+      >
+        {label}
+        {required ? (
+          <span className="ms-1 text-[var(--brand-primary)]" aria-hidden="true">
+            *
+          </span>
+        ) : optionalLabel ? (
+          <span
+            className={cn(
+              'ms-1.5 font-normal text-[var(--ink-muted)]',
+              isFloating ? 'text-[10px]' : 'text-[12px]'
+            )}
+          >
+            ({optionalLabel})
+          </span>
+        ) : null}
+      </label>
+
+      {badge ? (
+        <span className="pointer-events-none absolute top-0 end-0 z-10 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--brand-text-hover)]">
+          <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{badge}</span>
+        </span>
+      ) : null}
+
+      {clonedControl}
 
       {helperText && !errorKey ? (
-        <p className="text-[12px] leading-[1.6] text-[var(--ink-muted)]">
+        <p className="mt-1.5 text-[12px] leading-[1.6] text-[var(--ink-muted)]">
           {helperText}
         </p>
       ) : null}
@@ -116,7 +302,7 @@ export function PanelField({
       {errorKey ? (
         <p
           role="alert"
-          className="flex items-center gap-1.5 text-[12px] leading-[1.5] text-red-600 dark:text-red-400"
+          className="mt-1.5 flex items-center gap-1.5 text-[12px] leading-[1.5] text-red-600 dark:text-red-400"
         >
           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{validationDict[errorKey]}</span>
@@ -228,6 +414,8 @@ export function PanelSelect<T extends string>({
   onChange,
   placeholder,
   disabled,
+  hidePlaceholderText,
+  hasError,
   className,
 }: {
   readonly id?: string;
@@ -236,6 +424,8 @@ export function PanelSelect<T extends string>({
   readonly onChange: (next: T) => void;
   readonly placeholder?: string;
   readonly disabled?: boolean;
+  readonly hidePlaceholderText?: boolean;
+  readonly hasError?: boolean;
   readonly className?: string;
 }) {
   return (
@@ -248,7 +438,12 @@ export function PanelSelect<T extends string>({
         className={cn(
           PANEL_INPUT_CLASS,
           'cursor-pointer appearance-none pe-7',
-          !value && 'text-[var(--ink-muted)]'
+          !value &&
+            (hidePlaceholderText
+              ? 'text-transparent'
+              : 'text-[var(--ink-muted)]'),
+          hasError &&
+            'border-b-red-600 focus:border-b-red-600 dark:border-b-red-400 dark:focus:border-b-red-400'
         )}
       >
         {placeholder ? (

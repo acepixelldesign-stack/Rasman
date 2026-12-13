@@ -1,16 +1,9 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'framer-motion';
-import {
-  ArrowDown,
   ArrowLeft,
   ArrowRight,
   ArrowUpLeft,
@@ -117,15 +110,6 @@ export function HomeStage() {
   );
   const [activeChapterIndex, setActiveChapterIndex] = useState<number>(0);
   const [daylightHour, setDaylightHour] = useState<number>(9);
-
-  const heroRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-  const heroImageScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
-  const heroImageY = useTransform(scrollYProgress, [0, 1], [0, 28]);
-
   const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
   const DiagonalArrow = isRtl ? ArrowUpLeft : ArrowUpRight;
 
@@ -150,108 +134,35 @@ export function HomeStage() {
   return (
     <div className="w-full bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
       {/* =====================================================================
-          01 / ARCHITECTURAL HERO
+          01 / ARCHITECTURAL LANDSCAPE HERO
           ===================================================================== */}
       <section
         id="top"
-        ref={heroRef}
-        className="relative overflow-hidden border-b border-[var(--grid-line)] px-6 pb-12 pt-8 md:px-10 md:pb-16 md:pt-12 desktop:px-14"
+        className="relative flex min-h-[64dvh] w-full flex-col justify-between overflow-hidden border-b border-[var(--grid-line)] bg-[var(--bg-canvas)] desktop:min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))]"
       >
-        {/* Subtle drafting hairline background grid */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px)',
-            backgroundSize: '96px 96px',
-          }}
-        />
-
-        <div className="relative mx-auto flex min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom)-88px)] max-w-[1280px] flex-col justify-between gap-10">
-          {/* Top coordinates / studio origin strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--grid-line)] pb-4 text-xs text-[var(--ink-muted)]">
-            <span dir="ltr" className="bidi-isolate tabular-nums">
-              {copy.hero.coordinates}
+        <div className="relative z-10 mx-auto flex w-full max-w-[960px] flex-col items-center px-6 pt-12 text-center md:px-10 md:pt-16 desktop:pt-20">
+          <h1 className="text-balance text-[clamp(1.75rem,4vw,3.15rem)] font-bold leading-[1.25] tracking-[-0.02em] text-[var(--ink-primary)] rtl:leading-[1.45] rtl:tracking-normal">
+            {copy.hero.title}
+          </h1>
+          <p className="mt-4 max-w-2xl text-balance text-[clamp(0.95rem,1.45vw,1.2rem)] font-medium leading-[1.7] text-[var(--ink-secondary)]">
+            <span>{copy.hero.subtitlePrefix}</span>
+            <span className="font-semibold text-[#62763a] dark:text-[#98af63]">
+              {copy.hero.subtitleNature}
             </span>
-            <span>{copy.hero.founded}</span>
-          </div>
+            <span>{copy.hero.subtitleConnector}</span>
+            <span className="font-semibold text-[#9c7349] dark:text-[#c89d70]">
+              {copy.hero.subtitleUrban}
+            </span>
+            <span>{copy.hero.subtitleSuffix}</span>
+          </p>
+        </div>
 
-          {/* Main editorial split composition */}
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-            {/* Typographic lockup & CTAs */}
-            <div className="flex flex-col justify-between gap-8 lg:col-span-6">
-              <div>
-                <h1 className="text-balance text-[clamp(2.5rem,6vw,4.75rem)] font-medium leading-[1.06] tracking-tight text-[var(--ink-primary)]">
-                  <span className="block">
-                    {copy.hero.leftWord}{' '}
-                    <span className="text-[var(--ink-secondary)]">
-                      {copy.hero.rightWord}
-                    </span>
-                  </span>
-                  <span className="mt-1 block">{copy.hero.revealLine}</span>
-                </h1>
-
-                <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-[var(--ink-secondary)] md:text-base">
-                  {copy.hero.intro}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href="#work"
-                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap bg-[var(--btn-start-bg)] px-6 py-2.5 text-xs font-medium text-[var(--btn-start-ink)] transition-colors duration-200 hover:bg-[var(--btn-start-hover)]"
-                >
-                  <span>{copy.hero.primaryCta}</span>
-                  <ForwardArrow className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <Link
-                  href="/panel/auth"
-                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap border border-[var(--grid-line)] bg-[var(--bg-canvas)] px-6 py-2.5 text-xs font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
-                >
-                  <span>{copy.hero.secondaryCta}</span>
-                </Link>
-              </div>
-            </div>
-
-            {/* Motion-responsive architectural hero aperture */}
-            <div className="lg:col-span-6">
-              <div className="relative aspect-[4/3] w-full overflow-hidden border border-[var(--grid-line)] bg-[var(--bg-surface-elevated)] lg:aspect-[5/4]">
-                <motion.div
-                  style={
-                    prefersReducedMotion
-                      ? undefined
-                      : { scale: heroImageScale, y: heroImageY }
-                  }
-                  className="h-full w-full"
-                >
-                  <StageImage
-                    src="/images/projects/shiraz-courtyard-hero.jpg"
-                    alt={copy.daylight.roomAlt}
-                    className="h-full w-full object-cover"
-                  />
-                </motion.div>
-              </div>
-            </div>
-          </div>
-
-          {/* Bottom 3 architectural pillars + scroll cue */}
-          <div className="flex flex-col justify-between gap-4 border-t border-[var(--grid-line)] pt-5 md:flex-row md:items-center">
-            <div className="grid grid-cols-1 gap-2 text-xs text-[var(--ink-secondary)] sm:grid-cols-3 sm:gap-6">
-              {copy.hero.captions.map((caption) => (
-                <p key={caption} className="tabular-nums">
-                  {caption}
-                </p>
-              ))}
-            </div>
-            <a
-              href="#studio"
-              className="inline-flex min-h-[40px] shrink-0 items-center gap-2 self-start whitespace-nowrap text-xs text-[var(--ink-muted)] transition-colors duration-200 hover:text-[var(--ink-primary)] md:self-auto"
-            >
-              <span>{copy.hero.scrollLabel}</span>
-              <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
+        <div className="pointer-events-none relative z-0 mt-6 w-full select-none overflow-hidden mix-blend-multiply dark:mix-blend-screen md:-mt-4 desktop:-mt-10">
+          <StageImage
+            src="/assets/aistudio/Vector_sketch_of_mountain_archit__64edda9a_2K_8785c68e.jpg"
+            alt={copy.hero.imageAlt}
+            className="block h-auto max-h-[65dvh] w-full object-contain object-bottom contrast-[1.04] dark:invert dark:hue-rotate-180 dark:contrast-[1.06]"
+          />
         </div>
       </section>
 

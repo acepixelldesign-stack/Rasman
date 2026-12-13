@@ -197,13 +197,19 @@ export function StudentStep1Fields({
         onChange={handleSoftwaresChange}
         extraContent={
           softwares.includes('other') ? (
-            <input
-              type="text"
-              value={getStr(values, 'softwareOther')}
-              onChange={(e) => setField('softwareOther', e.target.value)}
-              placeholder={dict.fields.otherSpecifyPlaceholder}
-              className={PANEL_INPUT_CLASS}
-            />
+            <PanelField
+              id="stu-software-other"
+              label={dict.fields.otherSpecifyPlaceholder}
+              validationDict={dict.validation}
+            >
+              <input
+                id="stu-software-other"
+                type="text"
+                value={getStr(values, 'softwareOther')}
+                onChange={(e) => setField('softwareOther', e.target.value)}
+                className={PANEL_INPUT_CLASS}
+              />
+            </PanelField>
           ) : null
         }
       />
@@ -259,13 +265,19 @@ export function StudentStep2Fields({
         onChange={(next) => setField('skillNeeds', next)}
         extraContent={
           skillNeeds.includes('other') ? (
-            <input
-              type="text"
-              value={getStr(values, 'skillNeedOther')}
-              onChange={(e) => setField('skillNeedOther', e.target.value)}
-              placeholder={dict.fields.otherSpecifyPlaceholder}
-              className={PANEL_INPUT_CLASS}
-            />
+            <PanelField
+              id="stu-skillNeed-other"
+              label={dict.fields.otherSpecifyPlaceholder}
+              validationDict={dict.validation}
+            >
+              <input
+                id="stu-skillNeed-other"
+                type="text"
+                value={getStr(values, 'skillNeedOther')}
+                onChange={(e) => setField('skillNeedOther', e.target.value)}
+                className={PANEL_INPUT_CLASS}
+              />
+            </PanelField>
           ) : null
         }
       />
@@ -601,13 +613,19 @@ export function DesignerStep2Fields({
         onChange={handleSoftwaresChange}
         extraContent={
           softwares.includes('other') ? (
-            <input
-              type="text"
-              value={getStr(values, 'softwareOther')}
-              onChange={(e) => setField('softwareOther', e.target.value)}
-              placeholder={dict.fields.otherSpecifyPlaceholder}
-              className={PANEL_INPUT_CLASS}
-            />
+            <PanelField
+              id="des-software-other"
+              label={dict.fields.otherSpecifyPlaceholder}
+              validationDict={dict.validation}
+            >
+              <input
+                id="des-software-other"
+                type="text"
+                value={getStr(values, 'softwareOther')}
+                onChange={(e) => setField('softwareOther', e.target.value)}
+                className={PANEL_INPUT_CLASS}
+              />
+            </PanelField>
           ) : null
         }
       />

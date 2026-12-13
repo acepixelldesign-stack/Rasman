@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -25,6 +25,7 @@ import {
   getBlogLocalizedText,
 } from '@/lib/data/blog';
 import type { HomeDictionary } from '@/lib/data/home';
+import { cn } from '@/lib/utils';
 
 interface HomeLowerSectionsProps {
   readonly copy: HomeDictionary;
@@ -83,8 +84,12 @@ export function HomeLowerSections({
   const [openFaqId, setOpenFaqId] = useState<string | null>(
     copy.faq.items[0]?.id ?? null
   );
+  const newsletterFieldId = useId();
   const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [isNewsletterFocused, setIsNewsletterFocused] = useState(false);
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
+  const isNewsletterFloating =
+    isNewsletterFocused || newsletterEmail.length > 0;
 
   const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
   const BackwardArrow = isRtl ? ArrowRight : ArrowLeft;
@@ -1016,9 +1021,6 @@ export function HomeLowerSections({
             {/* Newsletter & studio details */}
             <div className="space-y-6 lg:col-span-5">
               <div>
-                <p className="mb-3 text-xs text-[var(--ink-muted)]">
-                  {copy.closing.newsletterLabel}
-                </p>
                 {newsletterSubmitted ? (
                   <div className="flex items-center gap-2.5 border border-[var(--grid-line)] bg-[var(--surface-hover)] px-4 py-3 text-xs text-[var(--ink-primary)]">
                     <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -1027,22 +1029,46 @@ export function HomeLowerSections({
                 ) : (
                   <form
                     onSubmit={handleNewsletterSubmit}
-                    className="flex flex-col gap-2 sm:flex-row"
+                    className="flex flex-col gap-3 sm:flex-row sm:items-end"
                   >
-                    <input
-                      type="email"
-                      required
-                      value={newsletterEmail}
-                      onChange={(event) =>
-                        setNewsletterEmail(event.target.value)
-                      }
-                      placeholder={copy.closing.newsletterPlaceholder}
-                      aria-label={copy.closing.newsletterLabel}
-                      className="min-h-[42px] flex-1 border border-[var(--grid-line)] bg-transparent px-4 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--ink-primary)] focus:outline-none"
-                    />
+                    <div className="relative flex flex-1 flex-col pt-4 text-start">
+                      <label
+                        htmlFor={newsletterFieldId}
+                        className={cn(
+                          'pointer-events-none absolute start-0 max-w-full truncate leading-[1.4] transition-all duration-200 ease-out',
+                          isNewsletterFloating
+                            ? 'top-0 text-[11px] font-medium'
+                            : 'top-[27px] text-[13px] font-normal',
+                          isNewsletterFocused
+                            ? 'text-[var(--ink-primary)]'
+                            : isNewsletterFloating
+                              ? 'text-[var(--ink-secondary)]'
+                              : 'text-[var(--ink-muted)]'
+                        )}
+                      >
+                        {copy.closing.newsletterLabel}
+                      </label>
+                      <input
+                        id={newsletterFieldId}
+                        type="email"
+                        required
+                        dir="ltr"
+                        value={newsletterEmail}
+                        onFocus={() => setIsNewsletterFocused(true)}
+                        onBlur={() => setIsNewsletterFocused(false)}
+                        onChange={(event) =>
+                          setNewsletterEmail(event.target.value)
+                        }
+                        placeholder={copy.closing.newsletterPlaceholder}
+                        className={cn(
+                          'h-11 w-full rounded-none border-0 border-b border-[var(--grid-line)] bg-transparent px-0 text-start text-[13px] text-[var(--ink-primary)] rtl:text-end',
+                          'placeholder:text-[var(--ink-muted)] placeholder:opacity-0 placeholder:transition-opacity placeholder:duration-150 focus:border-b-[var(--ink-primary)] focus:outline-none focus:placeholder:opacity-100'
+                        )}
+                      />
+                    </div>
                     <button
                       type="submit"
-                      className="min-h-[42px] shrink-0 whitespace-nowrap bg-[var(--btn-start-bg)] px-5 text-xs font-medium text-[var(--btn-start-ink)] transition-colors duration-200 hover:bg-[var(--btn-start-hover)]"
+                      className="min-h-[42px] shrink-0 cursor-pointer whitespace-nowrap bg-[var(--btn-start-bg)] px-5 text-xs font-medium text-[var(--btn-start-ink)] transition-colors duration-200 hover:bg-[var(--btn-start-hover)]"
                     >
                       {copy.closing.newsletterSubmit}
                     </button>
