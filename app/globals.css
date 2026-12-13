@@ -3,6 +3,42 @@
 @custom-variant desktop (@media (min-width: 768px) and (min-height: 520px) and (orientation: landscape));
 @custom-variant desktop-wide (@media (min-width: 1280px) and (min-height: 520px) and (orientation: landscape));
 
+html {
+  --root-zoom: 1;
+  --section-h: calc((100dvh / var(--root-zoom)) - var(--grid-header) - var(--grid-bottom));
+  zoom: 100%;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 1600px) {
+  html {
+    --root-zoom: 1.1;
+    zoom: 110%;
+  }
+}
+
+@media (min-width: 1920px) {
+  html {
+    --root-zoom: 1.2;
+    zoom: 120%;
+  }
+}
+
+@media (min-width: 2560px) {
+  html {
+    --root-zoom: 1.4;
+    zoom: 140%;
+  }
+}
+
+@media (min-width: 3440px) {
+  html {
+    --root-zoom: 1.5;
+    zoom: 150%;
+  }
+}
+
 /* ==========================================================================
    RASMAN ARCHITECTURAL FRAME — SEMANTIC DESIGN TOKENS
    Pure White (#ffffff) Light Mode / Pure Black (#000000) Dark Mode
@@ -32,6 +68,7 @@
   --grid-line: rgba(0, 0, 0, 0.12);
   --grid-line-strong: rgba(0, 0, 0, 0.22);
   --grid-crosshair: rgba(0, 0, 0, 0.34);
+  --grid-millimeter: rgba(0, 0, 0, 0.045);
 
   /* Brand Primary (Rasman Olivine Scale) & Secondary Warm Earth */
   --brand-primary: #597838;
@@ -106,6 +143,7 @@
   --grid-line: rgba(255, 255, 255, 0.16);
   --grid-line-strong: rgba(255, 255, 255, 0.28);
   --grid-crosshair: rgba(255, 255, 255, 0.38);
+  --grid-millimeter: rgba(255, 255, 255, 0.055);
 
   /* Brand Primary (High-Contrast Olivine on Pure Black) & Secondary Brown */
   --brand-primary: #74984a;
@@ -227,6 +265,14 @@ html.dark[data-ambient-mode="urban"] {
 
 html[data-ambient-mode] .rasman-emblem-invert {
   filter: invert(1);
+}
+
+.footer-millimeter-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-millimeter) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-millimeter) 1px, transparent 1px);
+  background-size: 14px 14px;
+  background-position: -1px -1px;
 }
 
 @layer base {

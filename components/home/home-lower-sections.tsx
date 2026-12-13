@@ -1,24 +1,26 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
   ArrowUpLeft,
   ArrowUpRight,
-  Check,
-  Minus,
-  Plus,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
+import { FaInstagram, FaLinkedinIn, FaXTwitter } from 'react-icons/fa6';
 import { SITE_CONFIG, type Direction, type Locale } from '@/lib/config/site';
 import {
-  CORE_TEAM_MEMBERS,
-  STUDIO_FOUNDER,
-  getAboutLocalizedText,
-} from '@/lib/data/about';
+  STUDIO_CONTACT,
+  type ContactSocialPlatform,
+} from '@/lib/data/contact';
+import { useAppContext } from '@/components/providers/app-provider';
+import { RasmanLogo } from '@/components/brand/rasman-logo';
 import {
   BLOG_POSTS,
   getBlogCategoryById,
@@ -33,8 +35,19 @@ interface HomeLowerSectionsProps {
   readonly direction: Direction;
 }
 
-const LEAD_MEMBERS = [STUDIO_FOUNDER, ...CORE_TEAM_MEMBERS.slice(0, 3)] as const;
 const FEATURED_POSTS = BLOG_POSTS.slice(0, 3);
+const SCROLL_VIEWPORT = { once: true, amount: 0.16 } as const;
+
+function renderSocialIcon(platform: ContactSocialPlatform) {
+  switch (platform) {
+    case 'instagram':
+      return <FaInstagram size={15} aria-hidden="true" />;
+    case 'linkedin':
+      return <FaLinkedinIn size={14} aria-hidden="true" />;
+    case 'x':
+      return <FaXTwitter size={14} aria-hidden="true" />;
+  }
+}
 
 function ResilientImage({
   src,
@@ -60,13 +73,40 @@ function ResilientImage({
   }
 
   return (
+    /* eslint-disable-next-line @next/next/no-img-element */
     <img
       src={src}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}
     />
+  );
+}
+
+function RailCrosshair({ className }: { readonly className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-none absolute z-[35] block h-[13px] w-[13px]',
+        className
+      )}
+    >
+      <span className="absolute inset-y-0 start-[6px] block w-px bg-[var(--grid-crosshair)] transition-colors duration-200" />
+      <span className="absolute inset-x-0 top-[6px] block h-px bg-[var(--grid-crosshair)] transition-colors duration-200" />
+    </span>
+  );
+}
+
+function SectionBottomCrosshairs() {
+  return (
+    <>
+      <RailCrosshair className="-bottom-[7px] -start-[7px]" />
+      <RailCrosshair className="-bottom-[7px] -end-[7px]" />
+    </>
   );
 }
 
@@ -75,35 +115,22 @@ export function HomeLowerSections({
   locale,
   direction,
 }: HomeLowerSectionsProps) {
+  const { dictionary } = useAppContext();
   const prefersReducedMotion = useReducedMotion();
   const isRtl = direction === 'rtl';
 
   const [activeProcessIndex, setActiveProcessIndex] = useState(0);
-  const [activeAwardIndex, setActiveAwardIndex] = useState(0);
   const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
   const [openFaqId, setOpenFaqId] = useState<string | null>(
     copy.faq.items[0]?.id ?? null
   );
-  const newsletterFieldId = useId();
-  const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [isNewsletterFocused, setIsNewsletterFocused] = useState(false);
-  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
-  const isNewsletterFloating =
-    isNewsletterFocused || newsletterEmail.length > 0;
+  const [isMobileFooterLinksOpen, setIsMobileFooterLinksOpen] = useState(false);
 
   const ForwardArrow = isRtl ? ArrowLeft : ArrowRight;
-  const BackwardArrow = isRtl ? ArrowRight : ArrowLeft;
   const DiagonalArrow = isRtl ? ArrowUpLeft : ArrowUpRight;
+  const PrevChevron = isRtl ? ChevronRight : ChevronLeft;
+  const NextChevron = isRtl ? ChevronLeft : ChevronRight;
 
-  const winnersCount = copy.awards.items.filter(
-    (item) => item.result === 'winner'
-  ).length;
-  const shortlistedCount = copy.awards.items.filter(
-    (item) => item.result === 'shortlisted'
-  ).length;
-
-  const activeAward =
-    copy.awards.items[activeAwardIndex] ?? copy.awards.items[0];
   const activeTestimonial =
     copy.testimonials.items[activeTestimonialIndex] ??
     copy.testimonials.items[0];
@@ -122,14 +149,6 @@ export function HomeLowerSections({
     );
   };
 
-  const handleNewsletterSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = newsletterEmail.trim();
-    if (!trimmed || !trimmed.includes('@')) return;
-    setNewsletterSubmitted(true);
-    setNewsletterEmail('');
-  };
-
   const handleScrollToTop = () => {
     window.scrollTo({
       top: 0,
@@ -137,29 +156,57 @@ export function HomeLowerSections({
     });
   };
 
+  // Hamburger navigation links without the standalone "Projects" wrapper link
+  const footerNavLinks = SITE_CONFIG.navigation.flatMap<{
+    readonly id: string;
+    readonly href: string;
+    readonly label: string;
+  }>((item) => {
+    if (item.children && item.children.length > 0) {
+      return item.children.map((sub) => ({
+        id: sub.id,
+        href: sub.href,
+        label: dictionary.navigation.subItems[sub.id],
+      }));
+    }
+    return [
+      {
+        id: item.id,
+        href: item.href ?? '/',
+        label: dictionary.navigation.items[item.id],
+      },
+    ];
+  });
+
   return (
     <>
       {/* =====================================================================
-          08 / FIVE-STEP PROCESS TIMELINE
+          06 / FIVE-STEP PROCESS TIMELINE
           ===================================================================== */}
       <section
         id="process"
-        className="border-b border-[var(--grid-line)] px-6 py-16 md:px-10 md:py-24 desktop:px-14"
+        className="relative flex min-h-[var(--section-h)] w-full flex-col justify-center border-b border-[var(--grid-line)] px-4 py-14 md:px-10 desktop:h-[var(--section-h)] desktop:px-14 desktop:py-8"
       >
-        <div className="mx-auto max-w-[1280px]">
-          <div className="mb-12 grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div className="mx-auto w-full max-w-[1440px]">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={SCROLL_VIEWPORT}
+            transition={{ duration: 0.55, ease: SITE_CONFIG.motion.ease }}
+            className="mb-10 grid gap-6 lg:grid-cols-12 lg:items-end"
+          >
             <div className="lg:col-span-7">
-              <p className="mb-3 text-xs tracking-[0.14em] text-[var(--ink-muted)] tabular-nums">
+              <p className="mb-2.5 text-xs tracking-[0.14em] text-[var(--ink-muted)] tabular-nums">
                 {copy.process.index}
               </p>
-              <h2 className="text-balance text-[clamp(1.75rem,3.2vw,2.75rem)] font-medium leading-[1.15] tracking-tight text-[var(--ink-primary)]">
+              <h2 className="text-balance text-[clamp(1.6rem,2.7vw,2.45rem)] font-medium leading-[1.15] tracking-tight text-[var(--ink-primary)]">
                 {copy.process.title}
               </h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-[var(--ink-secondary)] lg:col-span-5 lg:justify-self-end">
               {copy.process.subtitle}
             </p>
-          </div>
+          </motion.div>
 
           {/* Hairline horizontal track */}
           <div className="relative">
@@ -171,13 +218,23 @@ export function HomeLowerSections({
               {copy.process.steps.map((step, index) => {
                 const isActive = index === activeProcessIndex;
                 return (
-                  <button
+                  <motion.button
                     key={step.index}
                     type="button"
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0, y: 22 }
+                    }
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={SCROLL_VIEWPORT}
+                    transition={{
+                      duration: 0.5,
+                      delay: prefersReducedMotion ? 0 : index * 0.08,
+                      ease: SITE_CONFIG.motion.ease,
+                    }}
                     onClick={() => setActiveProcessIndex(index)}
                     onMouseEnter={() => setActiveProcessIndex(index)}
                     aria-pressed={isActive}
-                    className={`group relative flex flex-col items-start border border-[var(--grid-line)] p-6 text-start transition-colors duration-200 lg:border-y-0 lg:border-s-0 lg:first:border-s lg:pt-12 ${
+                    className={`group relative flex cursor-pointer flex-col items-start border border-[var(--grid-line)] p-5 text-start transition-colors duration-200 lg:border-y-0 lg:border-s-0 lg:first:border-s lg:pt-12 ${
                       isActive
                         ? 'bg-[var(--surface-hover)] text-[var(--ink-primary)]'
                         : 'bg-transparent text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]'
@@ -186,7 +243,7 @@ export function HomeLowerSections({
                     {/* Node intersection marker */}
                     <span
                       aria-hidden="true"
-                      className={`mb-4 hidden h-2.5 w-2.5 border transition-colors duration-200 lg:absolute lg:top-[15px] lg:start-6 lg:mb-0 lg:block ${
+                      className={`mb-4 hidden h-2.5 w-2.5 border transition-colors duration-200 lg:absolute lg:top-[15px] lg:start-5 lg:mb-0 lg:block ${
                         isActive
                           ? 'border-[var(--ink-primary)] bg-[var(--ink-primary)]'
                           : 'border-[var(--grid-line)] bg-[var(--bg-canvas)]'
@@ -194,7 +251,7 @@ export function HomeLowerSections({
                     />
                     <span
                       dir="ltr"
-                      className={`bidi-isolate mb-4 text-xs tabular-nums transition-colors ${
+                      className={`bidi-isolate mb-3 text-xs tabular-nums transition-colors ${
                         isActive
                           ? 'text-[var(--ink-primary)]'
                           : 'text-[var(--ink-muted)]'
@@ -202,725 +259,317 @@ export function HomeLowerSections({
                     >
                       {step.index}
                     </span>
-                    <h3 className="mb-3 text-lg font-medium text-[var(--ink-primary)]">
+                    <h3 className="mb-2.5 text-base font-medium text-[var(--ink-primary)] desktop:text-lg">
                       {step.title}
                     </h3>
                     <p className="text-xs leading-relaxed text-[var(--ink-secondary)]">
                       {step.summary}
                     </p>
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
           </div>
         </div>
+
+        <SectionBottomCrosshairs />
       </section>
 
       {/* =====================================================================
-          09 / STUDIO LEADERSHIP & AWARDS RECOGNITION
+          07 / LEADERSHIP VOICES — SINGLE-LINE HEADING & SUBTITLE
           ===================================================================== */}
       <section
-        id="leadership"
-        className="border-b border-[var(--grid-line)] px-6 py-16 md:px-10 md:py-24 desktop:px-14"
+        id="clients"
+        className="relative flex min-h-[var(--section-h)] w-full flex-col justify-center border-b border-[var(--grid-line)] px-4 py-14 md:px-10 desktop:h-[var(--section-h)] desktop:px-14 desktop:py-8"
       >
-        <div className="mx-auto max-w-[1280px] space-y-20">
-          {/* Leadership block */}
-          <div>
-            <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <div>
-                <p className="mb-3 text-xs tracking-[0.14em] text-[var(--ink-muted)] tabular-nums">
-                  {copy.team.index}
-                </p>
-                <h2 className="text-balance text-[clamp(1.75rem,3.2vw,2.75rem)] font-medium leading-[1.15] tracking-tight text-[var(--ink-primary)]">
-                  {copy.team.title}
-                </h2>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  {copy.team.subtitle}
-                </p>
-              </div>
-              <Link
-                href={SITE_CONFIG.routes.about}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap border border-[var(--grid-line)] px-5 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
-              >
-                <span>{copy.team.fullTeamCta}</span>
-                <ForwardArrow className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
+        <div className="mx-auto w-full max-w-[1440px]">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={SCROLL_VIEWPORT}
+            transition={{ duration: 0.55, ease: SITE_CONFIG.motion.ease }}
+            className="mb-8 desktop:mb-10"
+          >
+            <h2 className="text-[clamp(1.35rem,2.35vw,2.2rem)] font-medium leading-[1.3] tracking-[-0.015em] text-[var(--ink-primary)] rtl:tracking-normal lg:whitespace-nowrap">
+              {copy.testimonials.title}
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)] md:text-[15px] lg:whitespace-nowrap">
+              {copy.testimonials.subtitle}
+            </p>
+          </motion.div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {LEAD_MEMBERS.map((member) => {
-                const name = getAboutLocalizedText(member.name, locale);
-                const role = getAboutLocalizedText(member.role, locale);
-                const alt = getAboutLocalizedText(member.portraitAlt, locale);
-                return (
-                  <article
-                    key={member.id}
-                    className="group flex flex-col border border-[var(--grid-line)] bg-[var(--bg-canvas)]"
-                  >
-                    <div className="relative aspect-[4/5] w-full overflow-hidden border-b border-[var(--grid-line)] bg-[var(--bg-surface-elevated)]">
-                      <ResilientImage
-                        src={member.portrait}
-                        alt={alt}
-                        className="h-full w-full object-cover object-top grayscale transition-transform duration-500 group-hover:scale-[1.03] group-hover:grayscale-0"
-                      />
-                    </div>
-                    <div className="p-4">
-                      <h3 className="text-sm font-medium text-[var(--ink-primary)]">
-                        {name}
-                      </h3>
-                      <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                        {role}
-                      </p>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Awards & Recognition split */}
-          <div className="border-t border-[var(--grid-line)] pt-16">
-            <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <div>
-                <h3 className="text-balance text-[clamp(1.5rem,2.6vw,2.25rem)] font-medium leading-[1.18] tracking-tight text-[var(--ink-primary)]">
-                  {copy.awards.title}
-                </h3>
-                <p className="mt-2 max-w-lg text-sm text-[var(--ink-secondary)]">
-                  {copy.awards.subtitle}
-                </p>
-              </div>
-              <div className="flex items-center gap-8 border-t border-[var(--grid-line)] pt-4 lg:border-t-0 lg:pt-0">
-                <div>
-                  <p
-                    dir="ltr"
-                    className="bidi-isolate text-2xl font-medium tabular-nums text-[var(--ink-primary)]"
-                  >
-                    {String(winnersCount).padStart(2, '0')}
-                  </p>
-                  <p className="text-xs text-[var(--ink-muted)]">
-                    {copy.awards.winnersLabel}
-                  </p>
-                </div>
-                <span
-                  aria-hidden="true"
-                  className="h-8 w-px bg-[var(--grid-line)]"
-                />
-                <div>
-                  <p
-                    dir="ltr"
-                    className="bidi-isolate text-2xl font-medium tabular-nums text-[var(--ink-primary)]"
-                  >
-                    {String(shortlistedCount).padStart(2, '0')}
-                  </p>
-                  <p className="text-xs text-[var(--ink-muted)]">
-                    {copy.awards.shortlistedLabel}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
-              <div className="divide-y divide-[var(--grid-line)] border-y border-[var(--grid-line)] lg:col-span-7">
-                {copy.awards.items.map((award, index) => {
-                  const isActive = index === activeAwardIndex;
-                  const resultLabel =
-                    award.result === 'winner'
-                      ? copy.awards.winnerTag
-                      : copy.awards.shortlistedTag;
+          {activeTestimonial ? (
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-12">
+              {/* Start Column: Compact 2x2 Square Portrait Selector Grid */}
+              <div className="grid w-full max-w-[420px] grid-cols-2 gap-3 sm:gap-3.5 lg:col-span-5 lg:max-w-[min(390px,calc(var(--section-h)*0.52))]">
+                {copy.testimonials.items.map((item, idx) => {
+                  const isSelected = idx === activeTestimonialIndex;
                   return (
-                    <Link
-                      key={`${award.year}-${award.projectSlug}`}
-                      href={`/projects/${award.projectSlug}`}
-                      onMouseEnter={() => setActiveAwardIndex(index)}
-                      onFocus={() => setActiveAwardIndex(index)}
-                      className={`group flex flex-col justify-between gap-3 px-4 py-5 transition-colors duration-200 sm:flex-row sm:items-center ${
-                        isActive
-                          ? 'bg-[var(--surface-hover)]'
-                          : 'hover:bg-[var(--surface-hover)]'
-                      }`}
+                    <motion.button
+                      key={item.id}
+                      type="button"
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : { opacity: 0, y: 18, scale: 0.97 }
+                      }
+                      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                      viewport={SCROLL_VIEWPORT}
+                      transition={{
+                        duration: 0.5,
+                        delay: prefersReducedMotion ? 0 : idx * 0.08,
+                        ease: SITE_CONFIG.motion.ease,
+                      }}
+                      onClick={() => setActiveTestimonialIndex(idx)}
+                      aria-pressed={isSelected}
+                      aria-label={item.author}
+                      className="group relative aspect-square w-full cursor-pointer overflow-hidden rounded-[6px] bg-[var(--bg-surface-elevated)] text-start focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--ink-primary)]"
                     >
-                      <div className="flex items-baseline gap-4">
-                        <span
-                          dir="ltr"
-                          className="bidi-isolate shrink-0 text-xs tabular-nums text-[var(--ink-muted)]"
-                        >
-                          {award.year}
-                        </span>
-                        <div>
-                          <p className="text-sm font-medium text-[var(--ink-primary)]">
-                            {award.title}
-                          </p>
-                          <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-secondary)]">
-                            <span>{award.projectTitle}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{award.category}</span>
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-3 self-end sm:self-center">
-                        <span className="text-xs text-[var(--ink-muted)]">
-                          {resultLabel}
-                        </span>
-                        <DiagonalArrow
-                          className="h-4 w-4 text-[var(--ink-primary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </Link>
+                      <ResilientImage
+                        src={item.image}
+                        alt={item.author}
+                        className={cn(
+                          'h-full w-full object-cover object-top transition-all duration-300',
+                          isSelected
+                            ? 'opacity-100 scale-100'
+                            : 'opacity-35 grayscale-[15%] group-hover:opacity-75'
+                        )}
+                      />
+                    </motion.button>
                   );
                 })}
               </div>
 
-              <div className="lg:col-span-5">
-                {activeAward ? (
-                  <Link
-                    href={`/projects/${activeAward.projectSlug}`}
-                    className="group relative block h-full min-h-[280px] overflow-hidden border border-[var(--grid-line)] bg-[var(--bg-surface-elevated)]"
-                  >
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={activeAward.projectSlug}
-                        initial={
-                          prefersReducedMotion ? false : { opacity: 0, scale: 1.02 }
-                        }
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                        transition={{ duration: 0.35, ease: SITE_CONFIG.motion.ease }}
-                        className="h-full w-full"
-                      >
-                        <ResilientImage
-                          src={activeAward.previewImage}
-                          alt={activeAward.projectTitle}
-                          className="h-full w-full object-cover"
-                        />
-                      </motion.div>
-                    </AnimatePresence>
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-5 text-white">
-                      <p className="text-xs text-white/75">
-                        <span dir="ltr" className="bidi-isolate tabular-nums">
-                          {activeAward.year}
-                        </span>{' '}
-                        · {activeAward.category}
-                      </p>
-                      <p className="mt-1 text-base font-medium">
-                        {activeAward.projectTitle}
-                      </p>
-                    </div>
-                  </Link>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          10 / CLIENT TESTIMONIALS STAGE
-          ===================================================================== */}
-      <section
-        id="clients"
-        className="border-b border-[var(--grid-line)] px-6 py-16 md:px-10 md:py-24 desktop:px-14"
-      >
-        <div className="mx-auto max-w-[1280px]">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="mb-3 text-xs tracking-[0.14em] text-[var(--ink-muted)] tabular-nums">
-                {copy.testimonials.index}
-              </p>
-              <h2 className="text-balance text-[clamp(1.75rem,3.2vw,2.75rem)] font-medium leading-[1.15] tracking-tight text-[var(--ink-primary)]">
-                {copy.testimonials.title}
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span
-                dir="ltr"
-                className="bidi-isolate text-xs tabular-nums text-[var(--ink-muted)]"
+              {/* End Column: Editorial Statement + Attribution & Full-Radius Controls */}
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={SCROLL_VIEWPORT}
+                transition={{
+                  duration: 0.55,
+                  delay: prefersReducedMotion ? 0 : 0.12,
+                  ease: SITE_CONFIG.motion.ease,
+                }}
+                className="flex flex-col justify-between gap-8 lg:col-span-7"
               >
-                {String(activeTestimonialIndex + 1).padStart(2, '0')} /{' '}
-                {String(copy.testimonials.items.length).padStart(2, '0')}
-              </span>
-              <button
-                type="button"
-                onClick={handlePrevTestimonial}
-                aria-label={copy.testimonials.prevAria}
-                className="flex h-10 w-10 items-center justify-center border border-[var(--grid-line)] text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
-              >
-                <BackwardArrow className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={handleNextTestimonial}
-                aria-label={copy.testimonials.nextAria}
-                className="flex h-10 w-10 items-center justify-center border border-[var(--grid-line)] text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
-              >
-                <ForwardArrow className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+                <div className="pt-1">
+                  <AnimatePresence mode="wait">
+                    <motion.blockquote
+                      key={activeTestimonial.id}
+                      initial={
+                        prefersReducedMotion ? false : { opacity: 0, y: 10 }
+                      }
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={
+                        prefersReducedMotion
+                          ? undefined
+                          : { opacity: 0, y: -8 }
+                      }
+                      transition={{
+                        duration: 0.32,
+                        ease: SITE_CONFIG.motion.ease,
+                      }}
+                      className="text-[clamp(1.15rem,2.1vw,1.7rem)] font-normal leading-[1.65] text-[var(--ink-primary)]"
+                    >
+                      {activeTestimonial.quote}
+                    </motion.blockquote>
+                  </AnimatePresence>
+                </div>
 
-          {activeTestimonial ? (
-            <div className="grid grid-cols-1 gap-8 border border-[var(--grid-line)] lg:grid-cols-12 lg:items-stretch">
-              <div className="flex flex-col justify-between p-6 md:p-10 lg:col-span-7">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeTestimonial.id}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                    transition={{ duration: 0.32, ease: SITE_CONFIG.motion.ease }}
-                  >
-                    <blockquote className="text-[clamp(1.2rem,2.1vw,1.7rem)] font-normal leading-[1.55] text-[var(--ink-primary)]">
-                      “{activeTestimonial.quote}”
-                    </blockquote>
-                  </motion.div>
-                </AnimatePresence>
-
-                <div className="mt-10 flex flex-wrap items-end justify-between gap-4 border-t border-[var(--grid-line)] pt-6">
+                <div className="flex flex-wrap items-end justify-between gap-6 pt-2">
+                  {/* Quote mark + Author & Role */}
                   <div>
-                    <p className="text-sm font-medium text-[var(--ink-primary)]">
+                    <span
+                      aria-hidden="true"
+                      className="mb-1.5 block font-serif text-4xl leading-none text-[var(--ink-muted)]/35 select-none md:text-5xl"
+                    >
+                      “
+                    </span>
+                    <p className="text-base font-medium text-[var(--ink-primary)]">
                       {activeTestimonial.author}
                     </p>
-                    <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                    <p className="mt-1 text-xs text-[var(--ink-muted)] md:text-sm">
                       {activeTestimonial.role}
                     </p>
                   </div>
 
-                  <Link
-                    href={`/projects/${activeTestimonial.projectSlug}`}
-                    className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap border border-[var(--grid-line)] px-4 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
-                  >
-                    <span>
-                      {copy.testimonials.viewProjectCta} ·{' '}
-                      {activeTestimonial.projectTitle}
-                    </span>
-                    <DiagonalArrow className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
+                  {/* Full-Radius Prev / Counter / Next Controls */}
+                  <div className="flex items-center gap-3.5">
+                    <button
+                      type="button"
+                      onClick={handlePrevTestimonial}
+                      aria-label={copy.testimonials.prevAria}
+                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--grid-line)] text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
+                    >
+                      <PrevChevron className="h-4 w-4" aria-hidden="true" />
+                    </button>
 
-              <div className="relative aspect-[4/3] overflow-hidden border-t border-[var(--grid-line)] bg-[var(--bg-surface-elevated)] lg:col-span-5 lg:aspect-auto lg:min-h-[360px] lg:border-s lg:border-t-0">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeTestimonial.image}
-                    initial={prefersReducedMotion ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={prefersReducedMotion ? undefined : { opacity: 0 }}
-                    transition={{ duration: 0.35, ease: SITE_CONFIG.motion.ease }}
-                    className="h-full w-full"
-                  >
-                    <ResilientImage
-                      src={activeTestimonial.image}
-                      alt={activeTestimonial.projectTitle}
-                      className="h-full w-full object-cover"
-                    />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
-          ) : null}
-
-          {/* Bottom 3-column selector rail */}
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {copy.testimonials.items.map((item, idx) => {
-              const isSelected = idx === activeTestimonialIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTestimonialIndex(idx)}
-                  aria-pressed={isSelected}
-                  className={`flex flex-col items-start border border-[var(--grid-line)] p-4 text-start transition-colors duration-200 ${
-                    isSelected
-                      ? 'bg-[var(--surface-hover)] text-[var(--ink-primary)]'
-                      : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)]'
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
-                    <span dir="ltr" className="bidi-isolate tabular-nums">
-                      {item.index}
-                    </span>
-                    <span className="truncate">{item.projectTitle}</span>
-                  </div>
-                  <p className="mt-2 text-sm font-medium text-[var(--ink-primary)]">
-                    {item.author}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          11 / ARCHITECTURAL SECTION A–A SVG DRAWING
-          ===================================================================== */}
-      <section
-        id="section-study"
-        className="border-b border-[var(--grid-line)] px-6 py-16 md:px-10 md:py-24 desktop:px-14"
-      >
-        <div className="mx-auto max-w-[1280px]">
-          <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div>
-              <p className="mb-3 text-xs tracking-[0.14em] text-[var(--ink-muted)] tabular-nums">
-                {copy.sectionDrawing.index}
-              </p>
-              <h2 className="text-balance text-[clamp(1.75rem,3.2vw,2.75rem)] font-medium leading-[1.15] tracking-tight text-[var(--ink-primary)]">
-                {copy.sectionDrawing.title}
-              </h2>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)]">
-                {copy.sectionDrawing.subtitle}
-              </p>
-            </div>
-            <div
-              dir="ltr"
-              className="bidi-isolate flex items-center gap-3 text-xs tabular-nums text-[var(--ink-muted)]"
-            >
-              <span>{copy.sectionDrawing.sheetCode}</span>
-              <span aria-hidden="true">·</span>
-              <span>{copy.sectionDrawing.scaleLabel}</span>
-            </div>
-          </div>
-
-          <div className="border border-[var(--grid-line)] bg-[var(--bg-canvas)] p-6 md:p-10">
-            <svg
-              viewBox="0 0 1120 400"
-              role="img"
-              aria-label={copy.sectionDrawing.title}
-              className="h-auto w-full text-[var(--ink-primary)]"
-            >
-              {/* Ground datum line */}
-              <motion.line
-                x1="36"
-                y1="304"
-                x2="1084"
-                y2="304"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeOpacity="0.35"
-                strokeDasharray="6 6"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.9, ease: SITE_CONFIG.motion.ease }}
-              />
-
-              {/* Sunken courtyard earth profile */}
-              <motion.path
-                d="M 36 304 L 340 304 L 340 356 L 780 356 L 780 304 L 1084 304"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 1.1, ease: SITE_CONFIG.motion.ease }}
-              />
-
-              {/* Left thick thermal masonry volume + cantilever roof */}
-              <motion.path
-                d="M 110 304 L 110 120 L 420 120 L 420 142 L 340 142 L 340 304"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 1.1,
-                  delay: 0.12,
-                  ease: SITE_CONFIG.motion.ease,
-                }}
-              />
-              <motion.rect
-                x="132"
-                y="142"
-                width="186"
-                height="162"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeOpacity="0.45"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 0.9,
-                  delay: 0.25,
-                  ease: SITE_CONFIG.motion.ease,
-                }}
-              />
-
-              {/* Right thermal pavilion + wind tower shaft */}
-              <motion.path
-                d="M 780 304 L 780 142 L 700 142 L 700 120 L 1010 120 L 1010 304"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 1.1,
-                  delay: 0.18,
-                  ease: SITE_CONFIG.motion.ease,
-                }}
-              />
-              {/* Clerestory thermal chimney */}
-              <motion.path
-                d="M 880 120 L 880 64 L 964 64 L 964 120"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 0.85,
-                  delay: 0.3,
-                  ease: SITE_CONFIG.motion.ease,
-                }}
-              />
-
-              {/* Reflecting water basin in sunken court */}
-              <motion.line
-                x1="440"
-                y1="348"
-                x2="680"
-                y2="348"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeOpacity="0.65"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 0.7,
-                  delay: 0.35,
-                  ease: SITE_CONFIG.motion.ease,
-                }}
-              />
-
-              {/* Solar ray angles (summer 76° & winter 31°) */}
-              <motion.line
-                x1="560"
-                y1="38"
-                x2="424"
-                y2="296"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeOpacity="0.45"
-                strokeDasharray="4 4"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 0.8,
-                  delay: 0.4,
-                  ease: SITE_CONFIG.motion.ease,
-                }}
-              />
-              <motion.line
-                x1="690"
-                y1="62"
-                x2="264"
-                y2="298"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeOpacity="0.3"
-                strokeDasharray="3 5"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 0.8,
-                  delay: 0.48,
-                  ease: SITE_CONFIG.motion.ease,
-                }}
-              />
-
-              {/* Passive stack airflow curve */}
-              <motion.path
-                d="M 560 338 C 610 292, 740 264, 835 236 C 895 218, 922 162, 922 76"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.15"
-                strokeOpacity="0.55"
-                strokeDasharray="5 4"
-                initial={prefersReducedMotion ? false : { pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{
-                  duration: 1.0,
-                  delay: 0.5,
-                  ease: SITE_CONFIG.motion.ease,
-                }}
-              />
-
-              {/* Callout markers A1–A4 */}
-              {[
-                { code: 'A1', cx: 380, cy: 130 },
-                { code: 'A2', cx: 120, cy: 224 },
-                { code: 'A3', cx: 534, cy: 88 },
-                { code: 'A4', cx: 560, cy: 356 },
-              ].map((marker) => (
-                <g key={marker.code}>
-                  <circle
-                    cx={marker.cx}
-                    cy={marker.cy}
-                    r="13"
-                    fill="var(--bg-canvas)"
-                    stroke="currentColor"
-                    strokeWidth="1"
-                  />
-                  <text
-                    x={marker.cx}
-                    y={marker.cy + 4}
-                    textAnchor="middle"
-                    fill="currentColor"
-                    fontSize="10"
-                    fontFamily="var(--font-latin), monospace"
-                  >
-                    {marker.code}
-                  </text>
-                </g>
-              ))}
-            </svg>
-
-            <div className="mt-8 grid grid-cols-1 gap-4 border-t border-[var(--grid-line)] pt-6 sm:grid-cols-2 lg:grid-cols-4">
-              {copy.sectionDrawing.callouts.map((callout) => (
-                <div
-                  key={callout.code}
-                  className="flex items-baseline justify-between gap-4 border border-[var(--grid-line)] p-4"
-                >
-                  <div>
                     <span
                       dir="ltr"
-                      className="bidi-isolate text-[11px] tabular-nums text-[var(--ink-muted)]"
+                      className="bidi-isolate min-w-[66px] text-center text-xs tabular-nums text-[var(--ink-muted)] md:text-sm"
                     >
-                      {callout.code}
+                      <span className="font-medium text-[var(--ink-primary)]">
+                        ({String(activeTestimonialIndex + 1).padStart(2, '0')})
+                      </span>{' '}
+                      / {String(copy.testimonials.items.length).padStart(2, '0')}
                     </span>
-                    <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-                      {callout.label}
-                    </p>
+
+                    <button
+                      type="button"
+                      onClick={handleNextTestimonial}
+                      aria-label={copy.testimonials.nextAria}
+                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--grid-line)] text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
+                    >
+                      <NextChevron className="h-4 w-4" aria-hidden="true" />
+                    </button>
                   </div>
-                  <span
-                    dir="ltr"
-                    className="bidi-isolate shrink-0 text-sm font-medium tabular-nums text-[var(--ink-primary)]"
-                  >
-                    {callout.value}
-                  </span>
                 </div>
-              ))}
+              </motion.div>
             </div>
-          </div>
+          ) : null}
         </div>
+
+        <SectionBottomCrosshairs />
       </section>
 
       {/* =====================================================================
-          12A / NOTES ON SPACE — RASMAN MAGAZINE
+          08 / RASMAN MAGAZINE
           ===================================================================== */}
       <section
         id="magazine"
-        className="border-b border-[var(--grid-line)] px-6 py-16 md:px-10 md:py-24 desktop:px-14"
+        className="relative flex min-h-[var(--section-h)] w-full flex-col justify-center border-b border-[var(--grid-line)] px-4 py-14 md:px-10 desktop:h-[var(--section-h)] desktop:px-14 desktop:py-8"
       >
-        <div className="mx-auto max-w-[1280px]">
-          <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="mx-auto w-full max-w-[1440px]">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={SCROLL_VIEWPORT}
+            transition={{ duration: 0.55, ease: SITE_CONFIG.motion.ease }}
+            className="mb-8 flex flex-col justify-between gap-5 lg:flex-row lg:items-end"
+          >
             <div>
-              <p className="mb-3 text-xs tracking-[0.14em] text-[var(--ink-muted)] tabular-nums">
-                {copy.journal.index}
-              </p>
-              <h2 className="text-balance text-[clamp(1.75rem,3.2vw,2.75rem)] font-medium leading-[1.15] tracking-tight text-[var(--ink-primary)]">
+              <h2 className="text-balance text-[clamp(1.6rem,2.7vw,2.45rem)] font-medium leading-[1.15] tracking-tight text-[var(--ink-primary)]">
                 {copy.journal.title}
               </h2>
-              <p className="mt-3 max-w-xl text-sm text-[var(--ink-secondary)]">
+              <p className="mt-2.5 max-w-xl text-sm text-[var(--ink-secondary)]">
                 {copy.journal.subtitle}
               </p>
             </div>
             <Link
               href="/magazine"
-              className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap border border-[var(--grid-line)] px-5 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[var(--grid-line)] px-5 py-2 text-xs font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
             >
               <span>{copy.journal.viewAllCta}</span>
               <ForwardArrow className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
-          </div>
+          </motion.div>
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {FEATURED_POSTS.map((post) => {
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3 desktop:gap-6">
+            {FEATURED_POSTS.map((post, idx) => {
               const category = getBlogCategoryById(post.categoryId);
               const title = getBlogLocalizedText(post.title, locale);
               const excerpt = getBlogLocalizedText(post.excerpt, locale);
               const coverAlt = getBlogLocalizedText(post.coverAlt, locale);
               const fullDate = getBlogLocalizedText(post.fullDate, locale);
               return (
-                <Link
+                <motion.div
                   key={post.slug}
-                  href={`/magazine/${post.slug}`}
-                  className="group flex flex-col border border-[var(--grid-line)] bg-[var(--bg-canvas)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={SCROLL_VIEWPORT}
+                  transition={{
+                    duration: 0.56,
+                    delay: prefersReducedMotion ? 0 : idx * 0.1,
+                    ease: SITE_CONFIG.motion.ease,
+                  }}
+                  className="flex"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--grid-line)] bg-[var(--bg-surface-elevated)]">
-                    <ResilientImage
-                      src={post.coverImage}
-                      alt={coverAlt}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <p className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
-                      <span>{getBlogLocalizedText(category.label, locale)}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">
-                        {post.readMinutes} {copy.journal.readSuffix}
-                      </span>
-                    </p>
-                    <h3 className="mt-3 text-base font-medium leading-snug text-[var(--ink-primary)]">
-                      {title}
-                    </h3>
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                      {excerpt}
-                    </p>
-                    <div className="mt-auto flex items-center justify-between border-t border-[var(--grid-line)] pt-4 text-xs text-[var(--ink-muted)]">
-                      <span>{fullDate}</span>
-                      <DiagonalArrow
-                        className="h-3.5 w-3.5 text-[var(--ink-primary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        aria-hidden="true"
+                  <Link
+                    href={`/magazine/${post.slug}`}
+                    className="group flex w-full flex-col border border-[var(--grid-line)] bg-[var(--bg-canvas)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
+                  >
+                    <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--grid-line)] bg-[var(--bg-surface-elevated)] desktop:aspect-auto desktop:h-[clamp(130px,calc(var(--section-h)*0.27),210px)]">
+                      <ResilientImage
+                        src={post.coverImage}
+                        alt={coverAlt}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                     </div>
-                  </div>
-                </Link>
+                    <div className="flex flex-1 flex-col p-5 desktop:p-6">
+                      <p className="flex flex-wrap items-center gap-2 text-xs text-[var(--ink-muted)]">
+                        <span>
+                          {getBlogLocalizedText(category.label, locale)}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="tabular-nums">
+                          {post.readMinutes} {copy.journal.readSuffix}
+                        </span>
+                      </p>
+                      <h3 className="mt-2.5 text-base font-medium leading-snug text-[var(--ink-primary)]">
+                        {title}
+                      </h3>
+                      <p className="mt-2 mb-6 line-clamp-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                        {excerpt}
+                      </p>
+                      <div className="mt-auto flex items-center justify-between border-t border-[var(--grid-line)] pt-4 text-xs text-[var(--ink-muted)]">
+                        <span>{fullDate}</span>
+                        <DiagonalArrow
+                          className="h-3.5 w-3.5 text-[var(--ink-primary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </div>
+                  </Link>
+                </motion.div>
               );
             })}
           </div>
         </div>
+
+        <SectionBottomCrosshairs />
       </section>
 
       {/* =====================================================================
-          12B / FAQ ACCORDION
+          09 / FAQ ACCORDION
           ===================================================================== */}
       <section
         id="faq"
-        className="border-b border-[var(--grid-line)] px-6 py-16 md:px-10 md:py-24 desktop:px-14"
+        className="relative flex min-h-[var(--section-h)] w-full flex-col justify-center border-b border-[var(--grid-line)] px-4 py-14 md:px-10 desktop:h-[var(--section-h)] desktop:px-14 desktop:py-8"
       >
-        <div className="mx-auto max-w-[1280px]">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <p className="mb-3 text-xs tracking-[0.14em] text-[var(--ink-muted)] tabular-nums">
-                {copy.faq.index}
-              </p>
-              <h2 className="text-balance text-[clamp(1.75rem,3vw,2.5rem)] font-medium leading-[1.15] tracking-tight text-[var(--ink-primary)]">
+        <div className="mx-auto w-full max-w-[1440px]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SCROLL_VIEWPORT}
+              transition={{ duration: 0.55, ease: SITE_CONFIG.motion.ease }}
+              className="lg:col-span-4"
+            >
+              <h2 className="text-balance text-[clamp(1.6rem,2.7vw,2.45rem)] font-medium leading-[1.15] tracking-tight text-[var(--ink-primary)]">
                 {copy.faq.title}
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
                 {copy.faq.subtitle}
               </p>
-            </div>
+            </motion.div>
 
             <div className="divide-y divide-[var(--grid-line)] border-y border-[var(--grid-line)] lg:col-span-8">
               {copy.faq.items.map((item, idx) => {
                 const isOpen = openFaqId === item.id;
                 return (
-                  <div key={item.id}>
+                  <motion.div
+                    key={item.id}
+                    initial={
+                      prefersReducedMotion ? false : { opacity: 0, y: 16 }
+                    }
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={SCROLL_VIEWPORT}
+                    transition={{
+                      duration: 0.48,
+                      delay: prefersReducedMotion ? 0 : idx * 0.055,
+                      ease: SITE_CONFIG.motion.ease,
+                    }}
+                  >
                     <button
                       type="button"
                       onClick={() =>
@@ -929,7 +578,7 @@ export function HomeLowerSections({
                         )
                       }
                       aria-expanded={isOpen}
-                      className="flex min-h-[56px] w-full items-center justify-between gap-4 py-5 text-start transition-colors duration-200 hover:text-[var(--ink-primary)]"
+                      className="flex min-h-[50px] w-full cursor-pointer items-center justify-between gap-4 py-4 text-start transition-colors duration-200 hover:text-[var(--ink-primary)]"
                     >
                       <span className="flex items-baseline gap-4">
                         <span
@@ -942,13 +591,13 @@ export function HomeLowerSections({
                           {item.question}
                         </span>
                       </span>
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-[var(--grid-line)] text-[var(--ink-primary)]">
-                        {isOpen ? (
-                          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                        ) : (
-                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <ChevronDown
+                        className={cn(
+                          'h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200',
+                          isOpen && 'rotate-180'
                         )}
-                      </span>
+                        aria-hidden="true"
+                      />
                     </button>
 
                     <AnimatePresence initial={false}>
@@ -971,179 +620,207 @@ export function HomeLowerSections({
                           }}
                           className="overflow-hidden"
                         >
-                          <p className="pb-6 ps-8 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                          <p className="pb-5 ps-8 text-sm leading-relaxed text-[var(--ink-secondary)]">
                             {item.answer}
                           </p>
                         </motion.div>
                       ) : null}
                     </AnimatePresence>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
           </div>
         </div>
+
+        <SectionBottomCrosshairs />
       </section>
 
       {/* =====================================================================
-          12C / EDITORIAL CLOSING CTA & ARCHITECTURAL FOOTER
+          10 / FULL-VIEWPORT ARCHITECTURAL FOOTER WITH MILLIMETER GRID
           ===================================================================== */}
-      <footer className="px-6 py-16 md:px-10 md:py-24 desktop:px-14">
-        <div className="mx-auto max-w-[1280px]">
-          <div className="grid grid-cols-1 gap-10 border-b border-[var(--grid-line)] pb-14 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <p className="mb-3 text-xs tracking-[0.14em] text-[var(--ink-muted)]">
+      <footer className="footer-millimeter-grid flex min-h-[var(--section-h)] w-full flex-col justify-between bg-[var(--bg-canvas)] desktop:h-[var(--section-h)]">
+        {/* Top Editorial Content + Aligned Navigation Links & Contact Socials */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={SCROLL_VIEWPORT}
+          transition={{ duration: 0.55, ease: SITE_CONFIG.motion.ease }}
+          className="flex flex-1 flex-col justify-center px-4 py-10 md:px-10 desktop:px-14 desktop:py-6"
+        >
+          <div className="mx-auto w-full max-w-[1440px]">
+            <div className="max-w-2xl">
+              <p className="mb-2.5 text-xs tracking-[0.14em] text-[var(--ink-muted)]">
                 {copy.closing.eyebrow}
               </p>
-              <h2 className="text-balance text-[clamp(2rem,4.2vw,3.5rem)] font-medium leading-[1.12] tracking-tight text-[var(--ink-primary)]">
+              <h2 className="text-balance text-[clamp(1.45rem,2.75vw,2.4rem)] font-medium leading-[1.2] tracking-tight text-[var(--ink-primary)]">
                 {copy.closing.title}
               </h2>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--ink-secondary)]">
                 {copy.closing.subtitle}
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/panel/auth"
-                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap bg-[var(--btn-start-bg)] px-6 py-2.5 text-xs font-medium text-[var(--btn-start-ink)] transition-colors duration-200 hover:bg-[var(--btn-start-hover)]"
-                >
-                  <span>{copy.closing.startProjectCta}</span>
-                  <ForwardArrow className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-                <Link
-                  href={SITE_CONFIG.routes.contact}
-                  className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap border border-[var(--grid-line)] px-6 py-2.5 text-xs font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
-                >
-                  <span>{copy.closing.contactCta}</span>
-                </Link>
-              </div>
             </div>
 
-            {/* Newsletter & studio details */}
-            <div className="space-y-6 lg:col-span-5">
-              <div>
-                {newsletterSubmitted ? (
-                  <div className="flex items-center gap-2.5 border border-[var(--grid-line)] bg-[var(--surface-hover)] px-4 py-3 text-xs text-[var(--ink-primary)]">
-                    <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{copy.closing.newsletterSuccess}</span>
-                  </div>
-                ) : (
-                  <form
-                    onSubmit={handleNewsletterSubmit}
-                    className="flex flex-col gap-3 sm:flex-row sm:items-end"
-                  >
-                    <div className="relative flex flex-1 flex-col pt-4 text-start">
-                      <label
-                        htmlFor={newsletterFieldId}
-                        className={cn(
-                          'pointer-events-none absolute start-0 max-w-full truncate leading-[1.4] transition-all duration-200 ease-out',
-                          isNewsletterFloating
-                            ? 'top-0 text-[11px] font-medium'
-                            : 'top-[27px] text-[13px] font-normal',
-                          isNewsletterFocused
-                            ? 'text-[var(--ink-primary)]'
-                            : isNewsletterFloating
-                              ? 'text-[var(--ink-secondary)]'
-                              : 'text-[var(--ink-muted)]'
-                        )}
-                      >
-                        {copy.closing.newsletterLabel}
-                      </label>
-                      <input
-                        id={newsletterFieldId}
-                        type="email"
-                        required
-                        dir="ltr"
-                        value={newsletterEmail}
-                        onFocus={() => setIsNewsletterFocused(true)}
-                        onBlur={() => setIsNewsletterFocused(false)}
-                        onChange={(event) =>
-                          setNewsletterEmail(event.target.value)
-                        }
-                        placeholder={copy.closing.newsletterPlaceholder}
-                        className={cn(
-                          'h-11 w-full rounded-none border-0 border-b border-[var(--grid-line)] bg-transparent px-0 text-start text-[13px] text-[var(--ink-primary)] rtl:text-end',
-                          'placeholder:text-[var(--ink-muted)] placeholder:opacity-0 placeholder:transition-opacity placeholder:duration-150 focus:border-b-[var(--ink-primary)] focus:outline-none focus:placeholder:opacity-100'
-                        )}
-                      />
-                    </div>
-                    <button
-                      type="submit"
-                      className="min-h-[42px] shrink-0 cursor-pointer whitespace-nowrap bg-[var(--btn-start-bg)] px-5 text-xs font-medium text-[var(--btn-start-ink)] transition-colors duration-200 hover:bg-[var(--btn-start-hover)]"
+            {/* Aligned Bar: Site Navigation Links (Start) + Contact Social Icons (End) */}
+            <div className="mt-8 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+              {/* Mobile Collapsible Accordion for Site Links */}
+              <div className="w-full border-y border-[var(--grid-line)] lg:hidden">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setIsMobileFooterLinksOpen((prev) => !prev)
+                  }
+                  aria-expanded={isMobileFooterLinksOpen}
+                  className="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-3 py-3 text-start text-sm font-medium text-[var(--ink-primary)]"
+                >
+                  <span>{copy.closing.linksToggleLabel}</span>
+                  <ChevronDown
+                    className={cn(
+                      'h-4 w-4 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200',
+                      isMobileFooterLinksOpen && 'rotate-180'
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {isMobileFooterLinksOpen ? (
+                    <motion.nav
+                      aria-label={dictionary.navigation.navAriaLabel}
+                      initial={
+                        prefersReducedMotion
+                          ? false
+                          : { opacity: 0, height: 0 }
+                      }
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={
+                        prefersReducedMotion
+                          ? undefined
+                          : { opacity: 0, height: 0 }
+                      }
+                      transition={{
+                        duration: 0.24,
+                        ease: SITE_CONFIG.motion.ease,
+                      }}
+                      className="overflow-hidden"
                     >
-                      {copy.closing.newsletterSubmit}
-                    </button>
-                  </form>
-                )}
+                      <ul className="flex flex-col gap-3 pb-4 pt-1">
+                        {footerNavLinks.map((link) => (
+                          <li key={`mobile-${link.id}-${link.href}`}>
+                            <Link
+                              href={link.href}
+                              className="group relative inline-flex pb-1 text-sm font-normal text-[var(--ink-secondary)] transition-colors duration-200 hover:text-[var(--brand-primary)]"
+                            >
+                              <span>{link.label}</span>
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-[var(--brand-primary)] transition-transform duration-300 ease-out group-hover:scale-x-100 rtl:origin-right"
+                              />
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </motion.nav>
+                  ) : null}
+                </AnimatePresence>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 border-t border-[var(--grid-line)] pt-5 text-xs">
-                <div>
-                  <p className="text-[var(--ink-muted)]">
-                    {copy.closing.studioLabel}
-                  </p>
-                  <p className="mt-1 font-medium text-[var(--ink-primary)]">
-                    {copy.closing.studioLocations}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[var(--ink-muted)]">
-                    {copy.closing.emailHeading}
-                  </p>
+              {/* Desktop Inline Site Navigation Links with Brand-Green Hover Underline */}
+              <nav
+                aria-label={dictionary.navigation.navAriaLabel}
+                className="hidden lg:block"
+              >
+                <ul className="flex flex-wrap items-center gap-x-7 gap-y-3">
+                  {footerNavLinks.map((link) => (
+                    <li key={`${link.id}-${link.href}`}>
+                      <Link
+                        href={link.href}
+                        className="group relative inline-flex pb-1 text-sm font-normal text-[var(--ink-secondary)] transition-colors duration-200 hover:text-[var(--brand-primary)]"
+                      >
+                        <span>{link.label}</span>
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-[var(--brand-primary)] transition-transform duration-300 ease-out group-hover:scale-x-100 rtl:origin-right"
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              {/* Contact Social Links Aligned Horizontally with Footer Navigation Links */}
+              <nav
+                aria-label={dictionary.contact.socialLabel}
+                className="flex shrink-0 items-center gap-2.5"
+              >
+                {STUDIO_CONTACT.socials.map((social) => (
                   <a
-                    href={`mailto:${copy.closing.emailLabel}`}
-                    dir="ltr"
-                    className="bidi-isolate mt-1 inline-block font-medium text-[var(--ink-primary)] underline-offset-4 hover:underline"
+                    key={social.platform}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={dictionary.socials[social.platform]}
+                    className={cn(
+                      'inline-flex h-10 w-10 items-center justify-center rounded-full',
+                      'border border-[var(--grid-line-strong)] bg-[var(--bg-canvas)]/80 backdrop-blur-sm',
+                      'text-[var(--ink-secondary)] transition-colors duration-300',
+                      'hover:border-[var(--brand-primary)] hover:bg-[var(--surface-hover)] hover:text-[var(--brand-primary)]'
+                    )}
                   >
-                    {copy.closing.emailLabel}
+                    {renderSocialIcon(social.platform)}
                   </a>
-                </div>
-              </div>
+                ))}
+              </nav>
             </div>
           </div>
+        </motion.div>
 
-          {/* Oversized RASMAN architectural wordmark with corner crosshairs */}
-          <div className="relative my-10 border border-[var(--grid-line)] px-4 py-8 text-center md:py-12">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-2 -start-2 select-none text-xs leading-none text-[var(--ink-muted)]"
-            >
-              +
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-2 -end-2 select-none text-xs leading-none text-[var(--ink-muted)]"
-            >
-              +
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-2 -start-2 select-none text-xs leading-none text-[var(--ink-muted)]"
-            >
-              +
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-2 -end-2 select-none text-xs leading-none text-[var(--ink-muted)]"
-            >
-              +
-            </span>
+        {/* Flush Full-Bleed Photo Frame Sized Strictly by Full-Width Stretched White Logotype (24px Mobile / 48px Desktop) */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={SCROLL_VIEWPORT}
+          transition={{ duration: 0.6, ease: SITE_CONFIG.motion.ease }}
+          className="relative w-full shrink-0 border-t border-[var(--grid-line)]"
+        >
+          <RailCrosshair className="-top-[7px] -start-[7px]" />
+          <RailCrosshair className="-top-[7px] -end-[7px]" />
+          <RailCrosshair className="-bottom-[7px] -start-[7px]" />
+          <RailCrosshair className="-bottom-[7px] -end-[7px]" />
 
-            <p
-              dir="ltr"
-              style={{ fontFamily: 'var(--font-wordmark), Georgia, serif' }}
-              className="bidi-isolate select-none text-[clamp(3.25rem,12vw,9.5rem)] font-light leading-none tracking-[0.22em] text-[var(--ink-primary)]"
-            >
-              RASMAN
-            </p>
+          <div className="relative w-full overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/aistudio/footer_9d57bf8d.jpg"
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center select-none"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-black/30"
+            />
+            <div className="relative z-10 w-full p-6 desktop:p-12">
+              <RasmanLogo
+                variant="wordmark"
+                label={dictionary.brand.logotype}
+                className="block h-auto w-full text-white"
+              />
+            </div>
           </div>
+        </motion.div>
 
-          {/* Bottom copyright & back to top */}
-          <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--ink-muted)]">
-            <p>{copy.closing.copyright}</p>
+        {/* Flush Lowest Strip: Copyright + Flush Back-to-Top (Full-Width on Mobile, Flush Cell on Desktop) */}
+        <div className="w-full shrink-0 border-t border-[var(--grid-line)] bg-[var(--bg-canvas)]">
+          <div className="flex flex-col md:h-[48px] md:flex-row md:items-stretch md:justify-between">
+            <p className="flex items-center justify-center px-4 py-3 text-center text-xs text-[var(--ink-muted)] md:justify-start md:px-6 md:py-0 md:text-start">
+              {copy.closing.copyright}
+            </p>
             <button
               type="button"
               onClick={handleScrollToTop}
-              className="inline-flex min-h-[40px] items-center gap-2 whitespace-nowrap border border-[var(--grid-line)] px-4 py-2 text-xs text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)]"
+              className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-none border-t border-[var(--grid-line)] bg-transparent px-6 text-xs font-medium text-[var(--ink-primary)] transition-colors duration-200 hover:bg-[var(--surface-hover)] hover:text-[var(--brand-primary)] md:h-full md:w-auto md:border-t-0 md:border-s"
             >
               <span>{copy.closing.backToTop}</span>
               <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />

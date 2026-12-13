@@ -92,6 +92,11 @@ export interface HomeDictionary {
   };
   readonly interlude: {
     readonly lines: readonly [string, string, string];
+    readonly tokens: readonly {
+      readonly text: string;
+      readonly accent?: boolean;
+    }[];
+    readonly description: string;
   };
   readonly daylight: {
     readonly index: string;
@@ -127,6 +132,8 @@ export interface HomeDictionary {
   readonly testimonials: {
     readonly index: string;
     readonly title: string;
+    readonly titleLines: readonly [string, string, string];
+    readonly subtitle: string;
     readonly prevAria: string;
     readonly nextAria: string;
     readonly viewProjectCta: string;
@@ -173,6 +180,7 @@ export interface HomeDictionary {
     readonly emailLabel: string;
     readonly backToTop: string;
     readonly copyright: string;
+    readonly linksToggleLabel: string;
   };
 }
 
@@ -287,6 +295,19 @@ const HOME_FA: HomeDictionary = {
   },
   interlude: {
     lines: ['ساخته‌شده برای نور.', 'شکل‌گرفته در سکوت.', 'طراحی‌شده برای ماندن.'],
+    tokens: [
+      { text: 'ساخته‌شده' },
+      { text: 'برای' },
+      { text: 'نور.', accent: true },
+      { text: 'شکل‌گرفته' },
+      { text: 'در' },
+      { text: 'سکوت.', accent: true },
+      { text: 'طراحی‌شده' },
+      { text: 'برای' },
+      { text: 'ماندن.', accent: true },
+    ],
+    description:
+      'معماری زمانی ماندگار می‌شود که با اقلیم زمین، حرکت آرام نور روز و شیوه زیست ساکنانش هم‌نفس شود؛ ما فضاهایی می‌آفرینیم که در گذر سال‌ها نه فرسوده، بلکه عمیق‌تر و صمیمی‌تر می‌شوند.',
   },
   daylight: {
     index: '۰۶ / مطالعه نور روز',
@@ -404,7 +425,10 @@ const HOME_FA: HomeDictionary = {
   },
   testimonials: {
     index: '۰۹ / روایت کارفرمایان',
-    title: 'صدای همراهان پروژه',
+    title: 'چه کسـانی مدیریت همـراهی با شمـا را بر عهده دارند؟',
+    titleLines: ['چه کسـانی مدیریت', 'همـراهی با شمـا', 'را بر عهده دارند؟'],
+    subtitle:
+      'از نخستین ایده تا آخرین جزئیات اجرا، معماران ارشد رسمان کنار شما هستند.',
     prevAria: 'دیدگاه قبلی',
     nextAria: 'دیدگاه بعدی',
     viewProjectCta: 'مشاهده پروژه',
@@ -413,34 +437,45 @@ const HOME_FA: HomeDictionary = {
         id: 't1',
         index: '۰۱',
         quote:
-          'رسمان زمینِ باریک و گرمِ ما را به خانه‌ای تبدیل کرد که در میانه تابستان بی‌نیاز از خنک‌کنندهِ سنگین است؛ سکوتِ حیاطِ مرکزی هر روز صبح شگفت‌زده‌مان می‌کند.',
-        author: 'مهرداد فرهادی',
-        role: 'کارفرمای مسکونی · شیراز',
+          'در رسمان هر پروژه با گفت‌وگویی دقیق درباره زیست، اقلیم و ظرفیت واقعی زمین آغاز می‌شود؛ همراهی ما زمانی معنا دارد که معماری در گذر سال‌ها آرامش و ارزش پایدار بیافریند.',
+        author: 'داریوش رسمان',
+        role: 'بنیان‌گذار و معمار ارشد',
         projectTitle: 'خانه حیاط‌دار شیراز',
         projectSlug: 'shiraz-passive-courtyard',
-        image: '/images/projects/shiraz-courtyard-2.jpg',
+        image: '/images/team/dariush-rasman.jpg',
       },
       {
         id: 't2',
         index: '۰۲',
         quote:
-          'شفافیتِ فرآیند امکان‌سنجی و دقت در جزئیات اجرایی باعث شد پروژه دقیقاً مطابق زمان‌بندی و برآورد مالی به نتیجه برسد؛ کیفیتی که در بازار ساخت‌وساز کم‌نظیر است.',
-        author: 'نرگس رادمنش',
-        role: 'سرمایه‌گذار توسعه شهری · تهران',
-        projectTitle: 'مجتمع مسکونی فرشته',
-        projectSlug: 'fereshteh-biophilic-terraces',
-        image: '/images/projects/fereshteh-detail-1.jpg',
+          'انتخاب مصالح بومی و آزمونِ دقیقِ بافت، نور و جرم حرارتی باعث می‌شود فضا پیش از ساخت برای کارفرما ملموس باشد و در اجرا هیچ تصمیم مبهمی باقی نماند.',
+        author: 'سارا فرهمند',
+        role: 'شریک و سرپرست پژوهش مصالح',
+        projectTitle: 'پاویون خاک کوبیده یزد',
+        projectSlug: 'yazd-desert-pavilion',
+        image: '/images/team/sara-farahmand.jpg',
       },
       {
         id: 't3',
         index: '۰۳',
         quote:
-          'آن‌ها تنها معمار نبودند؛ از روز اول با مطالعه اقلیم، مصالح بومی و فرهنگِ بستر، پاویونی ساختند که گویی دهه‌هاست بخشی از افقِ یزد بوده است.',
-        author: 'بنیاد فرهنگی کویر',
-        role: 'کارفرمای فرهنگی · یزد',
-        projectTitle: 'پاویون خاک کوبیده یزد',
-        projectSlug: 'yazd-desert-pavilion',
-        image: '/images/projects/yazd-detail-2.jpg',
+          'هماهنگی کامل میان سازه، جزئیات اجرایی و برآورد هزینه، مسیر ساخت را شفاف و قابل پیش‌بینی می‌کند؛ از نخستین نقشه فاز دو تا تحویل کارگاه، کیفیت خط به خط کنترل می‌شود.',
+        author: 'نوید منصوری',
+        role: 'همکار ارشد — سازه‌های چوبی و اجرا',
+        projectTitle: 'ویلای چوبی لواسان',
+        projectSlug: 'lavasan-timber-pavilion',
+        image: '/images/team/navid-mansouri.jpg',
+      },
+      {
+        id: 't4',
+        index: '۰۴',
+        quote:
+          'پروژه‌های شهری و سرمایه‌گذاری نیازمند خوانش هم‌زمانِ ضوابط، بافت محله و بازده اقتصادی هستند؛ ما همراهی با کارفرما و سرمایه‌گذار را بر پایه داده‌های روشن و طراحی ماندگار بنا می‌کنیم.',
+        author: 'مینا توکلی',
+        role: 'معمار ارشد طراحی شهری',
+        projectTitle: 'مجتمع مسکونی فرشته',
+        projectSlug: 'fereshteh-biophilic-terraces',
+        image: '/images/team/mina-tavakoli.jpg',
       },
     ],
   },
@@ -468,7 +503,7 @@ const HOME_FA: HomeDictionary = {
   },
   faq: {
     index: '۱۲ / پرسش‌های متداول',
-    title: 'پیش از آغاز همکاری',
+    title: 'سوالات متداول',
     subtitle: 'پاسخ روشن به رایج‌ترین پرسش‌های کارفرمایان، مالکان و سرمایه‌گذاران.',
     items: [
       {
@@ -526,6 +561,7 @@ const HOME_FA: HomeDictionary = {
     emailLabel: 'studio@rasman.arch',
     backToTop: 'بازگشت به بالا',
     copyright: '© ۱۴۰۵ استودیو معماری رسمان. تمامی حقوق محفوظ است.',
+    linksToggleLabel: 'لینک‌های سایت',
   },
 };
 
@@ -640,6 +676,19 @@ const HOME_EN: HomeDictionary = {
   },
   interlude: {
     lines: ['BUILT FOR LIGHT.', 'SHAPED BY SILENCE.', 'MADE TO LAST.'],
+    tokens: [
+      { text: 'BUILT' },
+      { text: 'FOR' },
+      { text: 'LIGHT.', accent: true },
+      { text: 'SHAPED' },
+      { text: 'BY' },
+      { text: 'SILENCE.', accent: true },
+      { text: 'MADE' },
+      { text: 'TO' },
+      { text: 'LAST.', accent: true },
+    ],
+    description:
+      'Architecture endures when it breathes with its climate, the quiet arc of daylight, and the daily rituals of those who inhabit it—gathering warmth, clarity, and patina across decades.',
   },
   daylight: {
     index: '06 / Daylight Study',
@@ -757,43 +806,57 @@ const HOME_EN: HomeDictionary = {
   },
   testimonials: {
     index: '09 / Client Voices',
-    title: 'In their own words',
-    prevAria: 'Previous testimonial',
-    nextAria: 'Next testimonial',
+    title: 'Who leads the journey beside you?',
+    titleLines: ['Who leads', 'the journey', 'beside you?'],
+    subtitle:
+      'From initial site appraisal to final craft, our senior directors guide every step beside you.',
+    prevAria: 'Previous leader',
+    nextAria: 'Next leader',
     viewProjectCta: 'View project',
     items: [
       {
         id: 't1',
         index: '01',
         quote:
-          'Rasman transformed our narrow, sun-baked parcel into a house that stays remarkably cool through summer; the quietness of the central courtyard still moves us every morning.',
-        author: 'Mehrdad Farhadi',
-        role: 'Residential Client · Shiraz',
+          'Every Rasman commission begins with a candid conversation about climate, daily ritual, and the land’s true capacity—so the finished building earns calm and lasting value across decades.',
+        author: 'Dariush Rasman',
+        role: 'Founder & Principal Architect',
         projectTitle: 'Shiraz Courtyard House',
         projectSlug: 'shiraz-passive-courtyard',
-        image: '/images/projects/shiraz-courtyard-2.jpg',
+        image: '/images/team/dariush-rasman.jpg',
       },
       {
         id: 't2',
         index: '02',
         quote:
-          'Their rigor during feasibility and detailing allowed the development to finish on schedule and on budget—a level of architectural discipline rarely seen in urban construction.',
-        author: 'Narges Radmanesh',
-        role: 'Urban Investor · Tehran',
-        projectTitle: 'Fereshteh Urban Residence',
-        projectSlug: 'fereshteh-biophilic-terraces',
-        image: '/images/projects/fereshteh-detail-1.jpg',
+          'Testing local earth, mineral plasters, and daylight behavior early makes the architecture tangible long before construction begins, eliminating guesswork on site.',
+        author: 'Sara Farahmand',
+        role: 'Partner & Materials Lead',
+        projectTitle: 'Yazd Rammed Earth Pavilion',
+        projectSlug: 'yazd-desert-pavilion',
+        image: '/images/team/sara-farahmand.jpg',
       },
       {
         id: 't3',
         index: '03',
         quote:
-          'They acted as researchers first and architects second, creating a rammed-earth pavilion that feels as though it has belonged to Yazd’s horizon for generations.',
-        author: 'Kavir Cultural Foundation',
-        role: 'Cultural Patron · Yazd',
-        projectTitle: 'Yazd Rammed Earth Pavilion',
-        projectSlug: 'yazd-desert-pavilion',
-        image: '/images/projects/yazd-detail-2.jpg',
+          'Tight alignment between structure, joinery detailing, and budget keeps construction calm and predictable—every drawing is followed line by line through handover.',
+        author: 'Navid Mansouri',
+        role: 'Senior Associate — Timber & Structure',
+        projectTitle: 'Lavasan Timber Retreat',
+        projectSlug: 'lavasan-timber-pavilion',
+        image: '/images/team/navid-mansouri.jpg',
+      },
+      {
+        id: 't4',
+        index: '04',
+        quote:
+          'Urban developments require reading zoning intelligence, neighborhood character, and long-term yield together—we anchor every partnership in clarity and architectural longevity.',
+        author: 'Mina Tavakoli',
+        role: 'Lead Urban Architect',
+        projectTitle: 'Fereshteh Urban Residence',
+        projectSlug: 'fereshteh-biophilic-terraces',
+        image: '/images/team/mina-tavakoli.jpg',
       },
     ],
   },
@@ -821,7 +884,7 @@ const HOME_EN: HomeDictionary = {
   },
   faq: {
     index: '12 / Questions',
-    title: 'Before we begin',
+    title: 'Frequently Asked Questions',
     subtitle:
       'Clear answers for prospective clients, landowners, and real-estate investors.',
     items: [
@@ -880,6 +943,7 @@ const HOME_EN: HomeDictionary = {
     emailLabel: 'studio@rasman.arch',
     backToTop: 'Back to top',
     copyright: '© 2026 Rasman Architecture Studio. All rights reserved.',
+    linksToggleLabel: 'Site Links',
   },
 };
 

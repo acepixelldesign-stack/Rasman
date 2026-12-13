@@ -30,7 +30,7 @@ export function FramedSection({
   return (
     <section
       aria-label={dictionary.stage.regionAriaLabel}
-      className="relative min-h-[calc(100dvh-var(--grid-header)-var(--grid-bottom))] w-full"
+      className="relative min-h-[var(--section-h)] w-full"
     >
       {children}
     </section>

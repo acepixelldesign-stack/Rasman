@@ -368,7 +368,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       },
       subItems: {
         urbanArchitecture: 'Urban Architecture',
-        sustainableProjects: 'Sustainable Architecture',
+        sustainableProjects: 'Tourism Architecture',
       },
     },
     podcast: {
@@ -771,7 +771,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       },
       subItems: {
         urbanArchitecture: 'معماری شهری',
-        sustainableProjects: 'معماری پایدار',
+        sustainableProjects: 'معماری گردشگری',
       },
     },
     podcast: {
@@ -1174,7 +1174,7 @@ export const DICTIONARY: Record<Locale, Dictionary> = {
       },
       subItems: {
         urbanArchitecture: 'العمارة الحضرية',
-        sustainableProjects: 'العمارة المستدامة',
+        sustainableProjects: 'عمارة السياحة',
       },
     },
     podcast: {
